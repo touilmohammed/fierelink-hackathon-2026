@@ -1,0 +1,62 @@
+# Mettre FiereLink en ligne sur Render
+
+Ce guide met FiereLink en ligne sur Render. Un seul service sert l'application (le PWA) et l'API, sur une adresse HTTPS du type `https://fierelink.onrender.com`. Les données sont dans Supabase.
+
+> ⚠️ Une fois en ligne, le site est **public**. Décidez-le en équipe, et créez un vrai compte admin (étape 2) : les comptes de démo sont désactivés en production.
+
+## Avant de commencer
+- Supabase est prêt : migration exécutée, `/health` en local répond `"storage":"supabase"` (voir le README, section « Base de données Supabase »).
+- Le code à mettre en ligne est sur la branche **`main`** : Render déploie `main`, puis le redéploie à chaque push sur `main`. Pour tester avant la fusion, remplacez `branch: main` par `branch: dev` dans `render.yaml`.
+
+## 1. Créer le service à partir du dépôt
+1. Sur [render.com](https://render.com), connectez-vous avec GitHub.
+2. **New +** → **Blueprint**.
+3. Autorisez Render à lire le dépôt `fierelink-hackathon-2026` : il est privé, Render demandera l'accès une seule fois.
+4. Render lit le fichier `render.yaml` et propose le service **fierelink** (région Frankfurt, Node 22).
+
+## 2. Saisir les secrets
+Render demande les 4 valeurs marquées `sync: false`. Elles restent dans Render et ne vont jamais dans le dépôt.
+
+| Variable | Valeur |
+|---|---|
+| `SUPABASE_URL` | Supabase → Project Settings → Data API, champ « Project URL » : `https://xxxx.supabase.co` (sans `/rest/v1/`) |
+| `SUPABASE_SERVICE_ROLE_KEY` | Supabase → Project Settings → API Keys → clé **secret** (`sb_secret_…`) ou **service_role** (jamais `anon` / `publishable`) |
+| `ADMIN_EMAIL` | L'e-mail du compte admin du comité (par ex. une adresse de l'association) |
+| `ADMIN_PASSWORD` | Un mot de passe long (12 caractères ou plus) : il protège le centre de contrôle |
+
+Les autres variables sont déjà réglées dans `render.yaml`. Vous n'avez rien à changer :
+
+| Variable | Rôle |
+|---|---|
+| `SEED_DEMO=0` | Pas de comptes de démo. Ceux déjà dans la base sont **suspendus** au démarrage : leur connexion est refusée. |
+| `VITE_DEMO_ACCOUNTS=0` | Les identifiants de démo ne sont ni affichés ni présents dans le code du site. |
+| `TRUST_PROXY=1` | Cookie de session `Secure` et limite d'essais de connexion par visiteur derrière le HTTPS de Render. |
+
+Cliquez sur **Apply**. La première construction prend 3 à 5 minutes.
+
+## 3. Vérifier
+1. Ouvrez `https://<votre-service>.onrender.com/health`. Vous devez lire `{"ok":true,"storage":"supabase"}`.
+2. Ouvrez l'adresse principale, cliquez sur **Espace pro** et connectez-vous avec `ADMIN_EMAIL` / `ADMIN_PASSWORD`.
+3. Ajoutez un stand, puis ouvrez le site sur un téléphone : le stand y figure.
+4. Pour installer l'application sur le téléphone :
+   - Android (Chrome) : menu ⋮ → **Ajouter à l'écran d'accueil** ;
+   - iPhone (Safari) : bouton Partager → **Sur l'écran d'accueil**.
+
+## Le jour du pitch
+- **Offre gratuite** : le service s'endort après 15 minutes sans visite et met environ 1 minute à se réveiller. Ouvrez le site 5 minutes avant de présenter.
+- **Pour être tranquille** : dans Render, Settings → Instance Type → **Starter** (payant, toujours éveillé). Vous pourrez revenir à Free après le pitch.
+- Supabase (offre gratuite) met en pause un projet inutilisé pendant 7 jours. Il suffit de le relancer depuis le tableau de bord Supabase.
+
+## Démo en local après la mise en ligne
+Votre `.env` local pointe vers la même base Supabase. Les comptes de démo y sont suspendus par la production, donc :
+- pour une démo locale avec les comptes de démo, lancez l'API en mémoire : `STORAGE=memory npm run demo` (dans PowerShell : `$env:STORAGE="memory"; npm run demo`) ;
+- pour travailler en local sur les vraies données, connectez-vous avec `ADMIN_EMAIL` / `ADMIN_PASSWORD`.
+
+## En cas de problème
+| Symptôme | Cause probable |
+|---|---|
+| `/health` affiche `"storage":"memory"` | `SUPABASE_URL` ou `SUPABASE_SERVICE_ROLE_KEY` manquante dans Render → Environment |
+| Log Render « permission denied for table » | Les droits `grant … to service_role` de la migration n'ont pas été exécutés dans Supabase |
+| Log « SEED_DEMO=0 sans ADMIN_EMAIL / ADMIN_PASSWORD » | Il manque l'une des deux variables : aucun admin n'a été créé |
+| Impossible de se connecter alors que le mot de passe est bon | Trop d'essais : 10 par 10 minutes. Attendre, ou vérifier l'e-mail (en minuscules) |
+| La construction échoue | Regarder l'onglet **Logs** de Render ; `npm run check` doit passer en local sur la même branche |

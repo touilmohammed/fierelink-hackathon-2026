@@ -69,6 +69,10 @@ Un fichier `.env.example` est fourni à la racine. En local sans Supabase, l'app
 PORT=3000
 ```
 
+### Mise en ligne (Render)
+
+Le fichier `render.yaml` décrit un service Render unique (API + PWA en HTTPS, région Frankfurt, données Supabase). Pas à pas : [`docs/deploiement-render.md`](docs/deploiement-render.md). En production, `SEED_DEMO=0` suspend les comptes de démo et `VITE_DEMO_ACCOUNTS=0` retire leurs identifiants du site.
+
 ### Base de données Supabase (optionnelle)
 
 Sans clés Supabase, tout reste en mémoire. Pour garder les données (comptes, sessions, formulaires artisans, inscriptions bénévoles, plan modifié par l'organisateur) :

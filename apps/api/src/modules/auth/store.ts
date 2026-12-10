@@ -108,12 +108,40 @@ export const DEMO_ARTISAN = { email: "artisan@fierelink.demo", password: "Artisa
  * Crée le compte admin s'il n'existe pas (et, pour la démo, deux artisans). Sans effet sur une base déjà remplie :
  * un mot de passe admin changé ensuite n'est pas écrasé.
  */
+const DEMO_EMAILS = [DEMO_ADMIN.email, DEMO_ARTISAN.email, "tourneur@fierelink.demo"];
+
+/**
+ * Comptes au démarrage (idempotent).
+ * - Démo (par défaut) : admin et artisans de démo aux mots de passe connus, pour le prototype.
+ * - Production (SEED_DEMO=0) : seul l'admin ADMIN_EMAIL / ADMIN_PASSWORD est créé, et les comptes de
+ *   démo déjà présents dans la base sont suspendus (connexion refusée, sessions fermées).
+ */
 export async function seedAccounts(store: AuthStore, opts: { adminEmail?: string; adminPassword?: string; seedDemo?: boolean } = {}): Promise<void> {
-  const adminEmail = (opts.adminEmail ?? DEMO_ADMIN.email).trim().toLowerCase();
-  if (!(await store.findByEmail(adminEmail))) {
-    await addAccount(store, { email: adminEmail, password: opts.adminPassword ?? DEMO_ADMIN.password, role: "admin", status: "active", name: "Comité de la foire" });
+  const seedDemo = opts.seedDemo ?? true;
+  const email = opts.adminEmail?.trim().toLowerCase() || "";
+  const password = opts.adminPassword || "";
+  if (email && password) {
+    if (!(await store.findByEmail(email))) {
+      await addAccount(store, { email, password, role: "admin", status: "active", name: "Comité de la foire" });
+    }
+  } else if (!seedDemo) {
+    console.warn("[comptes] SEED_DEMO=0 sans ADMIN_EMAIL / ADMIN_PASSWORD : aucun compte admin n'est créé.");
   }
-  if (!(opts.seedDemo ?? true)) return;
+
+  if (!seedDemo) {
+    for (const demoEmail of DEMO_EMAILS) {
+      const demo = await store.findByEmail(demoEmail);
+      if (demo && demo.status !== "suspended") {
+        await store.setStatus(demo.id, "suspended");
+        await store.deleteAccountSessions(demo.id);
+      }
+    }
+    return;
+  }
+
+  if (!(await store.findByEmail(DEMO_ADMIN.email))) {
+    await addAccount(store, { ...DEMO_ADMIN, role: "admin", status: "active", name: "Comité de la foire" });
+  }
   if (!(await store.findByEmail(DEMO_ARTISAN.email))) {
     await addAccount(store, {
       ...DEMO_ARTISAN, role: "artisan", status: "active",
