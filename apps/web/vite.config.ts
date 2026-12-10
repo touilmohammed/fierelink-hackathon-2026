@@ -24,6 +24,8 @@ export default defineConfig({
         ],
       },
       workbox: {
+        // Adresses du serveur ouvertes directement (/health, /api/…) : jamais remplacées par l'application.
+        navigateFallbackDenylist: [/^\/api\//, /^\/health$/],
         // Cache borné des services publics consultés.
         runtimeCaching: [
           {

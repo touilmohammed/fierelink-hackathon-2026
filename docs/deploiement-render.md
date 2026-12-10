@@ -21,7 +21,7 @@ Render demande les 4 valeurs marquées `sync: false`. Elles restent dans Render 
 |---|---|
 | `SUPABASE_URL` | Supabase → Project Settings → Data API, champ « Project URL » : `https://xxxx.supabase.co` (sans `/rest/v1/`) |
 | `SUPABASE_SERVICE_ROLE_KEY` | Supabase → Project Settings → API Keys → clé **secret** (`sb_secret_…`) ou **service_role** (jamais `anon` / `publishable`) |
-| `ADMIN_EMAIL` | L'e-mail du compte admin du comité (par ex. une adresse de l'association) |
+| `ADMIN_EMAIL` | L'e-mail du compte admin du comité (par ex. une adresse de l'association). **Pas** `admin@fierelink.demo` : les comptes de démo ont un mot de passe public et restent suspendus en production |
 | `ADMIN_PASSWORD` | Un mot de passe long (12 caractères ou plus) : il protège le centre de contrôle |
 
 Les autres variables sont déjà réglées dans `render.yaml`. Vous n'avez rien à changer :
@@ -58,5 +58,6 @@ Votre `.env` local pointe vers la même base Supabase. Les comptes de démo y so
 | `/health` affiche `"storage":"memory"` | `SUPABASE_URL` ou `SUPABASE_SERVICE_ROLE_KEY` manquante dans Render → Environment |
 | Log Render « permission denied for table » | Les droits `grant … to service_role` de la migration n'ont pas été exécutés dans Supabase |
 | Log « SEED_DEMO=0 sans ADMIN_EMAIL / ADMIN_PASSWORD » | Il manque l'une des deux variables : aucun admin n'a été créé |
+| « Ce compte est suspendu » avec `admin@fierelink.demo` | Compte de démo, suspendu en production : mettre un autre `ADMIN_EMAIL` et un nouveau `ADMIN_PASSWORD`, puis « Save, rebuild and deploy » |
 | Impossible de se connecter alors que le mot de passe est bon | Trop d'essais : 10 par 10 minutes. Attendre, ou vérifier l'e-mail (en minuscules) |
 | La construction échoue | Regarder l'onglet **Logs** de Render ; `npm run check` doit passer en local sur la même branche |
