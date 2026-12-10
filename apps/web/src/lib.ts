@@ -47,3 +47,18 @@ export const ZONE_COLORS: Record<ZoneType, string> = {
   cuisine: "#E07A1F", bar: "#C08A2E", concerts: "#D1495B", accueil: "#1F6F8B", parking: "#5B6770",
   securite: "#B00020", secours: "#C62828", toilettes: "#607D8B", installation: "#8D6E63",
 };
+
+/** Lien visiteur vers le plan d'un site (encodé dans le QR code de l'affiche). */
+export function visitorUrl(base: string, siteId: string): string {
+  const u = new URL(base);
+  u.search = "";
+  u.searchParams.set("site", siteId);
+  u.hash = "plan";
+  return u.toString();
+}
+
+/** Site demandé dans l'URL (?site=…), s'il existe ; sinon le premier site. */
+export function siteFromUrl(search: string, siteIds: string[]): string {
+  const id = new URLSearchParams(search).get("site");
+  return id && siteIds.includes(id) ? id : siteIds[0];
+}

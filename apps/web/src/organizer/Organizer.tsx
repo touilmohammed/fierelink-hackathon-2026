@@ -12,7 +12,8 @@ import { useCallback, useEffect, useState } from "react";
 import { FairMapView } from "../components/FairMapView";
 import { initialCorners, type Corners } from "../components/RotatedImage";
 import { ORG, ZONE_LABELS } from "../i18n";
-import { ZONE_COLORS, shortSlot } from "../lib";
+import { ZONE_COLORS, shortSlot, visitorUrl } from "../lib";
+import { QrCode } from "../components/QrCode";
 import { downloadText, exportFileName, standsCsv, compareSlots } from "../export";
 import { accessChecklist } from "../logistics";
 import { downscaleImage, type FairData, type useFairData } from "../store";
@@ -51,6 +52,7 @@ export function Organizer({ site, categories, zoneTypes = ZONE_TYPES, data, stor
   const [showMore, setShowMore] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [showChecks, setShowChecks] = useState(false);
+  const [showQr, setShowQr] = useState(false);
   const onMapReady = useCallback((m: L.Map) => setMap(m), []);
 
   const siteStands = data.stands.filter((s) => s.siteId === site.id);
@@ -248,6 +250,15 @@ export function Organizer({ site, categories, zoneTypes = ZONE_TYPES, data, stor
                 {big(() => { downloadText(standsCsv(siteStands, categories, lang), exportFileName(site.name)); setToast(t.exported); }, `📊 ${t.exportCsv}`, "secondary")}
                 {big(() => window.print(), `🖨️ ${t.print}`, "secondary")}
               </div>
+              <div className="row">
+                {big(() => setShowQr((v) => !v), `📱 ${t.qr}`, "secondary")}
+              </div>
+              {showQr && (
+                <div className="qr-box">
+                  <QrCode text={visitorUrl(window.location.href, site.id)} size={200} title={t.qr} />
+                  <p>{t.qrHint}</p>
+                </div>
+              )}
               <p className="muted small">{t.dragHint} · <button className="link" onClick={store.reset}>{t.resetDemo}</button></p>
             </>
           )}
@@ -421,7 +432,13 @@ function PrintList({ site, stands, categories, lang }: { site: FairSite; stands:
   const sorted = [...stands].sort((a, b) => compareSlots(a.slot, b.slot) || a.name.localeCompare(b.name, "fr"));
   return (
     <section className="print-only print-list">
-      <h2>{site.name} · {stands.length} {t.sumStands}</h2>
+      <div className="print-head">
+        <div>
+          <h2>{site.name} · {stands.length} {t.sumStands}</h2>
+          <p>{t.qrPrint}</p>
+        </div>
+        <QrCode text={visitorUrl(window.location.href, site.id)} size={110} title={t.qr} />
+      </div>
       <table>
         <thead><tr><th>N°</th><th>{t.name}</th><th>{t.electricity}</th><th>{t.barnum}</th></tr></thead>
         <tbody>

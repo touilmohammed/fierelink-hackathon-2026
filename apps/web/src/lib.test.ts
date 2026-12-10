@@ -20,3 +20,16 @@ describe("lib", () => {
     expect(weatherInfo(95, "co").icon).toBe("⛈️");
   });
 });
+
+import { siteFromUrl, visitorUrl } from "./lib";
+
+describe("liens QR code", () => {
+  it("construit le lien visiteur d'un site, sans reprendre l'onglet organisateur", () => {
+    expect(visitorUrl("https://fierelink.app/?x=1#organiser", "abc")).toBe("https://fierelink.app/?site=abc#plan");
+  });
+  it("ignore un site inconnu", () => {
+    expect(siteFromUrl("?site=b", ["a", "b"])).toBe("b");
+    expect(siteFromUrl("?site=zzz", ["a", "b"])).toBe("a");
+    expect(siteFromUrl("", ["a", "b"])).toBe("a");
+  });
+});
