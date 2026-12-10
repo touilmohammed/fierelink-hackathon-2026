@@ -1,136 +1,98 @@
 /**
- * Orchestrateur du parcours bénévole M2 en 3 écrans (< 90s) :
- * 1. Profil rapide (bénévoles majeurs uniquement)
- * 2. Top 3 des missions matchées
- * 3. Pass Bénévole hors-ligne (localStorage) + intégration carte M3
+ * Parcours d'inscription bénévole (M2) :
+ * 1. Formulaire d'inscription (nom, prénom, âge >= 18, téléphone, disponibilités)
+ * 2. Confirmation enregistrée localement + espace organisateur pour contacter/ajouter sur WhatsApp.
  */
-import type {
-  ShiftMatch,
-  VolunteerPass,
-  VolunteerProfile,
-  VolunteerProfileInput,
+import {
+  VOLUNTEER_TIME_SLOT_LABELS,
+  type VolunteerRegistration,
+  type VolunteerRegistrationInput,
 } from "@fierelink/shared";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { api } from "../../api";
 import { useOnline } from "../../hooks";
 import { Step1ProfileForm } from "./Step1ProfileForm";
-import { Step2MissionMatch } from "./Step2MissionMatch";
-import { Step3VolunteerPass } from "./Step3VolunteerPass";
 
-export const VOLUNTEER_PASS_STORAGE_KEY = "fierelink_volunteer_pass";
-
-type Step = 1 | 2 | 3;
+export const VOLUNTEER_REGISTRATION_STORAGE_KEY = "fierelink_volunteer_registration";
 
 interface Props {
   fairId: string;
-  onBackToFair: (siteId?: string) => void;
+  onBackToFair: () => void;
 }
 
-function loadSavedPass(): VolunteerPass | null {
+function loadSavedRegistration(): VolunteerRegistration | null {
   try {
-    const raw = localStorage.getItem(VOLUNTEER_PASS_STORAGE_KEY);
+    const raw = localStorage.getItem(VOLUNTEER_REGISTRATION_STORAGE_KEY);
     if (!raw) return null;
-    const parsed = JSON.parse(raw) as VolunteerPass;
-    if (!parsed?.volunteer?.firstName || !parsed?.shift?.title || !parsed?.accessToken) {
-      return null;
-    }
+    const parsed = JSON.parse(raw) as VolunteerRegistration;
+    if (!parsed?.firstName || !parsed?.lastName || !parsed?.phone) return null;
     return parsed;
   } catch {
     return null;
   }
 }
 
-function savePass(pass: VolunteerPass): void {
+function saveRegistration(reg: VolunteerRegistration): void {
   try {
-    localStorage.setItem(VOLUNTEER_PASS_STORAGE_KEY, JSON.stringify(pass));
+    localStorage.setItem(VOLUNTEER_REGISTRATION_STORAGE_KEY, JSON.stringify(reg));
   } catch {
-    // Stockage plein ou bloqué : on continue en mémoire
+    // Stockage plein ou bloqué
   }
 }
 
-export function clearSavedVolunteerPass(): void {
-  try {
-    localStorage.removeItem(VOLUNTEER_PASS_STORAGE_KEY);
-  } catch {
-    // Ignorer
-  }
+function whatsappLink(phone: string): string {
+  const digits = phone.replace(/[^\d+]/g, "");
+  const normalized = digits.startsWith("0") ? `33${digits.slice(1)}` : digits.replace(/^\+/, "");
+  return `https://wa.me/${normalized}`;
 }
 
 export function VolunteerJoinFlow({ fairId, onBackToFair }: Props) {
   const online = useOnline();
-  const [savedPass, setSavedPass] = useState<VolunteerPass | null>(() => loadSavedPass());
-  const [step, setStep] = useState<Step>(() => (loadSavedPass() ? 3 : 1));
-  const [draftInput, setDraftInput] = useState<VolunteerProfileInput | undefined>(undefined);
-  const [volunteer, setVolunteer] = useState<VolunteerProfile | null>(null);
-  const [matches, setMatches] = useState<ShiftMatch[]>([]);
+  const [saved, setSaved] = useState<VolunteerRegistration | null>(() => loadSavedRegistration());
   const [loading, setLoading] = useState(false);
-  const [acceptingShiftId, setAcceptingShiftId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [showAdmin, setShowAdmin] = useState(false);
+  const [adminList, setAdminList] = useState<VolunteerRegistration[]>([]);
+  const [adminLoading, setAdminLoading] = useState(false);
 
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const token = params.get("token");
-    if (!token || !online) return;
-
-    api
-      .getVolunteerPass(token)
-      .then((pass) => {
-        savePass(pass);
-        setSavedPass(pass);
-        setStep(3);
-      })
-      .catch(() => {
-        // Si le pass n'existe plus côté API (redémarrage mémoire), on garde le pass localStorage si dispo
-      });
-  }, [online]);
-
-  const handleProfileSubmit = async (input: VolunteerProfileInput) => {
-    setDraftInput(input);
+  const handleSubmit = async (input: VolunteerRegistrationInput) => {
     setError(null);
     setLoading(true);
     try {
-      const res = await api.registerAndMatch(input);
-      setVolunteer(res.volunteer);
-      setMatches(res.matches);
-      setStep(2);
+      const { volunteer } = await api.registerVolunteer(input);
+      saveRegistration(volunteer);
+      setSaved(volunteer);
     } catch (err) {
-      setError((err as Error).message || "Impossible de contacter le serveur pour le matching.");
+      setError((err as Error).message || "Impossible d'enregistrer ton inscription.");
     } finally {
       setLoading(false);
     }
   };
 
-  const handleAcceptMission = async (match: ShiftMatch) => {
-    if (!volunteer) return;
-    setError(null);
-    setAcceptingShiftId(match.shift.id);
+  const handleReset = () => {
     try {
-      const pass = await api.acceptMission({
-        fairId: volunteer.fairId,
-        volunteerId: volunteer.id,
-        accessToken: volunteer.accessToken,
-        shiftId: match.shift.id,
-        matchScore: match.score,
-        matchReason: match.matchReason,
-      });
-      savePass(pass);
-      setSavedPass(pass);
-      setStep(3);
-    } catch (err) {
-      setError((err as Error).message || "Impossible de confirmer cette mission.");
-    } finally {
-      setAcceptingShiftId(null);
+      localStorage.removeItem(VOLUNTEER_REGISTRATION_STORAGE_KEY);
+    } catch {
+      // Ignorer
     }
+    setSaved(null);
+    setError(null);
   };
 
-  const handleReset = () => {
-    clearSavedVolunteerPass();
-    setSavedPass(null);
-    setVolunteer(null);
-    setMatches([]);
-    setDraftInput(undefined);
-    setError(null);
-    setStep(1);
+  const toggleAdmin = async () => {
+    const next = !showAdmin;
+    setShowAdmin(next);
+    if (next) {
+      setAdminLoading(true);
+      try {
+        const res = await api.listVolunteers(fairId);
+        setAdminList(res.volunteers);
+      } catch {
+        setAdminList([]);
+      } finally {
+        setAdminLoading(false);
+      }
+    }
   };
 
   return (
@@ -140,54 +102,111 @@ export function VolunteerJoinFlow({ fairId, onBackToFair }: Props) {
           <h1>FiereLink · Bénévoles</h1>
           <p className="muted small">Festa di u Legnu · Vezzani & Padula</p>
         </div>
-        <button type="button" className="back-btn" onClick={() => onBackToFair()}>
+        <button type="button" className="back-btn" onClick={onBackToFair}>
           ← Foire
         </button>
       </header>
 
       {!online && (
         <div className="offline" role="status">
-          📴 Hors ligne : ton pass enregistré reste consultable.
+          📴 Hors ligne : connexion requise pour envoyer une nouvelle inscription.
         </div>
       )}
 
-      <div className="step-bar" aria-label="Progression">
-        <div className={`step-pill ${step === 1 ? "on" : "done"}`}>1. Profil</div>
-        <div className={`step-pill ${step === 2 ? "on" : step > 2 ? "done" : ""}`}>2. Missions</div>
-        <div className={`step-pill ${step === 3 ? "on" : ""}`}>3. Mon Pass</div>
-      </div>
-
       <main className="volunteer-scroll">
-        {step === 1 && (
+        {showAdmin ? (
+          <div className="volunteer-form">
+            <div className="match-head">
+              <h2 style={{ margin: 0 }}>Bénévoles inscrits ({adminList.length})</h2>
+              <button type="button" className="btn-ghost" style={{ width: "auto" }} onClick={() => setShowAdmin(false)}>
+                Fermer
+              </button>
+            </div>
+            <p className="muted small">
+              Contacte les bénévoles par téléphone ou ajoute-les au groupe WhatsApp de dispatch.
+            </p>
+
+            {adminLoading && <p className="muted">Chargement…</p>}
+            {!adminLoading && adminList.length === 0 && (
+              <div className="card" style={{ margin: 0 }}>
+                <p className="muted" style={{ margin: 0 }}>Aucun bénévole inscrit pour le moment.</p>
+              </div>
+            )}
+
+            {adminList.map((v) => (
+              <article key={v.id} className="card" style={{ margin: 0 }}>
+                <div className="match-head">
+                  <strong>{v.firstName} {v.lastName}</strong>
+                  <span className="muted small">{v.age} ans</span>
+                </div>
+                <div className="small">📱 {v.phone}</div>
+                <div className="chips chips-grid">
+                  {v.availabilities.map((slot) => (
+                    <span key={slot} className="slot-badge">{VOLUNTEER_TIME_SLOT_LABELS[slot]}</span>
+                  ))}
+                </div>
+                <div className="actions">
+                  <a className="btn" href={`tel:${v.phone.replace(/\s+/g, "")}`}>📞 Appeler</a>
+                  <a className="btn" style={{ background: "var(--green)" }} href={whatsappLink(v.phone)} target="_blank" rel="noreferrer">
+                    💬 WhatsApp
+                  </a>
+                </div>
+              </article>
+            ))}
+          </div>
+        ) : saved ? (
+          <div className="volunteer-form">
+            <article className="card pass-card" style={{ margin: 0 }}>
+              <div className="pass-banner">
+                <div>
+                  <div className="muted small">Inscription enregistrée</div>
+                  <h2 style={{ margin: "0.15rem 0 0" }}>{saved.firstName} {saved.lastName}</h2>
+                </div>
+                <span className="score-badge">✅ Confirmé</span>
+              </div>
+
+              <div className="pass-meta">
+                <div>🎂 <strong>{saved.age} ans</strong></div>
+                <div>📱 <strong>{saved.phone}</strong></div>
+              </div>
+
+              <div className="field">
+                <span className="field-label">Tes disponibilités</span>
+                <div className="chips chips-grid">
+                  {saved.availabilities.map((slot) => (
+                    <span key={slot} className="slot-badge">{VOLUNTEER_TIME_SLOT_LABELS[slot]}</span>
+                  ))}
+                </div>
+              </div>
+
+              <div className="demo">
+                <strong>📲 Et ensuite ?</strong> Les organisateurs ont bien reçu ton numéro et tes horaires. Ils te contacteront et t'ajouteront au groupe WhatsApp de l'équipe pour le dispatch.
+              </div>
+
+              <button type="button" className="btn-primary" onClick={onBackToFair}>
+                🗺️ Retour au plan de la foire
+              </button>
+            </article>
+
+            <button type="button" className="btn-ghost" onClick={handleReset}>
+              Modifier / nouvelle inscription
+            </button>
+          </div>
+        ) : (
           <Step1ProfileForm
             fairId={fairId}
-            initialValues={draftInput}
             submitting={loading}
             serverError={error}
-            onSubmit={handleProfileSubmit}
+            onSubmit={handleSubmit}
           />
         )}
 
-        {step === 2 && volunteer && (
-          <Step2MissionMatch
-            volunteer={volunteer}
-            matches={matches}
-            acceptingShiftId={acceptingShiftId}
-            error={error}
-            onAccept={handleAcceptMission}
-            onBack={() => {
-              setError(null);
-              setStep(1);
-            }}
-          />
-        )}
-
-        {step === 3 && savedPass && (
-          <Step3VolunteerPass
-            pass={savedPass}
-            onOpenMap={(siteId) => onBackToFair(siteId)}
-            onReset={handleReset}
-          />
+        {!showAdmin && (
+          <div style={{ padding: "1.2rem 1rem 0", textAlign: "center" }}>
+            <button type="button" className="btn-ghost" onClick={toggleAdmin}>
+              📋 Espace organisateur : voir les inscrits
+            </button>
+          </div>
         )}
       </main>
     </div>

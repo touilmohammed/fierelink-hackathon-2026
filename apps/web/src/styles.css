@@ -165,11 +165,11 @@ button { font: inherit; cursor: pointer; }
 .step-pill.done { background: #e8eadf; color: var(--green); }
 
 .volunteer-form { display: flex; flex-direction: column; gap: 0.9rem; padding: 0 1rem; }
-.field { display: flex; flex-direction: column; gap: 0.35rem; }
+.field { display: flex; flex-direction: column; gap: 0.35rem; min-width: 0; }
 .field label, .field-label { font-weight: 700; font-size: 0.92rem; }
-.field input[type="text"], .field input[type="number"] { min-height: 48px; padding: 0 0.8rem; border: 2px solid #cfc6b3; border-radius: 12px; background: #fff; font: inherit; color: var(--ink); }
+.field input[type="text"], .field input[type="number"], .field input[type="tel"] { width: 100%; min-width: 0; min-height: 48px; padding: 0 0.8rem; border: 2px solid #cfc6b3; border-radius: 12px; background: #fff; font: inherit; color: var(--ink); }
 .field input:focus { outline: none; border-color: var(--green); }
-.field-row { display: grid; grid-template-columns: 1fr 110px; gap: 0.6rem; }
+.field-names { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
 
 .chips-grid { display: flex; flex-wrap: wrap; gap: 0.45rem; padding: 0; background: transparent; overflow: visible; }
 .chips-grid button { min-height: 48px; flex: 1 1 auto; justify-content: center; font-size: 0.9rem; }

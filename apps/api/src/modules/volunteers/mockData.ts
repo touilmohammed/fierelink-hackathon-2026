@@ -1,36 +1,15 @@
 /**
- * Données de démo (Festa di u Legnu — Vezzani / Padula) et stockage en mémoire
- * tant que les tables M1 (fairs, shifts) ne sont pas mergées.
+ * Stockage en mémoire des inscriptions bénévoles par foire
+ * (en attendant le branchement sur Supabase après le merge M1).
  */
-import type { Shift, VolunteerAssignment, VolunteerProfile } from "@fierelink/shared";
-import seedData from "../../../../../supabase/seed/demo-volunteers-shifts.json" with { type: "json" };
+import type { VolunteerRegistration } from "@fierelink/shared";
 
 export interface VolunteerStore {
-  volunteersByToken: Map<string, VolunteerProfile>;
-  assignmentsByVolunteerId: Map<string, VolunteerAssignment>;
-  shiftsByFair: Map<string, Shift[]>;
+  volunteersByFair: Map<string, VolunteerRegistration[]>;
 }
-
-export const BASE_DEMO_SHIFTS: Shift[] = seedData.shifts as Shift[];
 
 export function createVolunteerStore(): VolunteerStore {
   return {
-    volunteersByToken: new Map(),
-    assignmentsByVolunteerId: new Map(),
-    shiftsByFair: new Map(),
+    volunteersByFair: new Map(),
   };
-}
-
-/** Retourne les créneaux d'une foire (clone les créneaux démo Festa di u Legnu si inconnue). */
-export function getOrInitFairShifts(store: VolunteerStore, fairId: string): Shift[] {
-  const existing = store.shiftsByFair.get(fairId);
-  if (existing) return existing;
-
-  const cloned: Shift[] = BASE_DEMO_SHIFTS.map((s) => ({
-    ...s,
-    fairId,
-    tags: [...s.tags],
-  }));
-  store.shiftsByFair.set(fairId, cloned);
-  return cloned;
 }

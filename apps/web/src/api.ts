@@ -1,14 +1,12 @@
 /** Appels à l'API FiereLink (modules M3 géo et M2 bénévoles). En dev, /api est proxifié vers apps/api. */
 import type {
   AccessPoint,
-  AcceptMissionInput,
   FairWeather,
   LocalEvent,
   Poi,
-  RegisterAndMatchResponse,
-  VolunteerPass,
-  VolunteerProfileInput,
   TouristIndex,
+  VolunteerRegistration,
+  VolunteerRegistrationInput,
 } from "@fierelink/shared";
 
 async function get<T>(path: string, params: Record<string, string | number>): Promise<T> {
@@ -38,13 +36,11 @@ export const api = {
   /** Corse uniquement (data.corsica) : 404 ailleurs. */
   tourist: (lat: number, lng: number, month: number) => get<TouristIndex>("tourist-index", { lat, lng, month }),
   events: (lat: number, lng: number, from: string) => get<LocalEvent[]>("events", { lat, lng, from }),
-  registerAndMatch: (input: VolunteerProfileInput) =>
-    postJson<RegisterAndMatchResponse>("/api/volunteers/register-and-match", input),
-  acceptMission: (input: AcceptMissionInput) =>
-    postJson<VolunteerPass>("/api/volunteers/accept", input),
-  getVolunteerPass: async (accessToken: string): Promise<VolunteerPass> => {
-    const res = await fetch(`/api/volunteers/pass/${encodeURIComponent(accessToken)}`);
+  registerVolunteer: (input: VolunteerRegistrationInput) =>
+    postJson<{ volunteer: VolunteerRegistration }>("/api/volunteers/register", input),
+  listVolunteers: async (fairId: string): Promise<{ fairId: string; volunteers: VolunteerRegistration[] }> => {
+    const res = await fetch(`/api/volunteers/${encodeURIComponent(fairId)}`);
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    return res.json() as Promise<VolunteerPass>;
+    return res.json() as Promise<{ fairId: string; volunteers: VolunteerRegistration[] }>;
   },
 };
