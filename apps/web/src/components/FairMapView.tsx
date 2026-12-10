@@ -1,13 +1,20 @@
 /**
- * Carte d'un site de la foire : zones, stands numérotés comme sur le plan papier,
- * et (en option) les bonnes adresses autour. Leaflet + tuiles OpenStreetMap.
+ * Carte d'un site de la foire : photo du plan papier, zones, stands numérotés comme sur
+ * le plan papier, et (en option) les bonnes adresses autour. Leaflet + tuiles OpenStreetMap.
+ * En mode organisateur : toucher la carte pour placer, glisser un stand pour le déplacer,
+ * poignées pour caler la photo du plan.
  */
-import { label, type CategoryDef, type FairSite, type Lang, type Poi, type Stand, type Zone } from "@fierelink/shared";
+import { label, type CategoryDef, type FairSite, type LatLng, type Lang, type PlanOverlay, type Poi, type Stand, type Zone, type ZoneType } from "@fierelink/shared";
 import L from "leaflet";
 import { useEffect, useMemo } from "react";
-import { Circle, CircleMarker, MapContainer, Marker, Rectangle, TileLayer, Tooltip, useMap } from "react-leaflet";
+import { Circle, CircleMarker, MapContainer, Marker, Rectangle, TileLayer, Tooltip, useMap, useMapEvents } from "react-leaflet";
 import { ZONE_LABELS } from "../i18n";
 import { POI_COLORS, ZONE_COLORS, shortSlot } from "../lib";
+import { RotatedImage, type Corners } from "./RotatedImage";
+
+export interface Ghost { lat: number; lng: number; color: string; text: string }
+export interface GhostZone { lat: number; lng: number; radiusM: number; type: ZoneType }
+export interface OverlayEdit { corners: Corners; onChange: (corner: keyof Corners, p: LatLng) => void }
 
 interface Props {
   site: FairSite;
@@ -17,12 +24,24 @@ interface Props {
   zones: Zone[];
   categories: CategoryDef[];
   pois: Poi[];
+  overlays?: PlanOverlay[];
   lang: Lang;
   selectedId: string | null;
   onSelect: (stand: Stand) => void;
+  // --- mode organisateur ---
+  draggable?: boolean;
+  onStandMove?: (stand: Stand, p: LatLng) => void;
+  onZoneSelect?: (zone: Zone) => void;
+  /** Si défini, la carte est en mode « toucher pour placer ». */
+  onMapClick?: (p: LatLng) => void;
+  ghost?: Ghost | null;
+  ghostZone?: GhostZone | null;
+  overlayEdit?: OverlayEdit | null;
+  /** Donne accès à l'objet carte (calcul des coins initiaux de la photo). */
+  onMapReady?: (map: L.Map) => void;
 }
 
-/** Cadre la carte sur les stands du site (ou son centre s'il n'y en a pas) quand on change de site. */
+/** Centre la carte sur les stands du site quand on change de site. */
 function FitSite({ site, stands }: { site: FairSite; stands: Stand[] }) {
   const map = useMap();
   useEffect(() => {
@@ -30,25 +49,54 @@ function FitSite({ site, stands }: { site: FairSite; stands: Stand[] }) {
     // que de dézoomer, sinon les pastilles se chevauchent.
     const center = stands.length > 0 ? L.latLngBounds(stands.map((s) => [s.lat, s.lng])).getCenter() : L.latLng(site.lat, site.lng);
     map.setView(center, site.zoom);
-    // On ne recadre qu'au changement de site, pas à chaque filtre de catégorie.
+    // On ne recentre qu'au changement de site, pas à chaque ajout de stand.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [map, site.id]);
   return null;
 }
 
-function standIcon(color: string, text: string, selected: boolean) {
+function ClickToPlace({ onMapClick }: { onMapClick?: (p: LatLng) => void }) {
+  const map = useMapEvents({ click: (e) => onMapClick?.({ lat: e.latlng.lat, lng: e.latlng.lng }) });
+  // react-leaflet n'applique className qu'à la création : on pose la classe nous-mêmes.
+  // Elle rend stands et zones « transparents » au toucher pendant le placement (voir styles.css).
+  useEffect(() => {
+    map.getContainer().classList.toggle("placing", !!onMapClick);
+  }, [map, onMapClick]);
+  return null;
+}
+
+function MapReady({ onMapReady }: { onMapReady?: (map: L.Map) => void }) {
+  const map = useMap();
+  useEffect(() => { onMapReady?.(map); }, [map, onMapReady]);
+  // Quand un panneau apparaît ou disparaît, la carte change de taille : Leaflet doit le savoir,
+  // sinon il laisse une bande grise sans tuiles.
+  useEffect(() => {
+    const observer = new ResizeObserver(() => map.invalidateSize());
+    observer.observe(map.getContainer());
+    return () => observer.disconnect();
+  }, [map]);
+  return null;
+}
+
+function standIcon(color: string, text: string, selected: boolean, ghost = false) {
   const w = text.length > 3 ? 48 : 34; // "51-53" a besoin de plus de place que "4"
+  const cls = `stand-pin${selected ? " selected" : ""}${ghost ? " ghost" : ""}`;
   return L.divIcon({
     className: "",
-    html: `<span class="stand-pin${selected ? " selected" : ""}" style="background:${color};width:${w}px">${text}</span>`,
+    html: `<span class="${cls}" style="background:${color};width:${w}px">${text}</span>`,
     iconSize: [w, 24],
     iconAnchor: [w / 2, 12],
   });
 }
 
-export function FairMapView({ site, siteStands, stands, zones, categories, pois, lang, selectedId, onSelect }: Props) {
+const handleIcon = (text: string) =>
+  L.divIcon({ className: "", html: `<span class="corner-handle">${text}</span>`, iconSize: [44, 44], iconAnchor: [22, 22] });
+
+export function FairMapView(props: Props) {
+  const { site, siteStands, stands, zones, categories, pois, overlays = [], lang, selectedId, onSelect } = props;
   const colorOf = useMemo(() => new Map(categories.map((c) => [c.key, c.color])), [categories]);
   const catLabel = useMemo(() => new Map(categories.map((c) => [c.key, label(c.labels, lang)])), [categories, lang]);
+  const placing = !!props.onMapClick;
 
   return (
     <MapContainer center={[site.lat, site.lng]} zoom={site.zoom} className="map" zoomControl={false}>
@@ -58,17 +106,33 @@ export function FairMapView({ site, siteStands, stands, zones, categories, pois,
         maxZoom={19}
       />
       <FitSite site={site} stands={siteStands} />
+      <MapReady onMapReady={props.onMapReady} />
+      <ClickToPlace onMapClick={props.onMapClick} />
+
+      {overlays.map((o) => (
+        <RotatedImage key={o.id} url={o.imageUrl} corners={o} opacity={o.opacity} />
+      ))}
 
       {zones.map((z) => {
         const color = ZONE_COLORS[z.type];
         const style = { color, weight: 2, dashArray: "6 4", fillOpacity: 0.15 };
         const tip = <Tooltip direction="center">{z.label ?? ZONE_LABELS[z.type][lang]}</Tooltip>;
+        const handlers = props.onZoneSelect && !placing ? { click: () => props.onZoneSelect!(z) } : {};
         return z.shape.kind === "circle" ? (
-          <Circle key={z.id} center={[z.shape.lat, z.shape.lng]} radius={z.shape.radiusM} pathOptions={style}>{tip}</Circle>
+          <Circle key={z.id} center={[z.shape.lat, z.shape.lng]} radius={z.shape.radiusM} pathOptions={style} eventHandlers={handlers} interactive={!placing}>{tip}</Circle>
         ) : (
-          <Rectangle key={z.id} bounds={[[z.shape.south, z.shape.west], [z.shape.north, z.shape.east]]} pathOptions={style}>{tip}</Rectangle>
+          <Rectangle key={z.id} bounds={[[z.shape.south, z.shape.west], [z.shape.north, z.shape.east]]} pathOptions={style} eventHandlers={handlers} interactive={!placing}>{tip}</Rectangle>
         );
       })}
+
+      {props.ghostZone && (
+        <Circle
+          center={[props.ghostZone.lat, props.ghostZone.lng]}
+          radius={props.ghostZone.radiusM}
+          pathOptions={{ color: ZONE_COLORS[props.ghostZone.type], weight: 3, fillOpacity: 0.3 }}
+          interactive={false}
+        />
+      )}
 
       {pois.map((p) => (
         <CircleMarker
@@ -86,10 +150,41 @@ export function FairMapView({ site, siteStands, stands, zones, categories, pois,
           key={s.id}
           position={[s.lat, s.lng]}
           icon={standIcon(colorOf.get(s.category) ?? "#555", shortSlot(s.slot) || "•", s.id === selectedId)}
-          eventHandlers={{ click: () => onSelect(s) }}
+          draggable={!!props.draggable && !placing}
+          interactive={!placing}
+          eventHandlers={{
+            click: () => onSelect(s),
+            dragend: (e) => {
+              const p = (e.target as L.Marker).getLatLng();
+              props.onStandMove?.(s, { lat: p.lat, lng: p.lng });
+            },
+          }}
           title={`${s.name} — ${catLabel.get(s.category) ?? ""}`}
         />
       ))}
+
+      {props.ghost && (
+        <Marker position={[props.ghost.lat, props.ghost.lng]} icon={standIcon(props.ghost.color, props.ghost.text || "＋", true, true)} interactive={false} />
+      )}
+
+      {props.overlayEdit && (
+        <>
+          {(["topLeft", "topRight", "bottomLeft"] as const).map((corner) => (
+            <Marker
+              key={corner}
+              position={[props.overlayEdit!.corners[corner].lat, props.overlayEdit!.corners[corner].lng]}
+              icon={handleIcon(corner === "topLeft" ? "↖" : corner === "topRight" ? "↗" : "↙")}
+              draggable
+              eventHandlers={{
+                drag: (e) => {
+                  const p = (e.target as L.Marker).getLatLng();
+                  props.overlayEdit!.onChange(corner, { lat: p.lat, lng: p.lng });
+                },
+              }}
+            />
+          ))}
+        </>
+      )}
     </MapContainer>
   );
 }

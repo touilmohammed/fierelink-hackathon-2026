@@ -40,7 +40,7 @@ export function categorizeOsmTags(tags: Record<string, string>): PoiCategory | n
   return null;
 }
 
-interface OverpassElement {
+export interface OverpassElement {
   type: "node" | "way" | "relation";
   id: number;
   lat?: number;
@@ -87,16 +87,21 @@ export function normalizeOverpass(json: OverpassResponse): Poi[] {
   return pois;
 }
 
-export async function fetchOsmPois(lat: number, lng: number, radiusM: number): Promise<Poi[]> {
-  const body = new URLSearchParams({ data: buildOverpassQuery(lat, lng, radiusM) });
+/** Exécute une requête Overpass en essayant les instances l'une après l'autre. */
+export async function runOverpass(query: string): Promise<OverpassResponse> {
+  const body = new URLSearchParams({ data: query });
   let lastError: unknown;
   for (const url of OVERPASS_URLS) {
     try {
       const json = await fetchJson<OverpassResponse>(url, { method: "POST", body, timeoutMs: 20_000 });
-      if (Array.isArray(json.elements)) return normalizeOverpass(json);
+      if (Array.isArray(json.elements)) return json;
     } catch (e) {
       lastError = e; // instance suivante
     }
   }
   throw lastError ?? new Error("Aucune instance Overpass disponible");
+}
+
+export async function fetchOsmPois(lat: number, lng: number, radiusM: number): Promise<Poi[]> {
+  return normalizeOverpass(await runOverpass(buildOverpassQuery(lat, lng, radiusM)));
 }

@@ -2,7 +2,7 @@
  * Textes de l'interface carte (M3). Provisoire : à fusionner dans l'i18n globale du bloc D.
  * Les textes corses (co) sont à faire relire par un locuteur avant la démo.
  */
-import type { Lang, PoiCategory, ZoneType } from "@fierelink/shared";
+import type { AccessKind, Lang, PoiCategory, ZoneType } from "@fierelink/shared";
 
 const fr = {
   plan: "Plan", around: "Autour", weather: "Météo", all: "Tout",
@@ -11,7 +11,7 @@ const fr = {
   loading: "Chargement…", unavailable: "Informations indisponibles pour le moment.",
   forecast: "Prévisions", climate: "Pas encore de prévision : voici le temps aux mêmes dates l'an dernier.",
   close: "Fermer", partner: "Partenaire", showOnMap: "Voir sur la carte", nearby: "Bonnes adresses autour de la foire",
-  stands: "stands", rules: "Bon à savoir", measured: "relevé",
+  stands: "stands", rules: "Bon à savoir", measured: "relevé", gettingThere: "Venir à la foire", plannedParking: "Parking de la foire",
 };
 type Dict = typeof fr;
 
@@ -22,7 +22,7 @@ const en: Dict = {
   loading: "Loading…", unavailable: "Information unavailable right now.",
   forecast: "Forecast", climate: "No forecast yet: here is the weather on the same dates last year.",
   close: "Close", partner: "Partner", showOnMap: "Show on map", nearby: "Good places around the fair",
-  stands: "stands", rules: "Good to know", measured: "recorded",
+  stands: "stands", rules: "Good to know", measured: "recorded", gettingThere: "Getting to the fair", plannedParking: "Fair car park",
 };
 
 const co: Dict = {
@@ -32,7 +32,7 @@ const co: Dict = {
   loading: "Caricamentu…", unavailable: "Infurmazioni micca dispunibule per avà.",
   forecast: "Privisioni", climate: "Ancu nisuna privisione : eccu u tempu à e listesse date l'annu scorsu.",
   close: "Chjode", partner: "Partenariu", showOnMap: "Vede nant'à a carta", nearby: "Bone indirizze intornu à a fiera",
-  stands: "banchi", rules: "Bonu à sapè", measured: "rilevatu",
+  stands: "banchi", rules: "Bonu à sapè", measured: "rilevatu", gettingThere: "Vene à a fiera", plannedParking: "Parcheghju di a fiera",
 };
 
 export const STRINGS: Record<Lang, Dict> = { fr, en, co };
@@ -43,6 +43,17 @@ export const POI_LABELS: Record<PoiCategory, Record<Lang, string>> = {
   activite: { fr: "À voir, à faire", en: "Things to do", co: "Da vede, da fà" },
   producteur: { fr: "Producteurs", en: "Producers", co: "Pruduttori" },
   service: { fr: "Services", en: "Services", co: "Servizii" },
+};
+
+export const ACCESS_LABELS: Record<AccessKind, Record<Lang, string>> = {
+  parking: { fr: "Parking", en: "Car park", co: "Parcheghju" },
+  bus_stop: { fr: "Arrêt de bus", en: "Bus stop", co: "Fermata di bus" },
+  train_station: { fr: "Gare", en: "Train station", co: "Gara" },
+  toilets: { fr: "Toilettes", en: "Toilets", co: "Toilette" },
+  defibrillator: { fr: "Défibrillateur", en: "Defibrillator", co: "Defibrillatore" },
+  drinking_water: { fr: "Fontaine", en: "Drinking water", co: "Funtana" },
+  pharmacy: { fr: "Pharmacie", en: "Pharmacy", co: "Farmacia" },
+  fuel: { fr: "Carburant", en: "Fuel", co: "Carburante" },
 };
 
 export const ZONE_LABELS: Record<ZoneType, Record<Lang, string>> = {
@@ -56,3 +67,61 @@ export const ZONE_LABELS: Record<ZoneType, Record<Lang, string>> = {
   toilettes: { fr: "Toilettes", en: "Toilets", co: "Toilette" },
   installation: { fr: "Installation", en: "Set-up area", co: "Stallazione" },
 };
+
+/** Textes du mode organisateur (mode simplifié : phrases courtes, sans jargon). */
+const orgFr = {
+  organizer: "Organiser", visitorView: "Vue visiteur", addStand: "Ajouter un stand", addZone: "Ajouter une zone", planPhoto: "Plan papier",
+  stepWhat: "Quel type de stand ?", stepZoneType: "Quel type de zone ?",
+  tapMap: "Touchez la carte à l'endroit du stand.", tapMapZone: "Touchez la carte au centre de la zone.", tapAgain: "Touchez à nouveau pour corriger.",
+  confirmPlace: "C'est le bon endroit", name: "Nom du stand", namePh: "Ex. : Fromages de la vallée", slot: "Numéro sur le plan papier (facultatif)",
+  more: "Plus de détails", less: "Moins de détails", meters: "Mètres linéaires", electricity: "Électricité", none: "Non",
+  barnum: "Barnum", barnumOwn: "Il a le sien", barnumNeeded: "À prêter", demo: "Démonstration (facultatif)",
+  save: "Enregistrer", cancel: "Annuler", back: "Retour", saved: "C'est enregistré ✓", deleted: "Supprimé",
+  edit: "Modifier", move: "Déplacer", delete: "Supprimer", confirmDelete: "Supprimer ce stand ?", confirmDeleteZone: "Supprimer cette zone ?",
+  yes: "Oui, supprimer", no: "Non, garder", size: "Quelle taille ?", small: "Petite", medium: "Moyenne", large: "Grande",
+  photoIntro: "Prenez en photo votre plan papier, puis posez-le sur la carte.", takePhoto: "Prendre une photo", pickImage: "Choisir une image",
+  adjust: "Faites glisser les 3 coins ↖ ↗ ↙ pour poser le plan sur la carte.", transparency: "Transparence", removePhoto: "Retirer la photo",
+  sumStands: "stands", sumElec: "avec électricité", sumBarnum: "barnums à prêter", sumMeters: "m linéaires",
+  resetDemo: "Réinitialiser la démo", storageFull: "Mémoire pleine : la photo ne sera pas gardée après fermeture.",
+  required: "Indiquez un nom.", zoneLabel: "Nom de la zone (facultatif)", dragHint: "Astuce : faites glisser un stand pour le déplacer.",
+  checkTitle: "Accès et sécurité", toCheck: "à vérifier", add: "Ajouter",
+};
+type OrgDict = typeof orgFr;
+
+const orgEn: OrgDict = {
+  organizer: "Organise", visitorView: "Visitor view", addStand: "Add a stall", addZone: "Add an area", planPhoto: "Paper map",
+  stepWhat: "What kind of stall?", stepZoneType: "What kind of area?",
+  tapMap: "Tap the map where the stall is.", tapMapZone: "Tap the map at the centre of the area.", tapAgain: "Tap again to correct.",
+  confirmPlace: "This is the right spot", name: "Stall name", namePh: "e.g. Valley cheeses", slot: "Number on the paper map (optional)",
+  more: "More details", less: "Fewer details", meters: "Frontage (metres)", electricity: "Electricity", none: "No",
+  barnum: "Gazebo", barnumOwn: "Brings own", barnumNeeded: "To lend", demo: "Demonstration (optional)",
+  save: "Save", cancel: "Cancel", back: "Back", saved: "Saved ✓", deleted: "Deleted",
+  edit: "Edit", move: "Move", delete: "Delete", confirmDelete: "Delete this stall?", confirmDeleteZone: "Delete this area?",
+  yes: "Yes, delete", no: "No, keep", size: "What size?", small: "Small", medium: "Medium", large: "Large",
+  photoIntro: "Take a photo of your paper map, then lay it on the map.", takePhoto: "Take a photo", pickImage: "Choose an image",
+  adjust: "Drag the 3 corners ↖ ↗ ↙ to lay the paper map on the map.", transparency: "Transparency", removePhoto: "Remove photo",
+  sumStands: "stalls", sumElec: "with electricity", sumBarnum: "gazebos to lend", sumMeters: "m frontage",
+  resetDemo: "Reset demo", storageFull: "Storage full: the photo will not be kept after closing.",
+  required: "Please enter a name.", zoneLabel: "Area name (optional)", dragHint: "Tip: drag a stall to move it.",
+  checkTitle: "Access & safety", toCheck: "to check", add: "Add",
+};
+
+const orgCo: OrgDict = {
+  organizer: "Urganizà", visitorView: "Vista visitatore", addStand: "Aghjunghje un bancu", addZone: "Aghjunghje una zona", planPhoto: "Pianu di carta",
+  stepWhat: "Chì tipu di bancu ?", stepZoneType: "Chì tipu di zona ?",
+  tapMap: "Toccu a carta induve hè u bancu.", tapMapZone: "Toccu a carta à u centru di a zona.", tapAgain: "Toccu torna per currege.",
+  confirmPlace: "Hè u bonu locu", name: "Nome di u bancu", namePh: "Es. : Casgi di a valle", slot: "Numeru nant'à u pianu di carta (facultativu)",
+  more: "Più di detagli", less: "Menu di detagli", meters: "Metri lineari", electricity: "Elettricità", none: "Innò",
+  barnum: "Tenda", barnumOwn: "Hà a soia", barnumNeeded: "Da prestà", demo: "Dimustrazione (facultativa)",
+  save: "Arregistrà", cancel: "Abbandunà", back: "Ritornu", saved: "Hè arregistratu ✓", deleted: "Toltu",
+  edit: "Mudificà", move: "Move", delete: "Caccià", confirmDelete: "Caccià stu bancu ?", confirmDeleteZone: "Caccià sta zona ?",
+  yes: "Iè, caccià", no: "Innò, tene", size: "Chì grandezza ?", small: "Chjuca", medium: "Media", large: "Grande",
+  photoIntro: "Fate una fotografia di u vostru pianu di carta, è pusatela nant'à a carta.", takePhoto: "Fà una foto", pickImage: "Sceglie una maghjina",
+  adjust: "Fate sculiscià i 3 cantoni ↖ ↗ ↙ per pusà u pianu nant'à a carta.", transparency: "Trasparenza", removePhoto: "Caccià a foto",
+  sumStands: "banchi", sumElec: "cù elettricità", sumBarnum: "tende da prestà", sumMeters: "m lineari",
+  resetDemo: "Rimette a dimustrazione", storageFull: "Memoria piena : a foto ùn serà micca guardata.",
+  required: "Indicate un nome.", zoneLabel: "Nome di a zona (facultativu)", dragHint: "Cunsigliu : fate sculiscià un bancu per movelu.",
+  checkTitle: "Accessu è sicurità", toCheck: "da verificà", add: "Aghjunghje",
+};
+
+export const ORG: Record<Lang, OrgDict> = { fr: orgFr, en: orgEn, co: orgCo };

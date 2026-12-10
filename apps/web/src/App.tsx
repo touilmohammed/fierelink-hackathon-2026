@@ -1,9 +1,11 @@
 /**
- * Vue visiteur de la foire (scénario C) : plan multi-sites, bonnes adresses, météo.
+ * Application de la foire. Vue visiteur (scénario C) : plan multi-sites, bonnes adresses, météo.
+ * Mode organisateur (scénario A, #organiser) : placer stands, zones et photo du plan papier.
  * Mobile d'abord : gros boutons, navigation en bas d'écran, une action à la fois.
  */
 import { LANGS, label, type Lang, type Stand } from "@fierelink/shared";
-import { useMemo, useState } from "react";
+import { getTemplate } from "@fierelink/shared";
+import { useCallback, useMemo, useState } from "react";
 import { api } from "./api";
 import { FairMapView } from "./components/FairMapView";
 import { NearbyList } from "./components/NearbyList";
@@ -11,18 +13,23 @@ import { StandSheet } from "./components/StandSheet";
 import { WeatherCard } from "./components/WeatherCard";
 import { loadDemoFair } from "./demoFair";
 import { useAsync, useOnline } from "./hooks";
-import { STRINGS } from "./i18n";
+import { ORG, STRINGS } from "./i18n";
+import { Organizer } from "./organizer/Organizer";
+import { useFairData } from "./store";
 
-type Tab = "plan" | "around" | "weather";
+type Tab = "plan" | "around" | "weather" | "organize";
 const POI_RADIUS_M = 10_000;
 
 /** Lien direct vers un onglet (ex. QR code « bonnes adresses » → /#autour). */
-const HASHES: Record<Tab, string> = { plan: "#plan", around: "#autour", weather: "#meteo" };
+const HASHES: Record<Tab, string> = { plan: "#plan", around: "#autour", weather: "#meteo", organize: "#organiser" };
 const tabFromHash = (): Tab =>
   (Object.entries(HASHES).find(([, h]) => h === window.location.hash)?.[0] as Tab | undefined) ?? "plan";
 
 export function App() {
   const fair = useMemo(loadDemoFair, []);
+  const initialData = useCallback(() => ({ stands: fair.stands, zones: fair.zones, overlays: fair.overlays }), [fair]);
+  const store = useFairData(initialData);
+  const data = store.data;
   const [lang, setLang] = useState<Lang>("fr");
   const [tab, setTabState] = useState<Tab>(tabFromHash);
   const setTab = (next: Tab) => { setTabState(next); history.replaceState(null, "", HASHES[next]); };
@@ -34,11 +41,12 @@ export function App() {
   const t = STRINGS[lang];
 
   const site = fair.sites.find((s) => s.id === siteId)!;
-  const siteStands = fair.stands.filter((s) => s.siteId === siteId);
+  const siteStands = data.stands.filter((s) => s.siteId === siteId);
   const usedCategories = fair.categories.filter((c) => siteStands.some((s) => s.category === c.key));
   const stands = category ? siteStands.filter((s) => s.category === category) : siteStands;
 
   const pois = useAsync(() => api.poi(site.lat, site.lng, POI_RADIUS_M), `poi:${siteId}`);
+  const access = useAsync(() => api.access(site.lat, site.lng), `access:${siteId}`);
   const weather = useAsync(() => api.weather(site.lat, site.lng, fair.startDate, fair.endDate), `weather:${siteId}`);
 
   const switchSite = (id: string) => { setSiteId(id); setCategory(null); setSelected(null); };
@@ -54,10 +62,15 @@ export function App() {
             {new Date(`${fair.endDate}T12:00:00`).toLocaleDateString(lang === "en" ? "en-GB" : "fr-FR", { day: "numeric", month: "long", year: "numeric" })}
           </p>
         </div>
+        <div className="top-actions">
+        <button className="org-toggle" onClick={() => setTab(tab === "organize" ? "plan" : "organize")}>
+          {tab === "organize" ? `👁️ ${ORG[lang].visitorView}` : `🔧 ${ORG[lang].organizer}`}
+        </button>
         <div className="langs" role="group" aria-label="Langue">
           {LANGS.map((l) => (
             <button key={l} className={l === lang ? "on" : ""} onClick={() => setLang(l)}>{l.toUpperCase()}</button>
           ))}
+        </div>
         </div>
       </header>
 
@@ -89,7 +102,8 @@ export function App() {
               site={site}
               siteStands={siteStands}
               stands={stands}
-              zones={fair.zones.filter((z) => z.siteId === siteId)}
+              zones={data.zones.filter((z) => z.siteId === siteId)}
+              overlays={data.overlays.filter((o) => o.siteId === siteId)}
               categories={fair.categories}
               pois={showPoi ? pois.data ?? [] : []}
               lang={lang}
@@ -106,19 +120,34 @@ export function App() {
             )}
           </>
         )}
+        {tab === "organize" && (
+          <Organizer
+            site={site}
+            categories={fair.categories}
+            zoneTypes={getTemplate(fair.templateId)?.zoneTypes}
+            data={data}
+            store={store}
+            access={access.data ?? []}
+            lang={lang}
+          />
+        )}
         {tab === "around" && (
-          <NearbyList pois={pois.data ?? []} center={site} lang={lang} loading={pois.loading} failed={!!pois.error} />
+          <NearbyList
+            pois={pois.data ?? []}
+            access={access.data ?? []}
+            parkingZones={data.zones.filter((z) => z.siteId === siteId && z.type === "parking")}
+            center={site} lang={lang} loading={pois.loading} failed={!!pois.error} />
         )}
         {tab === "weather" && (
           <WeatherCard weather={weather.data} startDate={fair.startDate} lang={lang} loading={weather.loading} failed={!!weather.error} rules={fair.rules} />
         )}
       </main>
 
-      <nav className="tabs" aria-label="Navigation">
+      {tab !== "organize" && <nav className="tabs" aria-label="Navigation">
         <button className={tab === "plan" ? "on" : ""} onClick={() => setTab("plan")}>🗺️<span>{t.plan}</span></button>
         <button className={tab === "around" ? "on" : ""} onClick={() => setTab("around")}>🏡<span>{t.around}</span></button>
         <button className={tab === "weather" ? "on" : ""} onClick={() => setTab("weather")}>⛅<span>{t.weather}</span></button>
-      </nav>
+      </nav>}
     </div>
   );
 }

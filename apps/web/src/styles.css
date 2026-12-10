@@ -20,6 +20,14 @@ button { font: inherit; cursor: pointer; }
 .top { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; padding: 0.6rem 1rem; background: var(--green); color: #fff; }
 .top .muted { color: #e8eadf; margin: 0.1rem 0 0; }
 .langs { display: flex; gap: 0.25rem; flex-shrink: 0; }
+.top-actions { display: flex; gap: 0.4rem; align-items: center; flex-shrink: 0; }
+/* Petits écrans : titre sur toute la largeur, boutons en dessous. */
+@media (max-width: 520px) {
+  .top { flex-wrap: wrap; row-gap: 0.4rem; }
+  .top > div:first-child { flex: 1 1 100%; }
+  .top-actions { flex: 1 1 100%; justify-content: space-between; }
+  .langs button, .org-toggle { min-height: 40px; }
+}
 .langs button { min-width: 40px; min-height: 44px; padding: 0 0.3rem; border: 2px solid #fff; background: transparent; color: #fff; border-radius: 10px; font-weight: 700; }
 .langs button.on { background: #fff; color: var(--green); }
 
@@ -58,3 +66,50 @@ button { font: inherit; cursor: pointer; }
 .tabs button { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 0.1rem; min-height: 64px; border: none; background: none; font-size: 1.4rem; color: var(--muted); }
 .tabs button span { font-size: 0.85rem; font-weight: 700; }
 .tabs button.on { color: var(--green); box-shadow: inset 0 3px 0 var(--green); }
+
+/* ---------- Mode organisateur (mode simplifié) ---------- */
+.org-toggle { min-height: 44px; padding: 0 0.7rem; border-radius: 10px; border: 2px solid #fff; background: var(--ocre); color: #fff; font-weight: 700; white-space: nowrap; }
+.map.placing { cursor: crosshair; }
+/* Pendant « toucher la carte », stands et zones ne doivent pas intercepter le toucher
+   (react-leaflet n'applique pas le changement d'option "interactive" après création). */
+.map.placing .leaflet-marker-icon, .map.placing path.leaflet-interactive { pointer-events: none; }
+.stand-pin.ghost { opacity: 0.85; outline: 3px dashed var(--ink); }
+.corner-handle { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; background: var(--blue); color: #fff; font-size: 22px; font-weight: 800; border: 3px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,.5); }
+.plan-photo { position: absolute; left: 0; top: 0; transform-origin: 0 0; pointer-events: none; max-width: none; }
+
+.org-panel { position: relative; z-index: 1000; background: #fff; border-top: 3px solid var(--green); padding: 0.8rem 1rem calc(0.8rem + env(safe-area-inset-bottom)); max-height: 60%; overflow-y: auto; }
+.org-panel h2 { font-size: 1.3rem; }
+.org-banner { position: absolute; top: 0; left: 0; right: 0; z-index: 1000; background: #fff; padding: 0.7rem 1rem; box-shadow: 0 3px 12px rgba(0,0,0,.25); }
+.org-banner p { margin: 0 0 0.5rem; }
+.row { display: flex; gap: 0.5rem; margin: 0.5rem 0; }
+.row > * { flex: 1; }
+.big-btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; min-height: 56px; padding: 0 0.8rem; border-radius: 14px; border: none; background: var(--green); color: #fff; font-weight: 700; font-size: 1.05rem; text-align: center; cursor: pointer; width: 100%; }
+.big-btn.secondary { background: #fff; color: var(--green); border: 2px solid var(--green); }
+.big-btn.danger { background: #b3261e; }
+.big-btn:disabled { opacity: 0.4; cursor: default; }
+.summary { margin: 0 0 0.4rem; font-size: 0.95rem; }
+.tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin: 0.5rem 0 0.8rem; }
+.tile { display: flex; align-items: center; gap: 0.5rem; min-height: 64px; padding: 0.5rem 0.7rem; border: 3px solid; border-radius: 14px; background: #fff; font-weight: 700; text-align: left; }
+.dot.big { width: 20px; height: 20px; flex-shrink: 0; }
+.field { display: flex; flex-direction: column; gap: 0.3rem; margin: 0.6rem 0; font-weight: 700; }
+.field input { font: inherit; font-weight: 400; min-height: 52px; padding: 0 0.8rem; border: 2px solid #b8ad97; border-radius: 12px; }
+.field input:focus { outline: 3px solid var(--blue); border-color: var(--blue); }
+.choice { border: none; padding: 0; margin: 0.6rem 0; display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.choice legend { font-weight: 700; margin-bottom: 0.3rem; }
+.choice button { min-height: 48px; min-width: 64px; padding: 0 0.8rem; border-radius: 12px; border: 2px solid #b8ad97; background: #fff; }
+.choice button.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+.link { background: none; border: none; color: var(--blue); text-decoration: underline; padding: 0.4rem 0; font-weight: 600; }
+.error { color: #b3261e; font-weight: 700; margin: 0; }
+.slider { display: flex; align-items: center; gap: 0.6rem; font-weight: 600; }
+.slider input { flex: 1; height: 32px; }
+.toast { position: absolute; top: 0.8rem; left: 50%; transform: translateX(-50%); z-index: 1100; background: var(--ink); color: #fff; padding: 0.7rem 1.2rem; border-radius: 24px; font-weight: 700; }
+.remove-photo { position: absolute; bottom: 1rem; left: 50%; transform: translateX(-50%); z-index: 1000; min-height: 48px; padding: 0 1rem; border-radius: 12px; border: 2px solid #b3261e; background: #fff; color: #b3261e; font-weight: 700; }
+
+/* ---------- Accès et sécurité ---------- */
+.row-card { flex-direction: row; align-items: center; justify-content: space-between; }
+.checks-toggle { width: 100%; min-height: 48px; margin: 0.2rem 0 0.4rem; border-radius: 12px; border: 2px solid var(--green); background: #f1f5ec; color: var(--green); font-weight: 700; text-align: left; padding: 0 0.8rem; }
+.checks-toggle.warn { border-color: #b26a00; background: #fff4e0; color: #7a4800; }
+.checks { list-style: none; margin: 0 0 0.5rem; padding: 0; display: flex; flex-direction: column; gap: 0.35rem; }
+.checks li { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.5rem 0.6rem; border-radius: 10px; background: #f7f4ee; font-size: 0.95rem; }
+.checks li.warn { background: #fff4e0; }
+.small-btn { flex-shrink: 0; min-height: 44px; padding: 0 0.7rem; border-radius: 10px; border: none; background: var(--green); color: #fff; font-weight: 700; }

@@ -1,0 +1,84 @@
+/**
+ * Liste de vérification « accès et sécurité » pour l'organisateur (piste bonus logistique).
+ * Croise ce que recense OpenStreetMap autour du site avec les zones déjà placées :
+ * chaque manque devient une action en un geste (ouvrir l'ajout de la zone correspondante).
+ */
+import type { AccessKind, AccessPoint, Lang, Zone, ZoneType } from "@fierelink/shared";
+import { formatDistance } from "./lib";
+
+export type CheckLevel = "ok" | "warn" | "info";
+export interface CheckItem { id: string; level: CheckLevel; text: string; action?: ZoneType }
+
+const nearest = (points: AccessPoint[], kind: AccessKind) => points.find((p) => p.kind === kind); // déjà triés par distance
+
+const T = {
+  fr: {
+    noSecours: "Aucun poste de secours placé sur le plan.",
+    noDae: "Aucun défibrillateur recensé à moins de 6 km : en prévoir un au poste de secours.",
+    dae: (d: string) => `Défibrillateur le plus proche à ${d}.`,
+    noParking: "Aucun parking public à moins d'1 km : placer une zone de parking.",
+    parkingOk: "Parking prévu sur le plan.",
+    noToilets: "Pas de toilettes publiques à proximité : en prévoir sur le plan.",
+    noAccueil: "Aucun point d'accueil placé (remise des badges exposants, informations).",
+    train: (n: string, d: string) => `Gare la plus proche : ${n} à ${d}. Une navette avec des bénévoles ?`,
+    noWater: "Pas de fontaine à moins d'1 km : prévoir de l'eau (chaleur, risque incendie).",
+    water: (d: string) => `Fontaine la plus proche à ${d}.`,
+    pharmacy: (n: string, d: string) => `Pharmacie la plus proche : ${n} à ${d}.`,
+  },
+  en: {
+    noSecours: "No first-aid post on the map.",
+    noDae: "No defibrillator listed within 6 km: plan one at the first-aid post.",
+    dae: (d: string) => `Nearest defibrillator: ${d}.`,
+    noParking: "No public car park within 1 km: add a parking area.",
+    parkingOk: "Parking area planned on the map.",
+    noToilets: "No public toilets nearby: add some to the map.",
+    noAccueil: "No welcome desk on the map (exhibitor badges, information).",
+    train: (n: string, d: string) => `Nearest station: ${n}, ${d} away. A volunteer shuttle?`,
+    noWater: "No drinking fountain within 1 km: plan water (heat, fire risk).",
+    water: (d: string) => `Nearest drinking fountain: ${d}.`,
+    pharmacy: (n: string, d: string) => `Nearest pharmacy: ${n}, ${d} away.`,
+  },
+  co: {
+    noSecours: "Nisun postu di succorsu nant'à u pianu.",
+    noDae: "Nisun defibrillatore à menu di 6 km : prevedene unu à u postu di succorsu.",
+    dae: (d: string) => `Defibrillatore u più vicinu à ${d}.`,
+    noParking: "Nisun parcheghju publicu à menu d'1 km : piazzà una zona di parcheghju.",
+    parkingOk: "Parcheghju previstu nant'à u pianu.",
+    noToilets: "Nisuna toilette publica vicinu : prevedene nant'à u pianu.",
+    noAccueil: "Nisun puntu d'accolta nant'à u pianu (badge di l'espusitori, infurmazioni).",
+    train: (n: string, d: string) => `Gara a più vicina : ${n} à ${d}. Una navetta cù i vuluntarii ?`,
+    noWater: "Nisuna funtana à menu d'1 km : prevede l'acqua (calore, risicu d'incendiu).",
+    water: (d: string) => `Funtana a più vicina à ${d}.`,
+    pharmacy: (n: string, d: string) => `Farmacia a più vicina : ${n} à ${d}.`,
+  },
+} satisfies Record<Lang, unknown>;
+
+export function accessChecklist(points: AccessPoint[], zones: Zone[], lang: Lang): CheckItem[] {
+  const t = T[lang];
+  const has = (type: ZoneType) => zones.some((z) => z.type === type);
+  const d = (p: AccessPoint) => formatDistance(p.distanceM, lang);
+  const items: CheckItem[] = [];
+
+  if (!has("secours")) items.push({ id: "secours", level: "warn", text: t.noSecours, action: "secours" });
+  const dae = nearest(points, "defibrillator");
+  items.push(dae ? { id: "dae", level: "ok", text: t.dae(d(dae)) } : { id: "dae", level: "warn", text: t.noDae });
+
+  const parking = nearest(points, "parking");
+  if (has("parking")) items.push({ id: "parking", level: "ok", text: t.parkingOk });
+  else if (!parking || parking.distanceM > 1000) items.push({ id: "parking", level: "warn", text: t.noParking, action: "parking" });
+
+  const toilets = nearest(points, "toilets");
+  if (!has("toilettes") && (!toilets || toilets.distanceM > 500)) items.push({ id: "toilets", level: "warn", text: t.noToilets, action: "toilettes" });
+  if (!has("accueil")) items.push({ id: "accueil", level: "warn", text: t.noAccueil, action: "accueil" });
+
+  const water = nearest(points, "drinking_water");
+  items.push(water && water.distanceM <= 1000 ? { id: "water", level: "info", text: t.water(d(water)) } : { id: "water", level: "warn", text: t.noWater });
+
+  const train = nearest(points, "train_station");
+  if (train?.name) items.push({ id: "train", level: "info", text: t.train(train.name, d(train)) });
+  const pharmacy = nearest(points, "pharmacy");
+  if (pharmacy?.name) items.push({ id: "pharmacy", level: "info", text: t.pharmacy(pharmacy.name, d(pharmacy)) });
+
+  const order: Record<CheckLevel, number> = { warn: 0, info: 1, ok: 2 };
+  return items.sort((a, b) => order[a.level] - order[b.level]);
+}

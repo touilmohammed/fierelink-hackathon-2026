@@ -215,3 +215,26 @@ export interface TouristIndex {
   communes: { insee: string; nameFr: string; nameCo: string | null; beds: number }[];
   source: string;
 }
+
+// ---------- Accès et sécurité (piste bonus « logistique ») ----------
+
+export const ACCESS_KINDS = [
+  "parking", "bus_stop", "train_station", "toilets", "defibrillator", "drinking_water", "pharmacy", "fuel",
+] as const;
+export type AccessKind = (typeof ACCESS_KINDS)[number];
+
+/** Rayon de recherche par type : on cherche plus loin ce qui est rare en zone rurale. */
+export const ACCESS_RADIUS_M: Record<AccessKind, number> = {
+  parking: 3000, bus_stop: 3000, train_station: 15000, toilets: 2000,
+  defibrillator: 6000, drinking_water: 3000, pharmacy: 15000, fuel: 15000,
+};
+
+export interface AccessPoint {
+  id: string;
+  kind: AccessKind;
+  name: string | null;
+  lat: number;
+  lng: number;
+  distanceM: number;
+  capacity: number | null; // places de parking
+}

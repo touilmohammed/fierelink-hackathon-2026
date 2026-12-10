@@ -12,6 +12,7 @@ import { cached, type Cache } from "../../lib/cache";
 import { isInCorsica } from "../../lib/geo";
 import type { Poi } from "@fierelink/shared";
 import { fetchClassifiedLodging, fetchNearbyEvents, fetchTouristIndex } from "./datacorsica";
+import { fetchAccess } from "./access";
 import { dedupePois, sortByDistance } from "./dedupe";
 import { geocode } from "./geocode";
 import { fetchOsmPois } from "./osm";
@@ -62,7 +63,8 @@ export function geoRouter(cache: Cache): Router {
     const q = EventsQuery.parse(req.query);
     if (!isInCorsica(q)) return void res.json([]); // agenda régional uniquement pour l'instant
     const from = q.from ?? new Date().toISOString().slice(0, 10);
-    const key = `events:${round(q.lat)},${round(q.lng)}:${q.radius}:${from}`;
+    // Sans date explicite, clé stable ("today") : l'instantané de démo reste utilisable les jours suivants.
+    const key = `events:${round(q.lat)},${round(q.lng)}:${q.radius}:${q.from ?? "today"}`;
     res.json(await cached(cache, key, 6 * 3600, () => fetchNearbyEvents(q.lat, q.lng, q.radius, from)));
   });
 
@@ -71,6 +73,11 @@ export function geoRouter(cache: Cache): Router {
     if (!isInCorsica(q)) return void res.status(404).json({ error: "region_not_supported" });
     const key = `tourist:${round(q.lat)},${round(q.lng)}:${q.radius}:${q.month}`;
     res.json(await cached(cache, key, 7 * 24 * 3600, () => fetchTouristIndex(q, q.radius, q.month)));
+  });
+
+  r.get("/access", async (req, res) => {
+    const q = z.object(coords).parse(req.query);
+    res.json(await cached(cache, `access:${round(q.lat)},${round(q.lng)}`, 24 * 3600, () => fetchAccess(q.lat, q.lng)));
   });
 
   r.get("/geocode", async (req, res) => {

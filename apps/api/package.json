@@ -8,7 +8,8 @@
     "start": "tsx src/server.ts",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "check:poi": "tsx scripts/check-poi.ts"
+    "check:poi": "tsx scripts/check-poi.ts",
+    "snapshot:demo": "tsx scripts/snapshot-demo.ts"
   },
   "dependencies": {
     "@fierelink/shared": "*",
