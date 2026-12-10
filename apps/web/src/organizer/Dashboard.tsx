@@ -13,7 +13,7 @@ import { SHELL } from "./shellI18n";
 import { TerritoryMap } from "./TerritoryMap";
 import { localeOf } from "../lib";
 
-export type Section = "dashboard" | "map" | "fairs" | "team";
+export type Section = "dashboard" | "map" | "fairs" | "team" | "artisans";
 
 interface Props {
   fair: DemoFair;

@@ -10,6 +10,7 @@ import { appUrl } from "../demoFair";
 import { downloadText } from "../export";
 import { slotLabel } from "../features/volunteers/i18n";
 import { ORG } from "../i18n";
+import { PRO } from "../pro/i18n";
 import { icsFileName, programIcs } from "../ics";
 import { joinUrl, planningCsv, siteRows } from "../planning";
 import { copyText, shareOrCopy } from "../share";
@@ -100,7 +101,7 @@ export function Team({ site, sites, fairName, fairStart, fairEnd, program, volun
               {sites.map((x) => <button key={x.id} className={x.id === site.id ? "on" : ""} onClick={() => onSite(x.id)}>{x.name}</button>)}
             </nav>
           )}
-          {planning.error ? <p className="error">{planning.error instanceof ApiError && planning.error.status === 401 ? t.pinWrong : t.planningOffline}</p> : planning.data && (
+          {planning.error ? <p className="error">{planning.error instanceof ApiError && planning.error.status === 401 ? PRO[lang].sessionExpired : t.planningOffline}</p> : planning.data && (
             <>
               <p className="summary">
                 <strong>{staff.filled}</strong>/{staff.total} {t.spotsFilled} · <strong>{staff.missing}</strong> {t.toFill}
@@ -121,7 +122,7 @@ export function Team({ site, sites, fairName, fairStart, fairEnd, program, volun
               <h3 id="volunteer-roster-title">{rosterTitle}{roster.data ? ` (${roster.data.volunteers.length})` : ""}</h3>
             </header>
             {roster.loading && <p className="muted small">{rosterLoading}</p>}
-            {hasRosterError && <p className="error">{roster.error instanceof ApiError && roster.error.status === 401 ? t.pinWrong : t.planningOffline}</p>}
+            {hasRosterError && <p className="error">{roster.error instanceof ApiError && roster.error.status === 401 ? PRO[lang].sessionExpired : t.planningOffline}</p>}
             {!roster.loading && !hasRosterError && roster.data?.volunteers.length === 0 && <p className="muted small">{rosterEmpty}</p>}
             {roster.data?.volunteers.map((volunteer) => (
               <article key={volunteer.id} className="card" style={{ margin: "0.5rem 0" }}>

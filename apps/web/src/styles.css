@@ -296,17 +296,39 @@ textarea.message:focus { outline: none; border-color: var(--cyan); box-shadow: 0
 }
 
 /* Code PIN organisateur */
-.pin-gate { display: flex; flex-direction: column; align-items: center; gap: 0.6rem; padding: 1.2rem 1rem; overflow-y: auto; text-align: center; }
-.pin-gate .pin-logo { width: min(260px, 60vw); height: auto; margin-bottom: 0.4rem; }
-.pin-gate h2 { margin: 0; text-transform: uppercase; }
-.pin-gate p { margin: 0; }
-.pin-dots { display: flex; gap: 0.8rem; margin: 0.4rem 0; }
-.pin-dots span { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--gold); }
-.pin-dots span.on { background: var(--gold); }
-.pin-pad { display: grid; grid-template-columns: repeat(3, 76px); gap: 0.7rem; }
-.pin-pad button { height: 64px; border-radius: 14px; border: 1px solid var(--line-strong); background: var(--surface); font-size: 1.6rem; font-weight: 700; color: var(--text); font-family: var(--display); }
-.pin-pad button:active, .pin-pad button:hover { border-color: var(--cyan); background: var(--cyan-soft); }
-.pin-pad .pin-erase { font-size: 1.3rem; }
+/* Espace pro : connexion / création de compte artisan */
+.pro-gate { display: flex; flex-direction: column; align-items: center; gap: 0.6rem; padding: 1rem 1rem 2rem; min-height: 100dvh; overflow-y: auto; text-align: center; }
+.pro-gate-top { width: 100%; max-width: 520px; display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; }
+.pro-gate .pro-logo { width: min(220px, 55vw); height: auto; }
+.pro-gate h2 { margin: 0; text-transform: uppercase; }
+.pro-gate p { margin: 0; }
+.pro-gate .seg { justify-content: center; }
+.pro-form { width: 100%; max-width: 520px; padding: 0; text-align: left; }
+.field input[type="email"], .field input[type="password"] { width: 100%; min-width: 0; min-height: 48px; padding: 0 0.8rem; border: 1px solid var(--line-strong); border-radius: 12px; background: var(--surface-2); font: inherit; color: var(--text); }
+.demo-hint { text-align: center; }
+.pro-volunteer { width: 100%; max-width: 520px; margin: 0.6rem 0 0; text-align: left; }
+/* Espace artisan */
+.artisan-space { padding: 0.8rem 1rem 2rem; display: flex; flex-direction: column; gap: 0.8rem; }
+.artisan-space .card { margin: 0; }
+.pending-card { border-color: var(--gold); background: var(--gold-soft); }
+.artisan-inbox h2 { margin: 0 0 0.4rem; }
+.artisan-inbox .card + .card { margin-top: 0.6rem; }
+.form-message { margin: 0; white-space: pre-wrap; }
+.form-answer { display: flex; flex-direction: column; gap: 0.7rem; }
+/* Section Artisans (admin) */
+.artisans .card { margin: 0.5rem 0; }
+.artisan-row.pending { border-color: var(--gold); }
+.artisan-row.suspended { opacity: 0.6; }
+.form-editor { display: flex; flex-direction: column; gap: 0.6rem; }
+.form-editor .field input, .question input { width: 100%; min-height: 48px; padding: 0 0.8rem; border: 1px solid var(--line-strong); border-radius: 12px; background: var(--surface-2); font: inherit; color: var(--text); box-sizing: border-box; }
+.question { display: flex; flex-direction: column; gap: 0.4rem; padding: 0.6rem; border: 1px dashed var(--line-strong); border-radius: 12px; }
+.question .seg { margin: 0; }
+.mail-ready { display: flex; flex-direction: column; gap: 0.4rem; margin-bottom: 0.8rem; }
+.mail-ready .big-btn { text-decoration: none; }
+.response { border-top: 1px solid var(--line); padding-top: 0.5rem; }
+.response dl { margin: 0.3rem 0 0; display: grid; gap: 0.3rem; }
+.response dt { font-size: 0.85rem; color: var(--muted); }
+.response dd { margin: 0; font-weight: 600; }
 
 /* Leaflet sur fond sombre : contrôles et attributions accordés au thème. */
 .leaflet-container { background: var(--surface); font-family: inherit; }

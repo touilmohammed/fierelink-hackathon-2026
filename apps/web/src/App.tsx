@@ -5,7 +5,7 @@
  */
 import { LANGS, label, type Lang, type ProgramItem, type Stand } from "@fierelink/shared";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { api, organizerPin } from "./api";
+import { api } from "./api";
 import { FairMapView, type Highlight } from "./components/FairMapView";
 import { NearbyList } from "./components/NearbyList";
 import { ProgramView } from "./components/ProgramView";
@@ -18,7 +18,10 @@ import { useAsync, useOnline } from "./hooks";
 import { ORG, STRINGS } from "./i18n";
 import { demoNow, localeOf, siteFromUrl } from "./lib";
 import { OrganizerApp, isOrganizerHash } from "./organizer/OrganizerApp";
-import { PinGate } from "./organizer/PinGate";
+import { ArtisanSpace } from "./pro/ArtisanSpace";
+import { PRO } from "./pro/i18n";
+import { ProGate } from "./pro/ProGate";
+import { useSession } from "./pro/session";
 import { storageKey, useFairData } from "./store";
 
 type Tab = "plan" | "program" | "around" | "weather" | "organize";
@@ -27,7 +30,7 @@ const POI_RADIUS_M = 10_000;
 /** Lien direct vers un onglet (ex. QR code « bonnes adresses » → /#autour). */
 const HASHES: Record<Tab, string> = { plan: "#plan", program: "#programme", around: "#autour", weather: "#meteo", organize: "#organiser" };
 const tabFromHash = (): Tab =>
-  isOrganizerHash(window.location.hash) ? "organize"
+  isOrganizerHash(window.location.hash) || window.location.hash === "#pro" ? "organize"
     : (Object.entries(HASHES).find(([, h]) => h === window.location.hash)?.[0] as Tab | undefined) ?? "plan";
 
 function joinFairIdFromPath(pathname: string): string | null {
@@ -54,9 +57,9 @@ export function App() {
   const now = useMemo(() => demoNow(window.location.search), []);
   const online = useOnline();
   const t = STRINGS[lang];
-  // Mode organisateur : PIN demandé une fois par onglet. organizerOffline = entré sans pouvoir vérifier.
-  const [organizerUnlocked, setOrganizerUnlocked] = useState(() => organizerPin.get() !== null);
-  const [organizerOffline, setOrganizerOffline] = useState(false);
+  // Espace pro : admin (centre de contrôle) et artisan, avec compte. Public et bénévoles : sans compte.
+  const session = useSession();
+  const account = session.account;
 
   useEffect(() => {
     const onPop = () => setPathname(window.location.pathname);
@@ -112,7 +115,21 @@ export function App() {
     setTab("plan");
   };
 
-  if (tab === "organize" && organizerUnlocked && !joinFairId) {
+  if (tab === "organize" && !joinFairId && !account) {
+    return (
+      <ProGate lang={lang} onLang={setLang} onSignedIn={session.signIn}
+        onVolunteer={() => navigate(`/join/${fair.volunteerFairId}`)} onPublic={() => setTab("plan")} />
+    );
+  }
+
+  if (tab === "organize" && !joinFairId && account?.role === "artisan") {
+    return (
+      <ArtisanSpace account={account} unverified={session.unverified} lang={lang} onLang={setLang}
+        onSignOut={() => void session.signOut()} onPublic={() => setTab("plan")} onRefreshAccount={session.refresh} />
+    );
+  }
+
+  if (tab === "organize" && !joinFairId && account) {
     return (
       <OrganizerApp
         fair={fair}
@@ -127,7 +144,9 @@ export function App() {
         tourist={tourist.data ?? null}
         now={new Date(now)}
         online={online}
-        offlineUnlock={organizerOffline}
+        account={account}
+        unverified={session.unverified}
+        onSignOut={() => void session.signOut()}
         lang={lang}
         onLang={setLang}
         onVisitorView={() => setTab("plan")}
@@ -167,8 +186,8 @@ export function App() {
           </div>
         </div>
         <div className="top-actions">
-          <button className="org-toggle" onClick={() => setTab(tab === "organize" ? "plan" : "organize")}>
-            {tab === "organize" ? `👁️ ${ORG[lang].visitorView}` : `🔧 ${ORG[lang].organizer}`}
+          <button className="org-toggle" onClick={() => setTab("organize")}>
+            {account?.role === "admin" ? `🔧 ${ORG[lang].organizer}` : account ? `🧰 ${PRO[lang].artisanSpace}` : `🔐 ${PRO[lang].proTitle}`}
           </button>
           <button
             type="button"
@@ -239,9 +258,6 @@ export function App() {
               />
             )}
           </>
-        )}
-        {tab === "organize" && !organizerUnlocked && (
-          <PinGate lang={lang} onUnlock={(offline) => { setOrganizerOffline(offline); setOrganizerUnlocked(true); }} />
         )}
         {tab === "program" && (
           <ProgramView items={data.program} sites={fair.sites} fairName={fair.name} lang={lang} now={now} onShow={showOnMap} />

@@ -51,6 +51,7 @@ const server = spawn(process.execPath, [path.join(ROOT, "node_modules/tsx/dist/c
     ...process.env,
     PORT: String(PORT),
     HOST: "localhost",
+    LOGIN_RATE_LIMIT: "1000", // les scénarios ouvrent beaucoup de sessions depuis la même adresse
   },
   stdio: ["ignore", "pipe", "pipe"],
 });
@@ -71,14 +72,41 @@ async function waitForServer() {
 // ---------- Outils fournis aux scénarios ----------
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
+/** Comptes de démo (voir apps/api/src/modules/auth/store.ts). */
+export const DEMO_ACCOUNTS = {
+  admin: { email: "admin@fierelink.demo", password: "FiereLink2027" },
+  artisan: { email: "artisan@fierelink.demo", password: "Artisan2027" },
+};
+/** Ouvre une session par l'API : cookie « fl_session=… » et compte. */
+async function loginAs(role) {
+  const res = await fetch(`${BASE}/api/auth/login`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(DEMO_ACCOUNTS[role]) });
+  if (!res.ok) throw new Error(`connexion ${role} : HTTP ${res.status}`);
+  return { cookie: res.headers.get("set-cookie").split(";")[0], account: (await res.json()).account };
+}
+/** fetch côté test avec la session d'un rôle (par défaut admin). */
+async function fetchAs(url, init = {}, role = "admin") {
+  const { cookie } = await loginAs(role);
+  return fetch(url, { ...init, headers: { ...(init.headers ?? {}), cookie } });
+}
+
 function makeHelpers(context, name) {
   const errors = [];
   let shotIndex = 0;
-  /** organizerPin : PIN de démo déjà saisi (mode organisateur ouvert directement). false pour tester l'écran du PIN. */
-  async function newPage({ mobile = true, organizerPin = true } = {}) {
-    const page = await context.newPage();
+  /**
+   * login : compte de démo déjà connecté ("admin" par défaut, "artisan"), ou false pour tester sans compte.
+   * La session (cookie HttpOnly) est ouverte par l'API puis posée dans le contexte du navigateur.
+   * isolated : contexte de navigateur à part (cookies séparés), pour faire jouer deux comptes en même temps.
+   */
+  async function newPage({ mobile = true, login = "admin", isolated = false } = {}) {
+    const ctx = isolated ? await context.browser().createBrowserContext() : context;
+    const page = await ctx.newPage();
     if (mobile) await page.setViewport({ width: 412, height: 860, isMobile: true, hasTouch: true });
-    if (organizerPin) await page.evaluateOnNewDocument(() => sessionStorage.setItem("fierelink-organizer-pin", "2027"));
+    if (login) {
+      const { cookie, account } = await loginAs(login);
+      const [name, value] = cookie.split("=");
+      await page.setCookie({ name, value, url: BASE, httpOnly: true, sameSite: "Strict" });
+      await page.evaluateOnNewDocument((a) => localStorage.setItem("fierelink-account", a), JSON.stringify(account));
+    }
     page.on("pageerror", (e) => errors.push(e.message));
     page.on("console", (m) => {
       if (m.type() !== "error") return;
@@ -100,7 +128,7 @@ function makeHelpers(context, name) {
     await wait(400);
   }
   const shot = (page, label) => page.screenshot({ path: path.join(OUT, `${name}-${String(++shotIndex).padStart(2, "0")}-${label}.png`) });
-  return { base: BASE, out: OUT, root: ROOT, wait, newPage, clickText, shot, errors };
+  return { base: BASE, out: OUT, root: ROOT, wait, newPage, clickText, shot, errors, fetchAs };
 }
 
 // ---------- Exécution ----------

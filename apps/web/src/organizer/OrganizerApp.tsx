@@ -1,9 +1,9 @@
 /**
- * Centre de contrôle organisateur : barre latérale (4 sections), barre du haut (alertes, profil, langue),
+ * Centre de contrôle organisateur (admin connecté) : barre latérale (5 sections), barre du haut (alertes, profil, langue),
  * et la section ouverte. Sur téléphone, la barre latérale devient une barre d'onglets en bas d'écran.
- * Liens directs : #organiser (tableau de bord), #organiser/carte, #organiser/foires, #organiser/equipe.
+ * Liens directs : #organiser (tableau de bord), #organiser/carte, #organiser/foires, #organiser/equipe, #organiser/artisans.
  */
-import { LANGS, type AccessPoint, type FairWeather, type Lang, type LocalEvent, type TouristIndex } from "@fierelink/shared";
+import { LANGS, type Account, type AccessPoint, type FairWeather, type Lang, type LocalEvent, type TouristIndex } from "@fierelink/shared";
 import { getTemplate } from "@fierelink/shared";
 import { useEffect, useMemo, useState } from "react";
 import { api } from "../api";
@@ -11,6 +11,8 @@ import { DEMOS, loadDemoFair, type DemoFair, type DemoKey } from "../demoFair";
 import { useAsync } from "../hooks";
 import { ORG, STRINGS } from "../i18n";
 import type { FairData, useFairData } from "../store";
+import { PRO } from "../pro/i18n";
+import { Artisans } from "./Artisans";
 import { siteChecks } from "./checks";
 import { Dashboard, type Section } from "./Dashboard";
 import { Fairs } from "./Fairs";
@@ -19,7 +21,7 @@ import { PrintPlanning, PrintPoster } from "./parts";
 import { SHELL } from "./shellI18n";
 import { Team } from "./Team";
 
-const SECTION_HASH: Record<Section, string> = { dashboard: "#organiser", map: "#organiser/carte", fairs: "#organiser/foires", team: "#organiser/equipe" };
+const SECTION_HASH: Record<Section, string> = { dashboard: "#organiser", map: "#organiser/carte", fairs: "#organiser/foires", team: "#organiser/equipe", artisans: "#organiser/artisans" };
 export const isOrganizerHash = (hash: string) => hash === "#organiser" || hash.startsWith("#organiser/");
 const sectionFromHash = (hash: string): Section =>
   (Object.entries(SECTION_HASH).find(([k, h]) => k !== "dashboard" && h === hash)?.[0] as Section | undefined) ?? "dashboard";
@@ -37,14 +39,17 @@ interface Props {
   tourist: TouristIndex | null;
   now: Date;
   online: boolean;
-  /** Entré sans pouvoir vérifier le code (serveur injoignable). */
-  offlineUnlock: boolean;
+  /** Admin connecté. */
+  account: Account;
+  /** Session non confirmée par le serveur (hors ligne). */
+  unverified: boolean;
+  onSignOut: () => void;
   lang: Lang;
   onLang: (l: Lang) => void;
   onVisitorView: () => void;
 }
 
-export function OrganizerApp({ fair, data, store, siteId, onSite, access, accessFailed, weather, events, tourist, now, online, offlineUnlock, lang, onLang, onVisitorView }: Props) {
+export function OrganizerApp({ fair, data, store, siteId, onSite, access, accessFailed, weather, events, tourist, now, online, account, unverified, onSignOut, lang, onLang, onVisitorView }: Props) {
   const s = SHELL[lang];
   const t = ORG[lang];
   const [section, setSectionState] = useState<Section>(() => sectionFromHash(window.location.hash));
@@ -102,6 +107,7 @@ export function OrganizerApp({ fair, data, store, siteId, onSite, access, access
     { key: "map", icon: "🗺️", label: s.navMap, short: s.navMapShort },
     { key: "fairs", icon: "🎪", label: s.navFairs, short: s.navFairsShort },
     { key: "team", icon: "🤝", label: s.navTeam, short: s.navTeamShort },
+    { key: "artisans", icon: "🧰", label: PRO[lang].navArtisans, short: PRO[lang].navArtisans },
   ];
   const title = NAV.find((n) => n.key === section)!.label;
 
@@ -142,12 +148,13 @@ export function OrganizerApp({ fair, data, store, siteId, onSite, access, access
               {LANGS.map((l) => <button key={l} className={l === lang ? "on" : ""} onClick={() => onLang(l)}>{l.toUpperCase()}</button>)}
             </div>
             <button className="org-toggle" onClick={onVisitorView} aria-label={t.visitorView}>👁️ <span className="toggle-label">{t.visitorView}</span></button>
-            <span className="profile" title={s.committee}><span className="avatar" aria-hidden>C</span><span className="profile-name">{s.committee}</span></span>
+            <span className="profile" title={account.email}><span className="avatar" aria-hidden>{account.name.slice(0, 1).toUpperCase()}</span><span className="profile-name">{account.name}</span></span>
+            <button className="org-toggle logout" onClick={onSignOut} aria-label={PRO[lang].logout} title={PRO[lang].logout}>⏻ <span className="toggle-label">{PRO[lang].logout}</span></button>
           </div>
         </header>
 
         {!online && <div className="offline" role="status">📴 {STRINGS[lang].offline}</div>}
-        {offlineUnlock && <div className="offline" role="status">📴 {t.pinOffline}</div>}
+        {unverified && <div className="offline" role="status">📴 {PRO[lang].offlineSession}</div>}
         {toast && <div className="toast shell-toast" role="status">{toast}</div>}
 
         {section === "dashboard" && (
@@ -204,6 +211,8 @@ export function OrganizerApp({ fair, data, store, siteId, onSite, access, access
             onRefresh={refreshPlanning} onPrint={printAs} onSite={onSite}
             focusMessages={teamFocus} toast={setToast} lang={lang} />
         )}
+
+        {section === "artisans" && <Artisans lang={lang} toast={setToast} />}
 
         {planning.data && <PrintPlanning rows={planning.data.rows} lang={lang} />}
         <PrintPoster fairName={fair.name} fairStart={fair.startDate} fairEnd={fair.endDate} sites={fair.sites} program={data.program} lang={lang} />

@@ -1,5 +1,13 @@
 /** Appels à l'API FiereLink (modules M3 géo et M2 bénévoles). En dev, /api est proxifié vers apps/api. */
 import type {
+  Account,
+  AccountStatus,
+  ArtisanFormWithResponses,
+  ArtisanInboxItem,
+  ArtisanSignupInput,
+  CreateFormInput,
+  FormResponse,
+  LoginInput,
   AccessPoint,
   FairWeather,
   LocalEvent,
@@ -27,14 +35,30 @@ export class ApiError extends Error {
   constructor(public status: number, public code?: string, message?: string) { super(message ?? `HTTP ${status}`); }
 }
 
-/** PIN organisateur : gardé le temps de l'onglet (sessionStorage), envoyé aux routes réservées. */
-const PIN_KEY = "fierelink-organizer-pin";
-export const organizerPin = {
-  get: () => { try { return sessionStorage.getItem(PIN_KEY); } catch { return null; } },
-  set: (pin: string) => { try { sessionStorage.setItem(PIN_KEY, pin); } catch { /* navigation privée */ } },
-  clear: () => { try { sessionStorage.removeItem(PIN_KEY); } catch { /* idem */ } },
+/**
+ * Compte connecté, mémorisé sans aucun secret (rôle, nom, statut) pour rouvrir l'espace pro hors ligne.
+ * La session elle-même est dans un cookie HttpOnly posé par l'API : le JavaScript de la page ne la voit jamais.
+ */
+const ACCOUNT_KEY = "fierelink-account";
+export const savedAccount = {
+  get: (): Account | null => { try { return JSON.parse(localStorage.getItem(ACCOUNT_KEY) ?? "null") as Account | null; } catch { return null; } },
+  set: (a: Account) => { try { localStorage.setItem(ACCOUNT_KEY, JSON.stringify(a)); } catch { /* navigation privée */ } },
+  clear: () => { try { localStorage.removeItem(ACCOUNT_KEY); } catch { /* idem */ } },
 };
-const organizerHeaders = (): Record<string, string> => ({ "x-organizer-pin": organizerPin.get() ?? "" });
+
+/** Appel JSON à l'API ; ApiError avec le code d'erreur renvoyé (invalid_credentials, email_taken…). */
+async function send<T>(method: string, url: string, body?: unknown): Promise<T> {
+  const res = await fetch(url, {
+    method,
+    headers: body === undefined ? { Accept: "application/json" } : { "Content-Type": "application/json", Accept: "application/json" },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  if (!res.ok) {
+    const errBody = (await res.json().catch(() => ({}))) as { message?: string; error?: string };
+    throw new ApiError(res.status, errBody.error, errBody.message);
+  }
+  return (res.status === 204 ? undefined : await res.json()) as T;
+}
 
 async function postJson<T>(url: string, body: unknown): Promise<T> {
   const res = await fetch(url, {
@@ -59,28 +83,37 @@ export const api = {
   registerVolunteer: (input: VolunteerRegistrationInput) =>
     postJson<{ volunteer: VolunteerRegistration }>("/api/volunteers/register", input),
   listVolunteers: async (fairId: string): Promise<VolunteerRoster> => {
-    const res = await fetch(`/api/volunteers/${encodeURIComponent(fairId)}`, { headers: organizerHeaders() });
+    const res = await fetch(`/api/volunteers/${encodeURIComponent(fairId)}`);
     if (!res.ok) throw new ApiError(res.status);
     return res.json() as Promise<VolunteerRoster>;
   },
   /** Démo : remet à zéro inscriptions et places (stockage en mémoire de l'API). */
   resetVolunteersDemo: async (): Promise<void> => {
-    const res = await fetch("/api/volunteers/demo/reset", { method: "POST", headers: organizerHeaders() });
+    const res = await fetch("/api/volunteers/demo/reset", { method: "POST" });
     if (!res.ok) throw new ApiError(res.status);
   },
   /** Planning organisateur : postes, places et prénoms des inscrits. */
   volunteerPlanning: async (fairId: string): Promise<VolunteerPlanning> => {
-    const res = await fetch(`/api/volunteers/planning/${encodeURIComponent(fairId)}`, { headers: organizerHeaders() });
+    const res = await fetch(`/api/volunteers/planning/${encodeURIComponent(fairId)}`);
     if (!res.ok) throw new ApiError(res.status);
     return res.json() as Promise<VolunteerPlanning>;
   },
-  /** « ok » ; « wrong » (PIN faux) ; « limited » (trop d'essais) ; « offline » (serveur injoignable). */
-  checkOrganizerPin: async (pin: string): Promise<"ok" | "wrong" | "limited" | "offline"> => {
-    try {
-      const res = await fetch("/api/organizer/check", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ pin }) });
-      return res.status === 204 ? "ok" : res.status === 429 ? "limited" : res.status === 401 ? "wrong" : "offline";
-    } catch {
-      return "offline";
-    }
+  // ---------- Comptes (espace pro) ----------
+  login: (input: LoginInput) => send<{ account: Account }>("POST", "/api/auth/login", input),
+  signupArtisan: (input: ArtisanSignupInput) => send<{ account: Account }>("POST", "/api/auth/signup", input),
+  logout: () => send<void>("POST", "/api/auth/logout"),
+  /** Compte de la session, null si personne n'est connecté. Erreur réseau : lève (hors ligne). */
+  me: async (): Promise<Account | null> => {
+    try { return (await send<{ account: Account }>("GET", "/api/auth/me")).account; }
+    catch (e) { if (e instanceof ApiError && e.status === 401) return null; throw e; }
   },
+  // Admin
+  artisans: () => send<{ artisans: Account[] }>("GET", "/api/admin/artisans"),
+  setArtisanStatus: (id: string, status: AccountStatus) => send<{ account: Account }>("PATCH", `/api/admin/artisans/${encodeURIComponent(id)}`, { status }),
+  forms: () => send<{ forms: ArtisanFormWithResponses[] }>("GET", "/api/admin/forms"),
+  createForm: (input: CreateFormInput) => send<{ form: ArtisanFormWithResponses }>("POST", "/api/admin/forms", input),
+  // Artisan
+  inbox: () => send<{ forms: ArtisanInboxItem[] }>("GET", "/api/artisan/forms"),
+  answerForm: (formId: string, answers: Record<string, string>) =>
+    send<{ response: FormResponse }>("PUT", `/api/artisan/forms/${encodeURIComponent(formId)}/response`, { answers }),
 };
