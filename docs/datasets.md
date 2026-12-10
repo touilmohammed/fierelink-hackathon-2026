@@ -14,7 +14,47 @@ Constats :
 - `overpass-api.de` renvoie souvent 502 ou timeout, et certains miroirs répondent en HTML d'erreur. D'où le repli sur plusieurs instances (`OVERPASS_URLS`), le cache, et un jeu de démo figé (`seed:demo`, à faire au jour 3).
 - Relancer : `npm run check:poi -w @fierelink/api`
 
+## data.corsica
+
+**La plateforme a changé.** data.corsica tourne maintenant sous Data Fair (Koumoul) et non plus sous Opendatasoft. L'ancienne API `explore/v2.1` renvoie « couche de compatibilité… ne supporte pas cette requête ».
+
+- Catalogue : `https://data.corsica/data-fair/api/v1/datasets?q=...`
+- Lignes : `https://data.corsica/data-fair/api/v1/datasets/{id}/lines`
+- Filtres utiles :
+  - `geo_distance=lng,lat,distance` (rayon en mètres)
+  - `qs=champ:"valeur"`
+  - `{champ}_gte=...`
+  - `sort`, `select`, `size`
+
+| Usage | Jeu | Identifiant | Lignes | Licence |
+|---|---|---|---|---|
+| POI hébergement (géolocalisés, tél., site) | Hébergements collectifs classés | `ghtwns803tm5tleerlhqnwdx` | 411 | Licence Ouverte 2.0 |
+| Événements autour de la foire | Public events - OpenAgenda - Corse | `vbaa25h7sfs56fvx4xvr6z8w` | 2 466 | Licence Ouverte |
+| Estimation de la fréquentation | Capacité des communes en hébergement touristique (hôtels et campings 2015) | `qhxgomn6in90ikrjlii4z6ol` | 360 (toutes les communes) | Licence Ouverte 2.0 |
+| Noms des communes en corse (i18n, affichage) | Noms des communes de Corse en corse et en français | `t3-solfdok9x84aomim45ce6` | 360 | Licence Ouverte 2.0 |
+| Pistes non exploitées | POI touristiques 2A/2B (`3c2d52zb8b5brd3pt-7el2cu`, 22) ; AOC/AOP par commune (`yrpf-rqvt4q1g0ncn13-ow43`) ; Panorama des festivals (`k38j6y40xybggvm5cosddyq1`) ; Contours des communes (`959b00bodx64p7qtdv-lo8up`) | | | |
+
+Constats :
+- **Agenda :** l'export date de juillet 2026, avec seulement 2 événements après octobre 2026. C'est utile pour une foire au printemps ou en été, mais maigre pour des dates lointaines. Il contient des foires (« Foire artisanale de Ciamannacce », « Festa di u legnu » à Vezzani).
+- **Capacité d'hébergement :** la base 2015 couvre toutes les communes. Les bases 2024 (`8vy4klprcq-5xl9yqfecof9g`, `aqaf30bnqkbc6umqck45bfqq`) ne listent que les communes qui ont des établissements.
+- **Indice touristique :** lits = 2 × chambres d'hôtel + 3 × emplacements de camping de passage + 60 × (villages vacances + résidences). Ce total est multiplié par un taux d'occupation mensuel (`MONTHLY_OCCUPANCY`). C'est une hypothèse indicative, l'organisateur ajuste.
+
+| Commune | Lits touristiques | Touristes potentiels en août |
+|---|---|---|
+| Bocognano (Bucugnà) | 34 | n/a (3 en décembre) |
+| Venaco (Venacu) | 171 | 162 |
+| Porto-Vecchio (Portivechju) | 14 038 | 13 336 |
+
+## POI fusionnés via `/api/geo/poi` (OSM et data.corsica)
+
+| Foire | Rayon | Total | OSM | data.corsica |
+|---|---|---|---|---|
+| Bocognano | 10 km | 47 | 45 | 2 |
+| Porto-Vecchio | 5 km | 224 | 185 | 39 |
+| Venaco | 8 km | 2 | n/a | 2 |
+
+À Venaco, Overpass était indisponible : l'API a servi data.corsica seul au lieu de renvoyer une erreur.
+
 ## À faire
-- [ ] data.corsica : identifiants des jeux (foires et marchés, hébergements, restauration, fréquentation touristique), API `https://www.data.corsica/api/explore/v2.1/catalog/datasets/{id}/records`
 - [ ] DATAtourisme : compte et flux JSON filtré sur la Corse, puis script d'import vers la table `poi`
-- [ ] Choix final de la foire de démo
+- [ ] Choix final de la foire de démo (Bocognano est le meilleur candidat : fiera di a castagna, et 47 POI)

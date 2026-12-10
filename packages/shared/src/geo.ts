@@ -114,3 +114,32 @@ export interface FairWeather {
   kind: WeatherKind;
   days: WeatherDay[];
 }
+
+// ---------- data.corsica : agenda et indice touristique ----------
+
+/** Événement à proximité de la foire (agenda OpenAgenda Corse, via data.corsica). */
+export interface LocalEvent {
+  id: string;
+  title: string;
+  start: string; // ISO
+  end: string; // ISO
+  city: string | null;
+  lat: number;
+  lng: number;
+  url: string | null;
+}
+
+/**
+ * Indice touristique d'une commune : aide l'organisateur à estimer la fréquentation
+ * (il ajoute ces touristes potentiels à son estimation locale, puis ajuste).
+ */
+export interface TouristIndex {
+  insee: string;
+  nameFr: string;
+  nameCo: string | null;
+  touristBeds: number;
+  month: number; // 1..12
+  occupancy: number; // taux d'occupation saisonnier appliqué (0..1)
+  potentialTourists: number; // touristes présents en moyenne dans la commune ce mois-ci
+  source: string;
+}
