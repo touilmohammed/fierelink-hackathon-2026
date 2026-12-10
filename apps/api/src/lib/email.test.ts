@@ -5,6 +5,12 @@ describe("invitations par e-mail", () => {
   it("crée un lien vers le formulaire ciblé dans l'espace artisan", () => {
     expect(buildFormResponseUrl("form-123", "https://fierelink.example")).toBe("https://fierelink.example/?form=form-123#pro");
     expect(buildFormResponseUrl("form-123", "javascript:alert(1)")).toBeUndefined();
+    const before = { pub: process.env.PUBLIC_APP_URL, render: process.env.RENDER_EXTERNAL_URL };
+    delete process.env.PUBLIC_APP_URL;
+    process.env.RENDER_EXTERNAL_URL = "https://fierelink-demo.onrender.com";
+    expect(buildFormResponseUrl("form-123")).toBe("https://fierelink-demo.onrender.com/?form=form-123#pro");
+    if (before.pub === undefined) delete process.env.PUBLIC_APP_URL; else process.env.PUBLIC_APP_URL = before.pub;
+    if (before.render === undefined) delete process.env.RENDER_EXTERNAL_URL; else process.env.RENDER_EXTERNAL_URL = before.render;
   });
 
   it("compose une invitation adressée à un artisan", () => {

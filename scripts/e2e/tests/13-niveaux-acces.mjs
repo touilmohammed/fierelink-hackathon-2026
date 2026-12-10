@@ -9,31 +9,32 @@ export default async function ({ base, newPage, clickText, shot, wait }) {
   const pub = await newPage({ login: false });
   await pub.goto(`${base}/#plan`, { waitUntil: "domcontentloaded" });
   await pub.waitForSelector(".stand-pin");
-  assert.equal(await pub.$eval(".theme-toggle", (el) => el.getAttribute("aria-label")), "Activer le thème clair");
+  // Thème clair par défaut ; le bouton (au clavier) passe en sombre.
+  assert.equal(await pub.$eval(".theme-toggle", (el) => el.getAttribute("aria-label")), "Activer le thème sombre");
   await pub.focus(".theme-toggle");
   await pub.keyboard.press("Enter");
-  await pub.waitForSelector('html[data-theme="light"]');
-  assert.equal(await pub.$eval("body", (el) => getComputedStyle(el).backgroundColor), "rgb(245, 247, 250)");
-  assert.equal(await pub.$eval("html", (el) => getComputedStyle(el).colorScheme), "light");
-  assert.equal(await pub.$eval('meta[name="theme-color"]', (el) => el.content), "#f5f7fa");
+  await pub.waitForSelector('html[data-theme="dark"]');
+  assert.equal(await pub.$eval("body", (el) => getComputedStyle(el).backgroundColor), "rgb(18, 22, 20)");
+  assert.equal(await pub.$eval("html", (el) => getComputedStyle(el).colorScheme), "dark");
+  assert.equal(await pub.$eval('meta[name="theme-color"]', (el) => el.content), "#121614");
   await clickText(pub, "Espace pro", ".top-actions button");
   await pub.waitForSelector(".pro-gate #pro-email");
   assert.ok(await pub.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-  assert.equal(await pub.$eval(".pro-form button[type=submit]", (el) => getComputedStyle(el).backgroundColor), "rgb(221, 170, 72)");
-  assert.equal(await pub.$eval(".pro-gate .seg button.on", (el) => getComputedStyle(el).backgroundColor), "rgb(0, 187, 212)");
+  assert.equal(await pub.$eval(".pro-form button[type=submit]", (el) => getComputedStyle(el).backgroundColor), "rgb(147, 193, 162)");
+  assert.equal(await pub.$eval(".pro-gate .seg button.on", (el) => getComputedStyle(el).backgroundColor), "rgb(147, 193, 162)");
   await pub.goto(`${base}/#organiser/carte`, { waitUntil: "domcontentloaded" });
   await pub.reload({ waitUntil: "domcontentloaded" });
   await pub.waitForSelector(".pro-gate");
   assert.equal(await pub.$(".org-panel"), null, "pas de centre de contrôle sans compte");
-  assert.equal(await pub.$eval(".pro-access", (el) => getComputedStyle(el).backgroundColor), "rgb(255, 255, 255)");
-  assert.equal(await pub.$eval(".theme-toggle", (el) => el.title), "Activer le thème sombre");
+  assert.equal(await pub.$eval(".pro-access", (el) => getComputedStyle(el).backgroundColor), "rgb(25, 30, 27)");
+  assert.equal(await pub.$eval(".theme-toggle", (el) => el.title), "Activer le thème clair");
   await shot(pub, "connexion");
   await clickText(pub, "S'inscrire comme bénévole", ".pro-volunteer button");
   await pub.waitForSelector("#vol-firstname");
-  assert.equal(await pub.$eval(".volunteer-form", (el) => getComputedStyle(el).backgroundColor), "rgb(255, 255, 255)");
+  assert.equal(await pub.$eval(".volunteer-form", (el) => getComputedStyle(el).backgroundColor), "rgb(25, 30, 27)");
   await pub.click(".theme-toggle");
-  await pub.waitForSelector('html[data-theme="dark"]');
-  assert.equal(await pub.$eval(".volunteer-form", (el) => getComputedStyle(el).backgroundColor), "rgb(20, 21, 23)");
+  await pub.waitForSelector('html[data-theme="light"]');
+  assert.equal(await pub.$eval(".volunteer-form", (el) => getComputedStyle(el).backgroundColor), "rgb(255, 253, 248)");
   assert.match(pub.url(), /\/join\/festa-legnu-demo$/);
 
   // --- Artisan : crée son compte, reste en attente ---
@@ -54,12 +55,12 @@ export default async function ({ base, newPage, clickText, shot, wait }) {
   await shot(art, "creation-compte-artisan");
   await art.click(".pro-form button[type=submit]");
   await art.waitForSelector(".pending-card");
-  assert.equal(await art.$eval(".pending-card", (el) => getComputedStyle(el).backgroundColor), "rgb(20, 21, 23)");
+  assert.equal(await art.$eval(".pending-card", (el) => getComputedStyle(el).backgroundColor), "rgb(255, 253, 248)");
   assert.match(await art.$eval(".pending-card", (e) => e.textContent), /en attente de validation/);
   assert.equal(await art.$(".artisan-inbox"), null, "pas de formulaires avant validation");
   await art.click(".theme-toggle");
-  await art.waitForSelector('html[data-theme="light"]');
-  assert.equal(await art.$eval(".pending-card", (el) => getComputedStyle(el).backgroundColor), "rgb(255, 255, 255)");
+  await art.waitForSelector('html[data-theme="dark"]');
+  assert.equal(await art.$eval(".pending-card", (el) => getComputedStyle(el).backgroundColor), "rgb(25, 30, 27)");
   await shot(art, "artisan-en-attente");
   // Un artisan n'ouvre pas le centre de contrôle, même par lien direct
   await art.goto(`${base}/#organiser/artisans`, { waitUntil: "domcontentloaded" });

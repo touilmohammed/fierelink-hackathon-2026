@@ -42,13 +42,15 @@ export function shortSlot(slot: string | null): string {
   return parts.length > 1 ? `${parts[0]}-${parts[parts.length - 1]}` : parts[0];
 }
 
+/** Mêmes tons « terre et forêt » que les catégories de stands. */
 export const POI_COLORS: Record<PoiCategory, string> = {
-  hebergement: "#1F6F8B", restauration: "#E07A1F", activite: "#7A4E9E", producteur: "#4A6B2F", service: "#5B6770",
+  hebergement: "#36627A", restauration: "#B5712F", activite: "#85506A", producteur: "#4E6B3A", service: "#56606B",
 };
 
+/** Zones : aplats discrets ; seuls la sécurité et les secours restent en rouge. */
 export const ZONE_COLORS: Record<ZoneType, string> = {
-  cuisine: "#E07A1F", bar: "#C08A2E", concerts: "#D1495B", accueil: "#1F6F8B", parking: "#5B6770",
-  securite: "#B00020", secours: "#C62828", toilettes: "#607D8B", installation: "#8D6E63",
+  cuisine: "#B5712F", bar: "#8C6A28", concerts: "#85506A", accueil: "#2F5D46", parking: "#6B6F6A",
+  securite: "#A3332E", secours: "#A3332E", toilettes: "#56606B", installation: "#8A7A66",
 };
 
 /** Lien visiteur vers le plan d'un site (encodé dans le QR code de l'affiche). */

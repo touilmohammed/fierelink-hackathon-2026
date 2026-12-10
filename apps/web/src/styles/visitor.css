@@ -43,10 +43,8 @@
 .visitor-pois button { text-align: left; }
 .visitor-pois button .icon { width: 16px; height: 16px; }
 
-.stand-pin { display: flex; align-items: center; justify-content: center; width: 34px; height: 24px; border-radius: var(--radius); color: #fff; font-weight: 800; font-size: 12px; border: 2px solid #fff; box-shadow: var(--shadow); white-space: nowrap; letter-spacing: -0.3px; }
-.stand-pin.selected { transform: scale(1.35); outline: 3px solid var(--cyan); box-shadow: var(--shadow); }
 
-.sheet { position: absolute; left: 0; right: 0; bottom: 0; z-index: 1000; background: var(--surface); border-top: 2px solid var(--gold); border-radius: 18px 18px 0 0; padding: 1rem 1.2rem 1.4rem; box-shadow: var(--shadow); }
+.sheet { position: absolute; left: 0; right: 0; bottom: 0; z-index: 1000; background: var(--surface); border-radius: 18px 18px 0 0; padding: 1rem 1.2rem 1.4rem; box-shadow: var(--shadow); }
 .sheet-head { display: flex; justify-content: space-between; align-items: center; }
 .sheet h2 { font-size: 1.5rem; }
 .demo { background: var(--gold-soft); border-left: 4px solid var(--gold); padding: 0.5rem 0.7rem; border-radius: var(--radius); }

@@ -1,36 +1,47 @@
+/*
+ * Palette FiereLink : clair « forêt » par défaut (papier, vert forêt, brun bois), sombre sobre en option.
+ * Noms historiques conservés pour ne pas toucher tous les composants :
+ *   --cyan*  = couleur principale (vert forêt)   --gold* = accent bois, à utiliser avec parcimonie.
+ */
 :root {
-  color-scheme: dark;
-  --bg: #0d0e10;
-  --surface: #141517;
-  --surface-2: #1e2023;
-  --line: #303236;
-  --line-strong: #51555b;
-  --text: #fff;
-  --muted: #b5b5b5;
-  --gold: #ddaa48;
-  --gold-fill: var(--gold);
-  --gold-fill-hover: #c8983e;
-  --gold-fill-active: #b98736;
-  --gold-soft: #332819;
-  --cyan: #00bbd4;
-  --cyan-hover: #33c9dc;
-  --cyan-active: #00a8be;
-  --cyan-soft: #183137;
-  --cyan-fill: var(--cyan);
-  --cyan-fill-hover: var(--cyan-hover);
-  --cyan-fill-active: var(--cyan-active);
-  --on-accent: #141517;
-  --brand-bg: #1e2023;
-  --map-marker-preview: #183137;
-  --danger: #f09191;
-  --danger-bg: #301f22;
-  --danger-hover: #47272b;
-  --danger-fill: var(--danger);
-  --ok: #8bc7a2;
-  --ok-soft: #1d2d26;
-  --radius: 6px;
-  --shadow: 0 4px 16px rgb(0 0 0 / 24%);
-  --backdrop: rgb(0 0 0 / 60%);
+  color-scheme: light;
+  --bg: #f4f1ea;
+  --surface: #fffdf8;
+  --surface-2: #efebe2;
+  --line: #e0d9cc;
+  --line-strong: #b3aa98;
+  --text: #1e2622;
+  --muted: #5e665f;
+
+  --cyan: #2f5d46;
+  --cyan-hover: #264d3a;
+  --cyan-active: #1d3d2e;
+  --cyan-soft: #e4ece4;
+  --cyan-fill: #2f5d46;
+  --cyan-fill-hover: #3a6b52;
+  --cyan-fill-active: #264d3a;
+  --on-accent: #fffdf8;
+
+  --gold: #8a5a2b;
+  --gold-soft: #f3e9dc;
+  --gold-fill: #2f5d46;
+  --gold-fill-hover: #3a6b52;
+  --gold-fill-active: #264d3a;
+
+  --brand-bg: #2f5d46;
+  --map-marker-preview: #2f5d46;
+  --map-tiles: saturate(.45) sepia(.14) brightness(1.03) contrast(.92);
+  --danger: #a3332e;
+  --danger-bg: #f8e6e3;
+  --danger-hover: #f2d5d0;
+  --danger-fill: #e8a59d;
+  --ok: #2f6a45;
+  --ok-soft: #e3efe5;
+
+  --radius: 8px;
+  --radius-lg: 14px;
+  --shadow: 0 1px 2px rgb(30 38 34 / 6%), 0 6px 18px rgb(30 38 34 / 8%);
+  --backdrop: rgb(30 38 34 / 40%);
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
@@ -39,40 +50,51 @@
   --space-6: 32px;
   --control: 40px;
   --size-small: 0.875rem;
-  --size-section: 1.25rem;
-  --size-page: 1.75rem;
-  --display: "Segoe UI", system-ui, sans-serif;
-  font: 16px/1.5 var(--display);
+  --size-section: 1.2rem;
+  --size-page: 1.6rem;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  --display: var(--sans);
+  font: 16px/1.5 var(--sans);
   color: var(--text);
   background: var(--bg);
+  -webkit-font-smoothing: antialiased;
 }
 
-:root[data-theme="light"] {
-  color-scheme: light;
-  --bg: #f5f7fa;
-  --surface: #fff;
-  --surface-2: #eef2f6;
-  --line: #cbd4df;
-  --line-strong: #78889a;
-  --text: #17212d;
-  --muted: #4b5c70;
-  --gold: #795313;
-  --gold-soft: #fbefd5;
-  --gold-fill: #ddaa48;
-  --cyan: #006a7a;
-  --cyan-hover: #005665;
-  --cyan-active: #004451;
-  --cyan-soft: #def2f6;
-  --cyan-fill: #00bbd4;
-  --cyan-fill-hover: #46cfe2;
-  --cyan-fill-active: #00a8be;
-  --map-marker-preview: #006a7a;
-  --danger: #a12532;
-  --danger-bg: #fce8e9;
-  --danger-hover: #f8d7db;
-  --danger-fill: #ea8b95;
-  --ok: #22623f;
-  --ok-soft: #e3f3e8;
-  --shadow: 0 4px 16px rgb(23 33 45 / 12%);
-  --backdrop: rgb(23 33 45 / 45%);
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #121614;
+  --surface: #191e1b;
+  --surface-2: #212823;
+  --line: #2d3530;
+  --line-strong: #4b554e;
+  --text: #ebe8e1;
+  --muted: #a3aaa4;
+
+  --cyan: #93c1a2;
+  --cyan-hover: #a8cfb5;
+  --cyan-active: #7fb08f;
+  --cyan-soft: #1f2d25;
+  --cyan-fill: #93c1a2;
+  --cyan-fill-hover: #a8cfb5;
+  --cyan-fill-active: #7fb08f;
+  --on-accent: #121614;
+
+  --gold: #c9a36e;
+  --gold-soft: #2b251c;
+  --gold-fill: #93c1a2;
+  --gold-fill-hover: #a8cfb5;
+  --gold-fill-active: #7fb08f;
+
+  --brand-bg: #2f5d46;
+  --map-marker-preview: #93c1a2;
+  --map-tiles: invert(1) hue-rotate(180deg) brightness(.8) contrast(.88) saturate(.35);
+  --danger: #ec9a92;
+  --danger-bg: #33201e;
+  --danger-hover: #452825;
+  --danger-fill: #ec9a92;
+  --ok: #93c1a2;
+  --ok-soft: #1f2d25;
+  --shadow: 0 1px 2px rgb(0 0 0 / 30%), 0 8px 22px rgb(0 0 0 / 28%);
+  --backdrop: rgb(0 0 0 / 55%);
 }

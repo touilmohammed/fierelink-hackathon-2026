@@ -1,5 +1,5 @@
 import { label, type FairSite, type Lang, type Stand } from "@fierelink/shared";
-import { lazy, Suspense, useState } from "react";
+import { lazy, Suspense, useState, type CSSProperties } from "react";
 import { api } from "../../api";
 import { fairDates } from "../../communication";
 import type { Highlight } from "../../components/FairMapView";
@@ -110,7 +110,7 @@ export function VisitorMap({ fair, data, site, lang, selected, highlight, showPo
               return (
                 <li key={stand.id}>
                   <button type="button" aria-pressed={stand.id === selected?.id} onClick={() => onSelect(stand)}>
-                    <span className="visitor-directory-slot" style={{ borderColor: info?.color }}>{shortSlot(stand.slot) || "—"}</span>
+                    <span className="visitor-directory-slot" style={{ "--slot": info?.color } as CSSProperties}>{shortSlot(stand.slot) || "—"}</span>
                     <span className="visitor-directory-description">
                       <strong>{stand.name}</strong>
                       {info && <small>{label(info.labels, lang)}</small>}

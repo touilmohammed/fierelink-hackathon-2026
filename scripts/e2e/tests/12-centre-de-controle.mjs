@@ -14,7 +14,7 @@ export default async function ({ base, newPage, clickText, shot }) {
   await page.waitForFunction(() => /\d+\/\d+/.test(document.querySelector(".stats").textContent));
   assert.equal(await page.$(".dash-grid .territory"), null, "encart territoire supprimé");
   assert.match(await page.$eval(".side-nav button[aria-current=page]", (el) => el.textContent), /Tableau de bord/);
-  assert.equal(await page.$eval(".hero-actions .big-btn", (el) => getComputedStyle(el).backgroundColor), "rgb(221, 170, 72)");
+  assert.equal(await page.$eval(".hero-actions .big-btn", (el) => getComputedStyle(el).backgroundColor), "rgb(47, 93, 70)");
   await shot(page, "tableau-de-bord");
 
   const visitor = await newPage({ login: false });
@@ -22,16 +22,16 @@ export default async function ({ base, newPage, clickText, shot }) {
   await visitor.waitForSelector(".theme-toggle");
   await page.bringToFront();
   await page.click(".theme-toggle");
-  await page.waitForSelector('html[data-theme="light"]');
-  assert.equal(await page.$eval(".org-top", (el) => getComputedStyle(el).backgroundColor), "rgb(255, 255, 255)");
-  await shot(page, "tableau-de-bord-clair");
+  await page.waitForSelector('html[data-theme="dark"]');
+  assert.equal(await page.$eval(".org-top", (el) => getComputedStyle(el).backgroundColor), "rgb(25, 30, 27)");
+  await shot(page, "tableau-de-bord-sombre");
   await visitor.bringToFront();
-  await visitor.waitForSelector('html[data-theme="light"]');
-  await visitor.click(".theme-toggle");
   await visitor.waitForSelector('html[data-theme="dark"]');
+  await visitor.click(".theme-toggle");
+  await visitor.waitForSelector('html[data-theme="light"]');
   await visitor.close();
   await page.bringToFront();
-  await page.waitForSelector('html[data-theme="dark"]');
+  await page.waitForSelector('html[data-theme="light"]');
 
   for (const [width, height] of desktopSizes) {
     await page.setViewport({ width, height });
@@ -56,8 +56,8 @@ export default async function ({ base, newPage, clickText, shot }) {
         background: getComputedStyle(document.body).backgroundColor,
         scheme: getComputedStyle(document.documentElement).colorScheme,
       }));
-      assert.equal(background, "rgb(13, 14, 16)", hash);
-      assert.equal(scheme, "dark", hash);
+      assert.equal(background, "rgb(244, 241, 234)", hash);
+      assert.equal(scheme, "light", hash);
       assert.ok(scroll <= client, `débordement horizontal (${width} × ${height}, ${hash})`);
       if (hash === "#organiser/carte") {
         const map = await page.$eval(selector, (el) => ({ width: el.clientWidth, height: el.clientHeight }));
@@ -145,6 +145,6 @@ export default async function ({ base, newPage, clickText, shot }) {
   await phone.waitForSelector(".team textarea.message");
   await clickText(phone, "Vue visiteur", ".org-toggle");
   await phone.waitForSelector(".tabs");
-  assert.deepEqual(await phone.$$eval(".tabs button", (items) => items.map((item) => item.textContent.trim())), ["Plan", "Programme", "Météo"]);
+  assert.deepEqual(await phone.$$eval(".tabs button", (items) => items.map((item) => item.textContent.trim())), ["Plan", "Programme", "Infos", "Plus"]);
   return "six résolutions, sections du bureau, édition du programme, historique, langue, seconde foire et navigation mobile";
 }
