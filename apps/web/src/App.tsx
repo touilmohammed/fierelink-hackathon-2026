@@ -3,26 +3,34 @@
  * Mobile d'abord : gros boutons, navigation en bas d'écran, une action à la fois.
  */
 import { LANGS, label, type Lang, type Stand } from "@fierelink/shared";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { api } from "./api";
 import { FairMapView } from "./components/FairMapView";
 import { NearbyList } from "./components/NearbyList";
 import { StandSheet } from "./components/StandSheet";
 import { WeatherCard } from "./components/WeatherCard";
 import { loadDemoFair } from "./demoFair";
+import { VOLUNTEER_PASS_STORAGE_KEY, VolunteerJoinFlow } from "./features/volunteers/VolunteerJoinFlow";
 import { useAsync, useOnline } from "./hooks";
 import { STRINGS } from "./i18n";
 
 type Tab = "plan" | "around" | "weather";
 const POI_RADIUS_M = 10_000;
+const DEMO_FAIR_ID = "festa-legnu-demo";
 
 /** Lien direct vers un onglet (ex. QR code « bonnes adresses » → /#autour). */
 const HASHES: Record<Tab, string> = { plan: "#plan", around: "#autour", weather: "#meteo" };
 const tabFromHash = (): Tab =>
   (Object.entries(HASHES).find(([, h]) => h === window.location.hash)?.[0] as Tab | undefined) ?? "plan";
 
+function joinFairIdFromPath(pathname: string): string | null {
+  const match = pathname.match(/^\/join\/([^/]+)\/?$/);
+  return match ? decodeURIComponent(match[1]) : null;
+}
+
 export function App() {
   const fair = useMemo(loadDemoFair, []);
+  const [pathname, setPathname] = useState(() => window.location.pathname);
   const [lang, setLang] = useState<Lang>("fr");
   const [tab, setTabState] = useState<Tab>(tabFromHash);
   const setTab = (next: Tab) => { setTabState(next); history.replaceState(null, "", HASHES[next]); };
@@ -33,6 +41,22 @@ export function App() {
   const online = useOnline();
   const t = STRINGS[lang];
 
+  useEffect(() => {
+    const onPop = () => setPathname(window.location.pathname);
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
+
+  const navigate = (to: string) => {
+    if (window.location.pathname !== to) {
+      history.pushState(null, "", to);
+      setPathname(to);
+    }
+  };
+
+  const joinFairId = joinFairIdFromPath(pathname);
+  const hasSavedPass = typeof window !== "undefined" && Boolean(localStorage.getItem(VOLUNTEER_PASS_STORAGE_KEY));
+
   const site = fair.sites.find((s) => s.id === siteId)!;
   const siteStands = fair.stands.filter((s) => s.siteId === siteId);
   const usedCategories = fair.categories.filter((c) => siteStands.some((s) => s.category === c.key));
@@ -42,6 +66,21 @@ export function App() {
   const weather = useAsync(() => api.weather(site.lat, site.lng, fair.startDate, fair.endDate), `weather:${siteId}`);
 
   const switchSite = (id: string) => { setSiteId(id); setCategory(null); setSelected(null); };
+
+  if (joinFairId) {
+    return (
+      <VolunteerJoinFlow
+        fairId={joinFairId}
+        onBackToFair={(targetSiteId) => {
+          if (targetSiteId && fair.sites.some((s) => s.id === targetSiteId)) {
+            switchSite(targetSiteId);
+          }
+          setTabState("plan");
+          navigate("/");
+        }}
+      />
+    );
+  }
 
   return (
     <div className="app">
@@ -54,10 +93,19 @@ export function App() {
             {new Date(`${fair.endDate}T12:00:00`).toLocaleDateString(lang === "en" ? "en-GB" : "fr-FR", { day: "numeric", month: "long", year: "numeric" })}
           </p>
         </div>
-        <div className="langs" role="group" aria-label="Langue">
-          {LANGS.map((l) => (
-            <button key={l} className={l === lang ? "on" : ""} onClick={() => setLang(l)}>{l.toUpperCase()}</button>
-          ))}
+        <div className="top-actions">
+          <button
+            type="button"
+            className="join-cta"
+            onClick={() => navigate(`/join/${DEMO_FAIR_ID}`)}
+          >
+            {hasSavedPass ? "🎫 Mon Pass" : "🤝 Bénévole"}
+          </button>
+          <div className="langs" role="group" aria-label="Langue">
+            {LANGS.map((l) => (
+              <button key={l} className={l === lang ? "on" : ""} onClick={() => setLang(l)}>{l.toUpperCase()}</button>
+            ))}
+          </div>
         </div>
       </header>
 
