@@ -213,6 +213,7 @@ export function App() {
             fairEnd={fair.endDate}
             events={events.data ?? null}
             tourist={tourist.data ?? null}
+            volunteerFairId={DEMO_FAIR_ID}
             lang={lang}
           />
         )}

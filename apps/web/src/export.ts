@@ -26,7 +26,7 @@ export function compareSlots(a: string | null, b: string | null): number {
   return (a ?? "").localeCompare(b ?? "", "fr", { numeric: true });
 }
 
-function cell(v: string | number | null | undefined): string {
+export function cell(v: string | number | null | undefined): string {
   if (v == null) return "";
   let s = String(v);
   // Neutralise les formules (injection CSV) : un nom saisi « =… » ne doit pas s'exécuter dans Excel.

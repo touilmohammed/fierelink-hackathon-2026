@@ -107,6 +107,11 @@ const orgFr = {
   tapMapProgram: "Touchez la carte à l'endroit du rendez-vous (sur un stand pour le lier).", progTitle: "Titre du rendez-vous", progDay: "Jour", progHour: "Heure",
   progMinute: "Minutes", progDuration: "Durée", confirmDeleteProgram: "Retirer ce rendez-vous du programme ?", noProgramSite: "Aucun rendez-vous sur ce site pour l'instant.",
   progRequired: "Indiquez un titre.", progAt: "Lieu", progFree: "Sur la carte",
+  volunteersBtn: "Bénévoles", volunteersTitle: "Planning des bénévoles", spotsFilled: "places pourvues", toFill: "à pourvoir",
+  offApp: "inscrit(s) hors appli", shareJoin: "Partager le lien d'inscription", share: "Partager", linkCopied: "Lien copié ✓",
+  shareJoinTitle: "Appel aux bénévoles", shareJoinText: "Devenez bénévole à la foire : choisissez votre mission en 1 minute.",
+  refresh: "Actualiser", printPlanning: "Imprimer le planning", planningOffline: "Planning indisponible : il est tenu par le serveur, vérifiez la connexion.",
+  noShifts: "Aucun poste de bénévole sur ce site.", printVolunteers: "Bénévoles", printSlot: "Créneau", printPost: "Poste", freeSpot: "place libre", exportPlanning: "Planning (Excel)",
 };
 type OrgDict = typeof orgFr;
 
@@ -134,6 +139,11 @@ const orgEn: OrgDict = {
   tapMapProgram: "Tap the map where it takes place (on a stall to link it).", progTitle: "Event title", progDay: "Day", progHour: "Hour",
   progMinute: "Minutes", progDuration: "Duration", confirmDeleteProgram: "Remove this event from the programme?", noProgramSite: "No events on this site yet.",
   progRequired: "Enter a title.", progAt: "Place", progFree: "On the map",
+  volunteersBtn: "Volunteers", volunteersTitle: "Volunteer schedule", spotsFilled: "spots filled", toFill: "to fill",
+  offApp: "signed up outside the app", shareJoin: "Share the sign-up link", share: "Share", linkCopied: "Link copied ✓",
+  shareJoinTitle: "Volunteers wanted", shareJoinText: "Volunteer at the fair: pick your task in 1 minute.",
+  refresh: "Refresh", printPlanning: "Print the schedule", planningOffline: "Schedule unavailable: it is kept on the server, check the connection.",
+  noShifts: "No volunteer posts on this site.", printVolunteers: "Volunteers", printSlot: "Time slot", printPost: "Post", freeSpot: "free spot", exportPlanning: "Schedule (Excel)",
 };
 
 const orgCo: OrgDict = {
@@ -160,6 +170,11 @@ const orgCo: OrgDict = {
   tapMapProgram: "Toccu a carta induve si face (nant'à un bancu per ligallu).", progTitle: "Titulu di l'appuntamentu", progDay: "Ghjornu", progHour: "Ora",
   progMinute: "Minuti", progDuration: "Durata", confirmDeleteProgram: "Caccià st'appuntamentu da u prugramma ?", noProgramSite: "Nisun appuntamentu nant'à stu situ per avà.",
   progRequired: "Indicate un titulu.", progAt: "Locu", progFree: "Nant'à a carta",
+  volunteersBtn: "Vuluntarii", volunteersTitle: "Pianificazione di i vuluntarii", spotsFilled: "piazze pruviste", toFill: "da empie",
+  offApp: "iscrittu(i) fora di l'appli", shareJoin: "Sparte u ligame d'iscrizzione", share: "Sparte", linkCopied: "Ligame cupiatu ✓",
+  shareJoinTitle: "Chjama à i vuluntarii", shareJoinText: "Diventate vuluntariu à a fiera : sceglite a vostra missione in 1 minutu.",
+  refresh: "Rinfriscà", printPlanning: "Stampà a pianificazione", planningOffline: "Pianificazione indispunibule : hè tenuta da u servitore, verificate a cunnessione.",
+  noShifts: "Nisun postu di vuluntariu nant'à stu situ.", printVolunteers: "Vuluntarii", printSlot: "Fascia", printPost: "Postu", freeSpot: "piazza libera", exportPlanning: "Pianificazione (Excel)",
 };
 
 export const ORG: Record<Lang, OrgDict> = { fr: orgFr, en: orgEn, co: orgCo };

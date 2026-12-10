@@ -15,6 +15,7 @@ import {
   type VolunteerProfileInput,
   type VolunteerSkill,
 } from "@fierelink/shared";
+import { buildPlanning, type VolunteerPlanning } from "@fierelink/shared";
 import { randomUUID } from "node:crypto";
 import { getOrInitFairShifts, type VolunteerStore } from "./mockData";
 
@@ -299,4 +300,20 @@ export function getPassByAccessToken(store: VolunteerStore, accessToken: string)
     shift: { ...shift },
     accessToken: volunteer.accessToken,
   };
+}
+
+/**
+ * Planning de l'organisateur : postes, places pourvues et prénoms des inscrits.
+ * Volontairement minimal : ni âge, ni jeton d'accès, ni compétences déclarées.
+ */
+export function getPlanning(store: VolunteerStore, fairId: string): VolunteerPlanning {
+  const shifts = getOrInitFairShifts(store, fairId);
+  const volunteers = new Map([...store.volunteersByToken.values()].map((v) => [v.id, v]));
+  const accepted = [...store.assignmentsByVolunteerId.values()]
+    .filter((a) => a.fairId === fairId && a.status === "accepted")
+    .flatMap((a) => {
+      const v = volunteers.get(a.volunteerId);
+      return v ? [{ shiftId: a.shiftId, firstName: v.firstName, acceptedAt: a.createdAt }] : [];
+    });
+  return { fairId, rows: buildPlanning(shifts, accepted) };
 }

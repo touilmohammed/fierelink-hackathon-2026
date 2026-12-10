@@ -7,6 +7,7 @@ import type {
   Poi,
   RegisterAndMatchResponse,
   VolunteerPass,
+  VolunteerPlanning,
   VolunteerProfileInput,
   TouristIndex,
 } from "@fierelink/shared";
@@ -46,6 +47,12 @@ export const api = {
   resetVolunteersDemo: async (): Promise<void> => {
     const res = await fetch("/api/volunteers/demo/reset", { method: "POST" });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  },
+  /** Planning organisateur : postes, places et prénoms des inscrits. */
+  volunteerPlanning: async (fairId: string): Promise<VolunteerPlanning> => {
+    const res = await fetch(`/api/volunteers/planning/${encodeURIComponent(fairId)}`);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return res.json() as Promise<VolunteerPlanning>;
   },
   getVolunteerPass: async (accessToken: string): Promise<VolunteerPass> => {
     const res = await fetch(`/api/volunteers/pass/${encodeURIComponent(accessToken)}`);

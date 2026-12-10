@@ -7,7 +7,13 @@ import type { AccessKind, AccessPoint, Lang, LocalEvent, Zone, ZoneType } from "
 import { formatDistance } from "./lib";
 
 export type CheckLevel = "ok" | "warn" | "info";
-export interface CheckItem { id: string; level: CheckLevel; text: string; action?: ZoneType }
+export interface CheckItem {
+  id: string; level: CheckLevel; text: string;
+  /** Bouton « Ajouter » : place une zone de ce type. */
+  action?: ZoneType;
+  /** Bouton « Partager » : diffuse le lien d'inscription des bénévoles. */
+  share?: boolean;
+}
 
 const nearest = (points: AccessPoint[], kind: AccessKind) => points.find((p) => p.kind === kind); // déjà triés par distance
 
