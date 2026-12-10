@@ -1,0 +1,49 @@
+/**
+ * Enregistre les réponses des APIs externes pour les sites de la foire de démo,
+ * avec exactement les mêmes clés de cache que l'API (on passe par les vraies routes).
+ * Usage : npm run snapshot:demo -w @fierelink/api   (à relancer la veille de la démo)
+ */
+import { writeFileSync } from "node:fs";
+import type { AddressInfo } from "node:net";
+import seed from "../../../supabase/seed/demo-festa-legnu.json";
+import { createApp } from "../src/app";
+import { MemoryCache } from "../src/lib/cache";
+
+const POI_RADIUS_M = 10_000; // identique au front (App.tsx)
+const cache = new MemoryCache();
+const server = createApp(cache).listen(0);
+const base = `http://localhost:${(server.address() as AddressInfo).port}/api/geo`;
+const month = Number(seed.fair.startDate.slice(5, 7));
+
+const urls = seed.sites.flatMap((s) => [
+  `${base}/poi?lat=${s.lat}&lng=${s.lng}&radius=${POI_RADIUS_M}`,
+  `${base}/weather?lat=${s.lat}&lng=${s.lng}&start=${seed.fair.startDate}&end=${seed.fair.endDate}`,
+  `${base}/tourist-index?lat=${s.lat}&lng=${s.lng}&month=${month}`,
+  `${base}/events?lat=${s.lat}&lng=${s.lng}`,
+]);
+
+let failures = 0;
+for (const url of urls) {
+  const res = await fetch(url);
+  const ok = res.ok ? "OK " : "KO ";
+  if (!res.ok) failures++;
+  console.log(ok, res.status, url.replace(base, ""));
+}
+
+// /poi répond 200 même si Overpass est tombé (data.corsica seul) : on relance jusqu'à avoir OSM.
+const hasOsm = (s: { lat: number; lng: number }) =>
+  Object.keys(cache.entries()).some((k) => k.startsWith(`poi:osm:${s.lat.toFixed(3)},${s.lng.toFixed(3)}:`));
+for (const s of seed.sites) {
+  for (let attempt = 1; attempt <= 4 && !hasOsm(s); attempt++) {
+    console.log(`OSM manquant pour ${s.name}, nouvelle tentative ${attempt}…`);
+    await new Promise((r) => setTimeout(r, 3000));
+    await fetch(`${base}/poi?lat=${s.lat}&lng=${s.lng}&radius=${POI_RADIUS_M}`);
+  }
+  if (!hasOsm(s)) { failures++; console.log(`KO  OSM toujours indisponible pour ${s.name}`); }
+}
+server.close();
+
+const entries = cache.entries();
+const out = new URL("../data/demo-snapshot.json", import.meta.url);
+writeFileSync(out, JSON.stringify(entries));
+console.log(`${Object.keys(entries).length} réponses enregistrées dans data/demo-snapshot.json (${failures} échec(s))`);

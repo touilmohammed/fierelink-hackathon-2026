@@ -12,6 +12,12 @@ export interface Cache {
 export class MemoryCache implements Cache {
   private store = new Map<string, { value: unknown; expiresAt: number }>();
 
+  /** Toutes les entrées encore valides (utilisé pour enregistrer l'instantané de démo). */
+  entries(): Record<string, unknown> {
+    const now = Date.now();
+    return Object.fromEntries([...this.store].filter(([, v]) => v.expiresAt >= now).map(([k, v]) => [k, v.value]));
+  }
+
   async get<T>(key: string): Promise<T | undefined> {
     const hit = this.store.get(key);
     if (!hit) return undefined;
@@ -27,11 +33,29 @@ export class MemoryCache implements Cache {
   }
 }
 
-/** Renvoie la valeur en cache, sinon la calcule puis la stocke. */
+/**
+ * Dernier recours si une API externe est en panne : instantané des réponses pour les foires
+ * de démo (apps/api/data/demo-snapshot.json, régénéré par `npm run snapshot:demo`).
+ * Parade au risque « dépendance aux APIs externes en démo » du PRD.
+ */
+let fallback: Record<string, unknown> = {};
+export function setFallbackSnapshot(snapshot: Record<string, unknown>) {
+  fallback = snapshot;
+}
+
+/** Renvoie la valeur en cache, sinon la calcule puis la stocke ; en cas d'échec, sert l'instantané s'il existe. */
 export async function cached<T>(cache: Cache, key: string, ttlSec: number, fn: () => Promise<T>): Promise<T> {
   const hit = await cache.get<T>(key);
   if (hit !== undefined) return hit;
-  const value = await fn();
-  await cache.set(key, value, ttlSec);
-  return value;
+  try {
+    const value = await fn();
+    await cache.set(key, value, ttlSec);
+    return value;
+  } catch (e) {
+    if (key in fallback) {
+      console.warn(`[cache] API indisponible, instantané servi pour ${key}`);
+      return fallback[key] as T;
+    }
+    throw e;
+  }
 }
