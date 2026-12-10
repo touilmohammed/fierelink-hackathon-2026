@@ -143,10 +143,13 @@ export function VolunteerJoinFlow({ fairId, onBackToFair, lang, onLang }: Props)
 
   return (
     <div className="app">
-      <header className="top">
-        <div>
-          <h1>{t.title}</h1>
-          <p className="muted small">{fair.name} · {fair.sites.map((s) => s.name.split(" — ")[0].split(" (")[0]).join(" & ")}</p>
+      <header className="top topo">
+        <div className="brand">
+          <img src="/emblem.png" alt="FiereLink" width={44} height={44} />
+          <div>
+            <h1>{t.title}</h1>
+            <p className="muted small">{fair.name} · {fair.sites.map((s) => s.name.split(" — ")[0].split(" (")[0]).join(" & ")}</p>
+          </div>
         </div>
         <div className="top-actions">
           <button type="button" className="back-btn" onClick={() => onBackToFair()}>

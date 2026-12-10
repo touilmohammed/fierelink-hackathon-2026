@@ -201,7 +201,7 @@ export function FairMapView(props: Props) {
           center={[props.highlight.lat, props.highlight.lng]}
           radius={16}
           className="program-highlight"
-          pathOptions={{ color: "#c0392b", weight: 4, fillColor: "#c0392b", fillOpacity: 0.25 }}
+          pathOptions={{ color: "#00c8e8", weight: 4, fillColor: "#00c8e8", fillOpacity: 0.25 }}
           interactive={false}
         >
           <Tooltip permanent direction="top" offset={[0, -14]}>{props.highlight.label}</Tooltip>

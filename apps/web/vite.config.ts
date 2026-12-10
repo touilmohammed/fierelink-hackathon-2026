@@ -7,14 +7,14 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: "autoUpdate",
-      includeAssets: ["icon.svg"],
+      includeAssets: ["favicon.png", "emblem.png", "logo-full.png"],
       manifest: {
         name: "FiereLink",
         short_name: "FiereLink",
         description: "Programme, plan des stands et bonnes adresses des foires de Corse",
         lang: "fr",
-        theme_color: "#4A6B2F",
-        background_color: "#FBF7EF",
+        theme_color: "#111318",
+        background_color: "#111318",
         display: "standalone",
         start_url: "/",
         icons: [

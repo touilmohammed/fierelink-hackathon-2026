@@ -227,7 +227,7 @@ export function Organizer({ site, categories, zoneTypes = ZONE_TYPES, data, stor
     flow.kind === "stand" && flow.draft.lat !== undefined && flow.draft.lng !== undefined
       ? { lat: flow.draft.lat, lng: flow.draft.lng, color: catOf(flow.draft.category)?.color ?? "#555", text: shortSlot(flow.draft.slot ?? null) }
       : flow.kind === "program" && flow.step === "place" && flow.draft.lat !== undefined && flow.draft.lng !== undefined
-        ? { lat: flow.draft.lat, lng: flow.draft.lng, color: "#c0392b", text: flow.draft.kind ? PROGRAM_KIND_LABELS[flow.draft.kind].icon : "🗓️" }
+        ? { lat: flow.draft.lat, lng: flow.draft.lng, color: "#00a3bd", text: flow.draft.kind ? PROGRAM_KIND_LABELS[flow.draft.kind].icon : "🗓️" }
         : null;
   // Rendez-vous ouvert (fiche ou formulaire) : on montre où il se tient.
   const programHighlight =
