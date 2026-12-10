@@ -10,3 +10,4 @@ coverage/
 *.docx
 *.xlsx
 *.xls
+dev-dist/

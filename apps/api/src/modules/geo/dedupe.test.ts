@@ -16,6 +16,10 @@ describe("dedupePois", () => {
     expect(out.map((p) => p.id)).toEqual(["dt"]);
   });
 
+  it("fusionne un même lieu saisi deux fois à ~100 m dans OSM", () => {
+    expect(dedupePois([poi({ id: "a" }), poi({ id: "b", lat: 42.0791 })])).toHaveLength(1);
+  });
+
   it("garde deux lieux homonymes éloignés", () => {
     expect(dedupePois([poi({ id: "a" }), poi({ id: "b", lat: 42.09 })])).toHaveLength(2);
   });

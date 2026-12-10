@@ -1,0 +1,60 @@
+/* Identité FiereLink : vert châtaignier, ocre, bleu Méditerranée. Lisible en plein soleil. */
+:root {
+  --green: #4a6b2f; --ocre: #c08a2e; --blue: #1f6f8b; --cream: #fbf7ef; --ink: #1d1d1b; --muted: #5d5a52;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 18px; color: var(--ink); background: var(--cream);
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+h1 { font-size: 1.05rem; margin: 0; line-height: 1.2; }
+h2 { font-size: 1.2rem; margin: 0.4rem 0; }
+h3 { font-size: 1rem; margin: 1rem 0 0.4rem; }
+button { font: inherit; cursor: pointer; }
+.muted { color: var(--muted); }
+.small { font-size: 0.8rem; }
+.pad { padding: 0 1rem; }
+
+.app { display: flex; flex-direction: column; height: 100dvh; width: 100%; overflow: hidden; }
+.app > * { min-width: 0; }
+.top > div:first-child { min-width: 0; }
+.top { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; padding: 0.6rem 1rem; background: var(--green); color: #fff; }
+.top .muted { color: #e8eadf; margin: 0.1rem 0 0; }
+.langs { display: flex; gap: 0.25rem; flex-shrink: 0; }
+.langs button { min-width: 40px; min-height: 44px; padding: 0 0.3rem; border: 2px solid #fff; background: transparent; color: #fff; border-radius: 10px; font-weight: 700; }
+.langs button.on { background: #fff; color: var(--green); }
+
+.offline { background: #3b3b3b; color: #fff; padding: 0.5rem 1rem; font-size: 0.9rem; }
+
+.sites { display: flex; gap: 0.5rem; padding: 0.5rem 1rem; background: #fff; border-bottom: 1px solid #e4dccb; overflow-x: auto; }
+.sites button { flex: 1; min-height: 48px; border: 2px solid var(--green); background: #fff; color: var(--green); border-radius: 12px; font-weight: 700; white-space: nowrap; padding: 0 0.8rem; }
+.sites button.on { background: var(--green); color: #fff; }
+
+.content { position: relative; flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+.map { flex: 1; }
+.list { flex: 1; overflow-y: auto; padding-bottom: 1rem; }
+
+.chips { display: flex; gap: 0.4rem; padding: 0.5rem 1rem; overflow-x: auto; background: var(--cream); }
+.chips button { display: inline-flex; align-items: center; gap: 0.35rem; min-height: 44px; padding: 0 0.8rem; border: 2px solid #cfc6b3; background: #fff; border-radius: 22px; white-space: nowrap; }
+.chips button.on { background: var(--ink); border-color: var(--ink) !important; color: #fff; }
+.dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+
+.stand-pin { display: flex; align-items: center; justify-content: center; width: 34px; height: 24px; border-radius: 12px; color: #fff; font-weight: 800; font-size: 12px; border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.45); white-space: nowrap; letter-spacing: -0.3px; }
+.stand-pin.selected { transform: scale(1.35); outline: 3px solid var(--ink); }
+
+.sheet { position: absolute; left: 0; right: 0; bottom: 0; z-index: 1000; background: #fff; border-radius: 18px 18px 0 0; padding: 1rem 1.2rem 1.4rem; box-shadow: 0 -4px 18px rgba(0,0,0,.2); }
+.sheet-head { display: flex; justify-content: space-between; align-items: center; }
+.sheet h2 { font-size: 1.4rem; }
+.demo { background: #fff3dc; border-left: 4px solid var(--ocre); padding: 0.5rem 0.7rem; border-radius: 6px; }
+.icon-btn { width: 48px; height: 48px; border-radius: 50%; border: none; background: #eee; font-size: 1.2rem; }
+.badge { display: inline-block; padding: 0.2rem 0.6rem; border-radius: 10px; background: var(--ocre); color: #fff; font-size: 0.8rem; font-weight: 700; }
+
+.card { display: flex; flex-direction: column; gap: 0.5rem; margin: 0.5rem 1rem; padding: 0.8rem; background: #fff; border-radius: 12px; border: 1px solid #e4dccb; }
+.card.weather { flex-direction: row; align-items: center; gap: 1rem; }
+.big-icon { font-size: 2.4rem; }
+.actions { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.btn { display: inline-flex; align-items: center; min-height: 44px; padding: 0 0.8rem; border-radius: 10px; background: var(--blue); color: #fff; text-decoration: none; font-weight: 600; }
+
+.tabs { display: flex; border-top: 1px solid #e4dccb; background: #fff; padding-bottom: env(safe-area-inset-bottom); }
+.tabs button { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 0.1rem; min-height: 64px; border: none; background: none; font-size: 1.4rem; color: var(--muted); }
+.tabs button span { font-size: 0.85rem; font-weight: 700; }
+.tabs button.on { color: var(--green); box-shadow: inset 0 3px 0 var(--green); }
