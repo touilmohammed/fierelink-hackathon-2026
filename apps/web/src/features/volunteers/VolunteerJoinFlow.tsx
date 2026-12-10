@@ -64,7 +64,7 @@ export function VolunteerJoinFlow({ fairId, onBackToFair, lang, onLang }: Props)
           </div>
         </div>
         <div className="top-actions">
-          <button type="button" className="back-btn" onClick={() => onBackToFair()}>{t.back}</button>
+          <button type="button" className="back-btn text-link no-arrow" onClick={() => onBackToFair()}>{t.back}</button>
           <AppearanceControls lang={lang} onLang={onLang} />
         </div>
       </header>
@@ -79,35 +79,30 @@ export function VolunteerJoinFlow({ fairId, onBackToFair, lang, onLang }: Props)
         {saved ? (
           <div className="volunteer-form">
             <article className="pass-card">
+              <span className="stamp is-ok pass-stamp">{t.confirmed}</span>
               <div className="pass-banner">
+                <div className="muted">{t.saved}</div>
+                <h2>{saved.firstName} {saved.lastName}</h2>
+              </div>
+
+              <dl className="pass-meta">
+                <div><dt>{t.age}</dt><dd>{saved.age} {{ fr: "ans", en: "years", co: "anni", it: "anni" }[lang]}</dd></div>
+                <div><dt>{t.phone}</dt><dd>{saved.phone}</dd></div>
                 <div>
-                  <div className="muted small">{t.saved}</div>
-                  <h2>{saved.firstName} {saved.lastName}</h2>
+                  <dt>{t.availabilities}</dt>
+                  <dd className="pass-slots">
+                    {saved.availabilities.map((slot) => <span key={slot} className="slot-badge">{slotLabel(slot, lang)}</span>)}
+                  </dd>
                 </div>
-                <span className="score-badge">{t.confirmed}</span>
-              </div>
+              </dl>
 
-              <div className="pass-meta">
-                <div><span className="muted">{t.age}</span> <strong>{saved.age} {{ fr: "ans", en: "years", co: "anni", it: "anni" }[lang]}</strong></div>
-                <div><span className="muted">{t.phone}</span> <strong>{saved.phone}</strong></div>
-              </div>
-
-              <div className="field">
-                <span className="field-label">{t.availabilities}</span>
-                <div className="chips chips-grid">
-                  {saved.availabilities.map((slot) => (
-                    <span key={slot} className="slot-badge">{slotLabel(slot, lang)}</span>
-                  ))}
-                </div>
-              </div>
-
-              <div className="demo">{t.next}</div>
+              <p className="pass-next">{t.next}</p>
               <button type="button" className="btn-primary" onClick={() => onBackToFair()}>
                 {t.returnToFair}
               </button>
             </article>
 
-            <button type="button" className="btn-ghost" onClick={() => setConfirmReset(true)}>{t.edit}</button>
+            <button type="button" className="text-link no-arrow pass-reset" onClick={() => setConfirmReset(true)}>{t.edit}</button>
             {confirmReset && <ConfirmDialog title={t.edit} detail={t.resetHelp} cancelLabel={ORG[lang].no} confirmLabel={ORG[lang].yes}
               onCancel={() => setConfirmReset(false)} onConfirm={handleReset} />}
           </div>
