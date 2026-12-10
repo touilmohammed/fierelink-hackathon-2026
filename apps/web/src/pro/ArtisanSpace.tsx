@@ -1,9 +1,10 @@
 /**
  * Espace artisan : état du compte (en attente / validé) et formulaires envoyés par l'organisateur.
  */
-import { LANGS, type Account, type ArtisanInboxItem, type FormField, type Lang } from "@fierelink/shared";
+import type { Account, ArtisanInboxItem, FormField, Lang } from "@fierelink/shared";
 import { useEffect, useState } from "react";
 import { api } from "../api";
+import { AppearanceControls } from "../components/AppearanceControls";
 import { localeOf } from "../lib";
 import { PRO, proError } from "./i18n";
 
@@ -55,9 +56,7 @@ export function ArtisanSpace({ account, unverified, lang, onLang, onSignOut, onP
         <div className="top-actions">
           <button type="button" className="back-btn" onClick={onPublic}>{t.publicBack}</button>
           <button type="button" className="back-btn" onClick={onSignOut}>{t.logout}</button>
-          <div className="langs" role="group" aria-label="Langue">
-            {LANGS.map((l) => <button key={l} type="button" className={l === lang ? "on" : ""} onClick={() => onLang(l)}>{l.toUpperCase()}</button>)}
-          </div>
+          <AppearanceControls lang={lang} onLang={onLang} />
         </div>
       </header>
 

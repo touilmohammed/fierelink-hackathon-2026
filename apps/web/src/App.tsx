@@ -1,20 +1,18 @@
-import { LANGS, label, type Lang, type ProgramItem, type Stand } from "@fierelink/shared";
+import { LANGS, type Lang, type ProgramItem, type Stand } from "@fierelink/shared";
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { api } from "./api";
-import { FairMapView, type Highlight } from "./components/FairMapView";
+import type { Highlight } from "./components/FairMapView";
 import { ProgramView } from "./components/ProgramView";
-import { StandSearch } from "./components/StandSearch";
-import { StandSheet } from "./components/StandSheet";
 import { WeatherCard } from "./components/WeatherCard";
 import { demoKeyFrom, loadDemoFair } from "./demoFair";
 import { loadSavedRegistration } from "./features/volunteers/registration";
+import { VisitorMap } from "./features/visitor/VisitorMap";
 import { useAsync, useOnline } from "./hooks";
 import { STRINGS } from "./i18n";
 import { demoNow, siteFromUrl } from "./lib";
 import { ORGANIZER_SECTIONS, isOrganizerHash, organizerSection } from "./organizer/navigation";
 import { VisitorLayout, type VisitorTab } from "./components/VisitorLayout";
 import { useNavigation } from "./useNavigation";
-import { UI } from "./uiI18n";
 import { ArtisanSpace } from "./pro/ArtisanSpace";
 import { ProGate } from "./pro/ProGate";
 import { useSession } from "./pro/session";
@@ -22,8 +20,6 @@ import { useFairData } from "./store";
 
 const OrganizerApp = lazy(() => import("./organizer/OrganizerApp").then((module) => ({ default: module.OrganizerApp })));
 const VolunteerJoinFlow = lazy(() => import("./features/volunteers/VolunteerJoinFlow").then((module) => ({ default: module.VolunteerJoinFlow })));
-
-const POI_RADIUS_M = 10_000;
 
 const HASHES: Record<VisitorTab, string> = { plan: "#plan", program: "#programme", weather: "#meteo", organize: "#organiser" };
 const tabFromHash = (hash: string): VisitorTab =>
@@ -37,70 +33,68 @@ function joinFairIdFromPath(pathname: string): string | null {
 }
 
 export function App() {
-  // Foire de démo : ?demo=sagra (Sardaigne, fictive) ou, par défaut, la Festa di u Legnu (Corse).
-  const demo = useMemo(() => demoKeyFrom(window.location.search, window.location.pathname), []);
-  const fair = useMemo(() => loadDemoFair(demo), [demo]);
-  const initialData = useCallback(() => ({ stands: fair.stands, zones: fair.zones, overlays: fair.overlays, program: fair.program }), [fair]);
-  const store = useFairData(initialData, demo);
-  const data = store.data;
   const { location, navigate } = useNavigation();
-  const [desktopOverview, setDesktopOverview] = useState(() => window.matchMedia("(min-width: 900px)").matches);
   const [lang, setLang] = useState<Lang>(() => {
     try { return LANGS.find((code) => code === sessionStorage.getItem("fierelink.lang")) ?? "fr"; }
     catch { return "fr"; }
   });
-  const tab = tabFromHash(location.hash);
-  const joinFairId = joinFairIdFromPath(location.pathname);
-  const isVisitorOverview = desktopOverview && !joinFairId && tab !== "organize";
-  const setTab = (next: VisitorTab) => navigate(HASHES[next]);
-  const siteId = siteFromUrl(location.search, fair.sites.map((s) => s.id));
-  const [category, setCategory] = useState<string | null>(null);
-  const [showPoi, setShowPoi] = useState(false);
-  const [selected, setSelected] = useState<Stand | null>(null);
-  const [highlight, setHighlight] = useState<Highlight | null>(null);
-  const now = useMemo(() => demoNow(window.location.search), []);
+  const demo = demoKeyFrom(location.search, location.pathname);
   const online = useOnline();
-  const t = STRINGS[lang];
-  // Espace pro : admin (centre de contrôle) et artisan, avec compte. Public et bénévoles : sans compte.
-  const session = useSession();
-  const account = session.account;
 
   useEffect(() => {
     document.documentElement.lang = lang;
     try { sessionStorage.setItem("fierelink.lang", lang); } catch { /* Stockage indisponible. */ }
   }, [lang]);
 
-  useEffect(() => {
-    const query = window.matchMedia("(min-width: 900px)");
-    const update = () => setDesktopOverview(query.matches);
-    query.addEventListener("change", update);
-    return () => query.removeEventListener("change", update);
-  }, []);
+  return <FairExperience key={demo} demo={demo} location={location} navigate={navigate} lang={lang} setLang={setLang} online={online} />;
+}
+
+interface FairExperienceProps extends ReturnType<typeof useNavigation> {
+  demo: ReturnType<typeof demoKeyFrom>;
+  lang: Lang;
+  setLang: (lang: Lang) => void;
+  online: boolean;
+}
+
+function FairExperience({ demo, location, navigate, lang, setLang, online }: FairExperienceProps) {
+  const fair = useMemo(() => loadDemoFair(demo), [demo]);
+  const initialData = useCallback(() => ({ stands: fair.stands, zones: fair.zones, overlays: fair.overlays, program: fair.program }), [fair]);
+  const store = useFairData(initialData, demo);
+  const data = store.data;
+  const tab = tabFromHash(location.hash);
+  const joinFairId = joinFairIdFromPath(location.pathname);
+  const setTab = (next: VisitorTab) => navigate(HASHES[next]);
+  const siteId = siteFromUrl(location.search, fair.sites.map((s) => s.id));
+  const [showPoi, setShowPoi] = useState(location.hash === "#autour");
+  const [selected, setSelected] = useState<Stand | null>(null);
+  const [highlight, setHighlight] = useState<Highlight | null>(null);
+  const now = useMemo(() => demoNow(window.location.search), []);
+  const t = STRINGS[lang];
+  const session = useSession();
+  const account = session.account;
 
   useEffect(() => {
-    setCategory(null);
+    if (location.hash === "#autour") setShowPoi(true);
+  }, [location.hash]);
+
+  useEffect(() => {
     setSelected((stand) => stand?.siteId === siteId ? stand : null);
   }, [siteId]);
 
   const hasSavedRegistration = Boolean(loadSavedRegistration(fair.volunteerFairId));
 
   const site = fair.sites.find((s) => s.id === siteId)!;
-  const siteStands = data.stands.filter((s) => s.siteId === siteId);
-  const usedCategories = fair.categories.filter((c) => siteStands.some((s) => s.category === c.key));
-  const stands = category ? siteStands.filter((s) => s.category === category) : siteStands;
 
   const organizerPage = organizerSection(location.hash);
   const usesLogistics = !joinFairId && tab === "organize" && account?.role === "admin";
-  const usesPoi = !joinFairId && showPoi && (isVisitorOverview || tab === "plan");
-  const pois = useAsync(() => api.poi(site.lat, site.lng, POI_RADIUS_M), `poi:${siteId}`, usesPoi);
   const access = useAsync(() => api.access(site.lat, site.lng), `access:${siteId}`, usesLogistics);
   const fairMonth = Number(fair.startDate.slice(5, 7));
   const tourist = useAsync(() => api.tourist(site.lat, site.lng, fairMonth), `tourist:${siteId}`, usesLogistics);
   const events = useAsync(() => api.events(site.lat, site.lng, fair.startDate), `events:${siteId}`, usesLogistics);
-  const weather = useAsync(() => api.weather(site.lat, site.lng, fair.startDate, fair.endDate), `weather:${siteId}`, usesLogistics || isVisitorOverview || tab === "weather");
+  const weather = useAsync(() => api.weather(site.lat, site.lng, fair.startDate, fair.endDate), `weather:${siteId}`, usesLogistics || (!joinFairId && tab === "weather"));
 
   const switchSite = (id: string) => {
-    setCategory(null); setSelected(null); setHighlight(null);
+    setSelected(null); setHighlight(null);
     // Garde le site dans l'URL : un rechargement ou un lien partagé rouvre le même site.
     const u = new URL(window.location.href);
     u.searchParams.set("site", id);
@@ -110,7 +104,6 @@ export function App() {
   /** Programme → plan : sélectionne le stand du créneau, sinon met le lieu en avant. */
   const showOnMap = (item: ProgramItem) => {
     if (item.siteId !== siteId) switchSite(item.siteId);
-    setCategory(null);
     const stand = item.standId ? data.stands.find((s) => s.id === item.standId) : undefined;
     if (stand) { setSelected(stand); setHighlight(null); }
     else { setSelected(null); setHighlight({ lat: item.lat, lng: item.lng, label: item.placeLabel ?? item.title }); }
@@ -181,79 +174,37 @@ export function App() {
     );
   }
 
-  const planView = (
-    <>
-      <StandSearch
-        stands={data.stands}
-        categories={fair.categories}
-        sites={fair.sites}
-        siteId={siteId}
-        lang={lang}
-        onPick={(s) => { if (s.siteId !== siteId) switchSite(s.siteId); setCategory(null); setHighlight(null); setSelected(s); }}
-      />
-      <div className="chips" role="group" aria-label={UI[lang].category}>
-        <button className={category === null ? "on" : ""} aria-pressed={category === null} onClick={() => setCategory(null)}>
-          {t.all} ({siteStands.length})
-        </button>
-        {usedCategories.map((c) => (
-          <button key={c.key} className={category === c.key ? "on" : ""} aria-pressed={category === c.key} onClick={() => setCategory(c.key)}>
-            <span className="dot" style={{ background: c.color }} /> {label(c.labels, lang)}
-          </button>
-        ))}
-        <button className={showPoi ? "on" : ""} aria-pressed={showPoi} onClick={() => setShowPoi((v) => !v)}>{t.around}</button>
-      </div>
-      <FairMapView
-        site={site}
-        siteStands={siteStands}
-        stands={stands}
-        zones={data.zones.filter((z) => z.siteId === siteId)}
-        overlays={data.overlays.filter((o) => o.siteId === siteId)}
-        categories={fair.categories}
-        pois={showPoi ? pois.data ?? [] : []}
-        lang={lang}
-        selectedId={selected?.id ?? null}
-        onSelect={(s) => { setHighlight(null); setSelected(s); }}
-        highlight={highlight}
-      />
-      {selected && (
-        <StandSheet
-          stand={selected}
-          category={fair.categories.find((c) => c.key === selected.category)}
-          lang={lang}
-          onClose={() => setSelected(null)}
-        />
-      )}
-    </>
-  );
-  const programView = <ProgramView items={data.program} sites={fair.sites} fairName={fair.name} lang={lang} now={now} onShow={showOnMap} />;
-  const weatherView = <WeatherCard weather={weather.data} startDate={fair.startDate} lang={lang} loading={weather.loading} failed={!!weather.error} rules={fair.rules} />;
-
   return (
     <VisitorLayout lang={lang} onLang={setLang} fair={fair} tab={tab} onTab={setTab}
-      siteId={siteId} onSite={switchSite} online={online} hasSavedRegistration={hasSavedRegistration}
-      desktopOverview={isVisitorOverview}
-      onJoin={() => navigate(`/join/${fair.volunteerFairId}${location.search}`)}>
-      {isVisitorOverview ? (
-        <div className="visitor-overview">
-          <section className="visitor-overview-map">
-            <h2 className="visitor-overview-heading">{t.plan}</h2>
-            {planView}
-          </section>
-          <div className="visitor-overview-sections">
-            <section className="visitor-overview-program">
-              <h2 className="visitor-overview-heading">{t.program}</h2>
-              {programView}
-            </section>
-            <section className="visitor-overview-weather">{weatherView}</section>
-          </div>
-        </div>
-      ) : (
-        <>
-          {tab === "plan" && planView}
-          {tab === "program" && programView}
-          {tab === "weather" && weatherView}
-        </>
+      online={online} hasSavedRegistration={hasSavedRegistration}
+      onJoin={() => navigate("/join/" + fair.volunteerFairId + location.search)}>
+      {tab === "plan" && (
+        <VisitorMap fair={fair} data={data} site={site} lang={lang} selected={selected}
+          showPoi={showPoi} highlight={highlight} onSite={switchSite}
+          onFair={(key) => {
+            const url = new URL(location);
+            if (key === "festa") url.searchParams.delete("demo");
+            else url.searchParams.set("demo", key);
+            url.searchParams.delete("site");
+            url.hash = "";
+            navigate(url);
+          }}
+          onSelect={(stand) => {
+            if (stand.siteId !== siteId) switchSite(stand.siteId);
+            setHighlight(null);
+            setSelected(stand);
+          }}
+          onClose={() => setSelected(null)}
+          onTogglePoi={() => {
+            if (showPoi) setHighlight(null);
+            setShowPoi(!showPoi);
+          }}
+          onHighlight={(point) => { setSelected(null); setHighlight(point); }}
+        />
       )}
+      {tab === "program" && <ProgramView items={data.program} sites={fair.sites} fairName={fair.name} lang={lang} now={now} onShow={showOnMap} />}
+      {tab === "weather" && <WeatherCard weather={weather.data} startDate={fair.startDate} lang={lang}
+        loading={weather.loading} failed={!!weather.error} rules={fair.rules} />}
     </VisitorLayout>
   );
 }

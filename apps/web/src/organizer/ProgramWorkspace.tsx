@@ -123,7 +123,7 @@ export function ProgramWorkspace({ fair, data, store, site, onSite, toast, lang 
               <td><div className="table-actions">
                 <button type="button" className="small-btn secondary" onClick={(event) =>
                   openEditor({ action: "edit", item, siteId: item.siteId }, event.currentTarget)}>{t.edit}</button>
-                <button type="button" className="small-btn secondary" onClick={() => setPendingDelete(item)}>{t.delete}</button>
+                <button type="button" className="small-btn danger" onClick={() => setPendingDelete(item)}>{t.delete}</button>
               </div></td>
             </tr>
           ))}

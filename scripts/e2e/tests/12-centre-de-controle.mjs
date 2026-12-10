@@ -14,7 +14,24 @@ export default async function ({ base, newPage, clickText, shot }) {
   await page.waitForFunction(() => /\d+\/\d+/.test(document.querySelector(".stats").textContent));
   assert.equal(await page.$(".dash-grid .territory"), null, "encart territoire supprimé");
   assert.match(await page.$eval(".side-nav button[aria-current=page]", (el) => el.textContent), /Tableau de bord/);
+  assert.equal(await page.$eval(".hero-actions .big-btn", (el) => getComputedStyle(el).backgroundColor), "rgb(221, 170, 72)");
   await shot(page, "tableau-de-bord");
+
+  const visitor = await newPage({ login: false });
+  await visitor.goto(base + "/#plan", { waitUntil: "domcontentloaded" });
+  await visitor.waitForSelector(".theme-toggle");
+  await page.bringToFront();
+  await page.click(".theme-toggle");
+  await page.waitForSelector('html[data-theme="light"]');
+  assert.equal(await page.$eval(".org-top", (el) => getComputedStyle(el).backgroundColor), "rgb(255, 255, 255)");
+  await shot(page, "tableau-de-bord-clair");
+  await visitor.bringToFront();
+  await visitor.waitForSelector('html[data-theme="light"]');
+  await visitor.click(".theme-toggle");
+  await visitor.waitForSelector('html[data-theme="dark"]');
+  await visitor.close();
+  await page.bringToFront();
+  await page.waitForSelector('html[data-theme="dark"]');
 
   for (const [width, height] of desktopSizes) {
     await page.setViewport({ width, height });
@@ -26,31 +43,30 @@ export default async function ({ base, newPage, clickText, shot }) {
       ["#organiser/postes", ".planning-workspace .data-table"],
       ["#organiser/planning", ".planning-workspace .data-table"],
       ["#organiser/equipe", ".volunteer-roster"],
-      ["#plan", ".visitor-overview-map .map"],
-      ["#programme", ".visitor-overview-program .program-day"],
-      ["#autour", ".visitor-overview-map .map"],
-      ["#meteo", ".visitor-overview-weather .visitor-weather"],
+      ["#plan", ".visitor-map-canvas .map"],
+      ["#programme", ".visitor .program-day"],
+      ["#autour", ".visitor-map-canvas .map"],
+      ["#meteo", ".visitor .visitor-weather"],
     ]) {
       await page.evaluate((fragment) => { location.hash = fragment; }, hash);
       await page.waitForSelector(selector, { visible: true });
-      const { scroll, client } = await page.evaluate(() => ({
+      const { scroll, client, background, scheme } = await page.evaluate(() => ({
         scroll: document.documentElement.scrollWidth,
         client: document.documentElement.clientWidth,
+        background: getComputedStyle(document.body).backgroundColor,
+        scheme: getComputedStyle(document.documentElement).colorScheme,
       }));
+      assert.equal(background, "rgb(13, 14, 16)", hash);
+      assert.equal(scheme, "dark", hash);
       assert.ok(scroll <= client, `débordement horizontal (${width} × ${height}, ${hash})`);
       if (hash === "#organiser/carte") {
         const map = await page.$eval(selector, (el) => ({ width: el.clientWidth, height: el.clientHeight }));
         assert.ok(map.width > 360 && map.height > 420, `carte trop petite (${width} × ${height})`);
       }
-      if (hash === "#autour") assert.equal(await page.$(".nearby"), null, "la page Autour a été supprimée");
+      if (hash === "#autour") assert.ok(await page.$('.visitor-poi-toggle[aria-pressed="true"]'));
       if (hash === "#programme" && width === 1024) {
-        const widths = await page.evaluate(() => ({
-          map: document.querySelector(".visitor-overview-map").clientWidth,
-          program: document.querySelector(".visitor-overview-program").clientWidth,
-        }));
-        assert.ok(widths.map > width * 0.8, "la carte utilise presque toute la largeur");
-        assert.ok(widths.program > width * 0.8, "le programme utilise presque toute la largeur");
-        assert.ok(await page.evaluate(() => document.documentElement.scrollHeight > innerHeight), "la page visiteur défile verticalement");
+        assert.equal(await page.$(".visitor-map"), null, "le programme occupe sa propre vue");
+        assert.ok(await page.$eval(".visitor .program", (el) => el.clientWidth > innerWidth * 0.8));
       }
       if (width === 1024) await shot(page, `1024-${hash.slice(1).replace("/", "-")}`);
     }
@@ -101,7 +117,7 @@ export default async function ({ base, newPage, clickText, shot }) {
   assert.ok(await page.$(".alert-level"), "la modale affiche la gravité des alertes");
   const alertTarget = await page.$eval(".alert-open", (button) => button.dataset.section);
   await page.click(".alert-open");
-  await page.waitForFunction((hash) => location.hash === hash, alertTarget);
+  await page.waitForFunction((hash) => location.hash === hash, {}, alertTarget);
 
   await clickText(page, "Foires", ".side-nav button");
   await clickText(page, "Gérer cette foire", ".fairs button");

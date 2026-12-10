@@ -3,7 +3,7 @@
  */
 import { type Lang, type VolunteerRegistration, type VolunteerRegistrationInput } from "@fierelink/shared";
 import { useMemo, useState } from "react";
-import { LanguageSelector } from "../../components/LanguageSelector";
+import { AppearanceControls } from "../../components/AppearanceControls";
 import { ConfirmDialog } from "../../components/ConfirmDialog";
 import { fairDates } from "../../communication";
 import { ORG } from "../../i18n";
@@ -65,7 +65,7 @@ export function VolunteerJoinFlow({ fairId, onBackToFair, lang, onLang }: Props)
         </div>
         <div className="top-actions">
           <button type="button" className="back-btn" onClick={() => onBackToFair()}>{t.back}</button>
-          <LanguageSelector lang={lang} onLang={onLang} />
+          <AppearanceControls lang={lang} onLang={onLang} />
         </div>
       </header>
 

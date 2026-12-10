@@ -108,7 +108,8 @@ npm run dev -w @fierelink/web
 ```
 
 Accéder ensuite à :
-- **Application visiteur (plan, programme, alentours, météo)** http://localhost:5173/
+- **Accueil public et plan des stands** http://localhost:5173/
+- **Lien direct vers le plan** http://localhost:5173/#plan
 - **Bureau organisateur** http://localhost:5173/#organiser
 - **Seconde démonstration** http://localhost:5173/?demo=sagra
 - **Formulaire d'inscription bénévole (démo) :** http://localhost:5173/join/festa-legnu-demo

@@ -2,7 +2,7 @@ import type { Lang } from "@fierelink/shared";
 import type { ReactNode } from "react";
 import { useState } from "react";
 import { Icon } from "../components/Icon";
-import { LanguageSelector } from "../components/LanguageSelector";
+import { AppearanceControls } from "../components/AppearanceControls";
 import { ORG } from "../i18n";
 import { PRO } from "../pro/i18n";
 import { UI } from "../uiI18n";
@@ -83,7 +83,7 @@ export function OrganizerLayout({ lang, onLang, section, onSection, fairName, si
               <Icon name="bell" />
               {warnings > 0 && <span className="bell-count">{warnings}</span>}
             </button>
-            <LanguageSelector lang={lang} onLang={onLang} />
+            <AppearanceControls lang={lang} onLang={onLang} />
             <button type="button" className="org-toggle" onClick={onVisitorView} aria-label={ORG[lang].visitorView}>
               <Icon name="eye" /> <span className="toggle-label">{ORG[lang].visitorView}</span>
             </button>

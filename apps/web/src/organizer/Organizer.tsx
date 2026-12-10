@@ -228,7 +228,7 @@ export function Organizer({ site, categories, zoneTypes = ZONE_TYPES, data, stor
     flow.kind === "stand" && flow.draft.lat !== undefined && flow.draft.lng !== undefined
       ? { lat: flow.draft.lat, lng: flow.draft.lng, color: catOf(flow.draft.category)?.color ?? "#555", text: shortSlot(flow.draft.slot ?? null) }
       : flow.kind === "program" && flow.step === "place" && flow.draft.lat !== undefined && flow.draft.lng !== undefined
-        ? { lat: flow.draft.lat, lng: flow.draft.lng, color: "#47634f", text: "+" }
+        ? { lat: flow.draft.lat, lng: flow.draft.lng, color: "var(--map-marker-preview)", text: "+" }
         : null;
   // Rendez-vous ouvert (fiche ou formulaire) : on montre où il se tient.
   const programHighlight =
@@ -437,7 +437,7 @@ export function Organizer({ site, categories, zoneTypes = ZONE_TYPES, data, stor
               <h2>{t.stepWhat}</h2>
               <div className="tiles">
                 {categories.map((c) => (
-                  <button key={c.key} className="tile" style={{ borderColor: c.color }} onClick={() => setFlow({ ...flow, step: "place", draft: { ...flow.draft, category: c.key } })}>
+                  <button key={c.key} className="tile" onClick={() => setFlow({ ...flow, step: "place", draft: { ...flow.draft, category: c.key } })}>
                     <span className="dot big" style={{ background: c.color }} /> {label(c.labels, lang)}
                   </button>
                 ))}
@@ -492,7 +492,7 @@ export function Organizer({ site, categories, zoneTypes = ZONE_TYPES, data, stor
               <h2>{t.stepZoneType}</h2>
               <div className="tiles">
                 {zoneTypes.map((z) => (
-                  <button key={z} className="tile" style={{ borderColor: ZONE_COLORS[z] }} onClick={() => setFlow({ kind: "zone", step: "place", draft: { type: z } })}>
+                  <button key={z} className="tile" onClick={() => setFlow({ kind: "zone", step: "place", draft: { type: z } })}>
                     <span className="dot big" style={{ background: ZONE_COLORS[z] }} /> {ZONE_LABELS[z][lang]}
                   </button>
                 ))}

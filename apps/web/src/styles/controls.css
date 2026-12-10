@@ -1,0 +1,163 @@
+/* Variantes partagées par les formulaires, la navigation et les outils de gestion. */
+:where(button, .btn, a.big-btn, label.big-btn, a.small-btn, .site-selector-option span) {
+  --control-bg: var(--surface-2);
+  --control-fg: var(--text);
+  --control-border: var(--line);
+  --control-hover: var(--cyan-soft);
+  --control-hover-border: var(--cyan);
+  --control-active: var(--cyan-fill);
+  --control-active-fg: var(--on-accent);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--control);
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius);
+  background-color: var(--control-bg);
+  color: var(--control-fg);
+  font: 600 var(--size-small)/1.35 var(--display);
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+:where(.big-btn, .small-btn, .btn-primary, .join-cta):not(:where(.secondary, .danger)) {
+  --control-bg: var(--gold-fill);
+  --control-fg: var(--on-accent);
+  --control-border: var(--gold);
+  --control-hover: var(--gold-fill-hover);
+  --control-hover-border: var(--gold-fill-hover);
+  --control-active: var(--gold-fill-active);
+}
+
+:where(.btn, .btn-secondary) {
+  --control-fg: var(--cyan);
+  --control-border: var(--line-strong);
+}
+:where(.btn-ghost, .org-toggle, .back-btn) { --control-bg: transparent; }
+:where(.seg) { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+:where(.big-btn, .btn-primary, .btn-secondary, .btn-ghost) { width: 100%; }
+:where(.small-btn) { flex-shrink: 0; }
+:where(.org-toggle, .join-cta) { white-space: nowrap; }
+:where(.icon-btn, .bell) { width: var(--control); height: var(--control); padding: 0; }
+.appearance-controls { display: flex; align-items: center; gap: var(--space-2); flex: none; }
+:where(.danger) {
+  --control-bg: var(--danger-bg);
+  --control-fg: var(--danger);
+  --control-border: var(--danger);
+  --control-hover: var(--danger-hover);
+  --control-hover-border: var(--danger);
+  --control-active: var(--danger-fill);
+}
+
+:where(.sites button, .chips button, .choice button, .langs button, .seg button) {
+  font-size: var(--size-small);
+}
+:where(.sites button.on, .chips button.on, .choice button.on, .langs button.on, .seg button.on, .site-selector-option :checked + span) {
+  --control-bg: var(--cyan-fill);
+  --control-fg: var(--on-accent);
+  --control-border: var(--cyan);
+  --control-hover: var(--cyan-fill-hover);
+  --control-active: var(--cyan-fill-active);
+}
+:where(.site-selector-option :checked + span) { --control-border: var(--gold); }
+
+:where(button, .btn, a.big-btn, label.big-btn, a.small-btn, .site-selector-option span):not(:where(:disabled)):hover {
+  background-color: var(--control-hover);
+  border-color: var(--control-hover-border);
+}
+:where(button, .btn, a.big-btn, label.big-btn, a.small-btn, .site-selector-option span):not(:where(:disabled)):active {
+  background-color: var(--control-active);
+  color: var(--control-active-fg);
+}
+:where(button, input, select, textarea):disabled { opacity: .6; cursor: not-allowed; }
+:where(.site-selector-option input:focus-visible + span, .file-button:focus-within) {
+  outline: 2px solid var(--cyan);
+  outline-offset: 2px;
+}
+
+:where(.link) {
+  --control-bg: transparent;
+  --control-border: transparent;
+  --control-fg: var(--cyan);
+  --control-hover: transparent;
+  --control-hover-border: transparent;
+  --control-active: transparent;
+  --control-active-fg: var(--cyan-active);
+  justify-content: flex-start;
+  min-height: 0;
+  padding: var(--space-1) 0;
+  text-decoration: underline;
+}
+:where(.link:hover) { color: var(--cyan-hover); }
+
+:where(input:not([type="checkbox"], [type="radio"], [type="file"], [type="range"], [type="hidden"]), select, textarea) {
+  width: 100%;
+  min-width: 0;
+  min-height: var(--control);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background-color: var(--surface-2);
+  color: var(--text);
+  font: 400 var(--size-small)/1.4 var(--display);
+}
+:where(input, textarea)::placeholder { color: var(--muted); }
+:where(input:not([type="checkbox"], [type="radio"], [type="file"], [type="range"], [type="hidden"]), select, textarea):not(:where(:disabled)):hover {
+  border-color: var(--cyan);
+}
+:where(input[type="checkbox"], input[type="radio"], input[type="range"], progress) { accent-color: var(--cyan); }
+
+.site-selector {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.site-selector legend {
+  margin-bottom: var(--space-2);
+  padding: 0;
+  font-size: var(--size-small);
+  font-weight: 600;
+}
+.site-selector-options { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.site-selector-option { position: relative; min-width: 0; max-width: 100%; }
+.site-selector-option span { padding-inline: var(--space-4); overflow-wrap: anywhere; }
+
+.check-input {
+  padding-inline: var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  font-size: var(--size-small);
+  cursor: pointer;
+}
+.check-input input {
+  display: grid;
+  place-items: center;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  border: 1px solid var(--muted);
+  border-radius: 4px;
+  cursor: inherit;
+}
+.check-input input:checked { background: var(--cyan-fill); border-color: var(--cyan); }
+.check-input input:checked::after {
+  content: "";
+  width: 7px;
+  height: 4px;
+  border: solid var(--on-accent);
+  border-width: 0 0 2px 2px;
+  transform: translateY(-1px) rotate(-45deg);
+}
+.control-bar .field:has(option:checked:not([value=""])) select,
+.check-input:has(:checked) {
+  border-color: var(--cyan);
+  background: var(--cyan-soft);
+  color: var(--cyan);
+}
+.check-input:hover { border-color: var(--cyan); }
