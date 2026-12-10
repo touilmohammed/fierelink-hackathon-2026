@@ -1,0 +1,10 @@
+{
+  "elements": [
+    { "type": "node", "id": 1, "lat": 42.079, "lon": 9.061, "tags": { "tourism": "hotel", "name": "Hôtel Beau Séjour", "addr:street": "Route Nationale", "addr:postcode": "20136", "addr:city": "Bocognano", "phone": "+33 4 95 00 00 00" } },
+    { "type": "way", "id": 2, "center": { "lat": 42.0782, "lon": 9.0601 }, "tags": { "amenity": "restaurant", "name": "U Castagnu", "website": "https://example.org" } },
+    { "type": "node", "id": 3, "lat": 42.08, "lon": 9.06, "tags": { "amenity": "bench" } },
+    { "type": "node", "id": 4, "lat": 42.081, "lon": 9.062, "tags": { "amenity": "cafe" } },
+    { "type": "node", "id": 5, "lat": 42.09, "lon": 9.07, "tags": { "tourism": "viewpoint", "name": "Cascade du Voile de la Mariée" } },
+    { "type": "node", "id": 6, "lat": 42.077, "lon": 9.059, "tags": { "shop": "cheese", "name": "Fromagerie Santini" } }
+  ]
+}
