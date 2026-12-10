@@ -18,7 +18,7 @@ import { UI } from "./uiI18n";
 import { ArtisanSpace } from "./pro/ArtisanSpace";
 import { ProGate } from "./pro/ProGate";
 import { useSession } from "./pro/session";
-import { storageKey, useFairData } from "./store";
+import { useFairData } from "./store";
 
 const OrganizerApp = lazy(() => import("./organizer/OrganizerApp").then((module) => ({ default: module.OrganizerApp })));
 const VolunteerJoinFlow = lazy(() => import("./features/volunteers/VolunteerJoinFlow").then((module) => ({ default: module.VolunteerJoinFlow })));
@@ -41,7 +41,7 @@ export function App() {
   const demo = useMemo(() => demoKeyFrom(window.location.search, window.location.pathname), []);
   const fair = useMemo(() => loadDemoFair(demo), [demo]);
   const initialData = useCallback(() => ({ stands: fair.stands, zones: fair.zones, overlays: fair.overlays, program: fair.program }), [fair]);
-  const store = useFairData(initialData, storageKey(demo));
+  const store = useFairData(initialData, demo);
   const data = store.data;
   const { location, navigate } = useNavigation();
   const [desktopOverview, setDesktopOverview] = useState(() => window.matchMedia("(min-width: 900px)").matches);

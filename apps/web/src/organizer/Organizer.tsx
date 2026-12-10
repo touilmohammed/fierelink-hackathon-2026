@@ -294,6 +294,7 @@ export function Organizer({ site, categories, zoneTypes = ZONE_TYPES, data, stor
 
       {toast && <div className="toast" role="status">{toast}</div>}
       {store.saveFailed && <div className="offline" role="alert">{t.storageFull}</div>}
+      {store.sync === "pending" && <div className="offline" role="status">{t.syncPending}</div>}
 
       {/* Étape « toucher la carte » : bandeau en haut, la carte reste visible. */}
       {placing && (

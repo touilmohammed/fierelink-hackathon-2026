@@ -52,6 +52,7 @@ const server = spawn(process.execPath, [path.join(ROOT, "node_modules/tsx/dist/c
     PORT: String(PORT),
     HOST: "localhost",
     LOGIN_RATE_LIMIT: "1000", // les scénarios ouvrent beaucoup de sessions depuis la même adresse
+    STORAGE: "memory", // jamais la vraie base Supabase, même si le .env la configure
   },
   stdio: ["ignore", "pipe", "pipe"],
 });
@@ -156,6 +157,8 @@ try {
       results.push({ name, ok: false, ms: Date.now() - t0, error: e instanceof Error ? e.message : String(e) });
     } finally {
       await context.close().catch(() => {});
+      // Le plan est partagé côté serveur : chaque scénario repart du plan de départ.
+      for (const demo of ["festa", "sagra"]) await fetchAs(`${BASE}/api/fairs/${demo}/plan`, { method: "DELETE" }).catch(() => {});
     }
   }
 } finally {

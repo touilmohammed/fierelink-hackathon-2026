@@ -7,25 +7,23 @@ import { buildPlanning, type Shift, type VolunteerPlanning, type VolunteerRegist
 import { randomUUID } from "node:crypto";
 import { getOrInitFairShifts, type VolunteerStore } from "./mockData";
 
-export function registerVolunteer(
+export async function registerVolunteer(
   store: VolunteerStore,
   input: VolunteerRegistrationInput,
-): VolunteerRegistration {
+): Promise<VolunteerRegistration> {
   const volunteer: VolunteerRegistration = {
     ...input,
     id: randomUUID(),
     createdAt: new Date().toISOString(),
   };
 
-  const list = store.volunteersByFair.get(input.fairId) ?? [];
-  list.unshift(volunteer);
-  store.volunteersByFair.set(input.fairId, list);
+  await store.registrations.add(volunteer);
 
   return volunteer;
 }
 
-export function listVolunteers(store: VolunteerStore, fairId: string): VolunteerRegistration[] {
-  return [...(store.volunteersByFair.get(fairId) ?? [])];
+export function listVolunteers(store: VolunteerStore, fairId: string): Promise<VolunteerRegistration[]> {
+  return store.registrations.list(fairId);
 }
 
 /** Le planning garde les créneaux et les places prévus; les inscriptions ne sont pas affectées automatiquement. */
