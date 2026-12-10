@@ -102,6 +102,8 @@ button { font: inherit; cursor: pointer; }
 .big-btn.danger { background: #b3261e; }
 .big-btn:disabled { opacity: 0.4; cursor: default; }
 .summary { margin: 0 0 0.4rem; font-size: 0.95rem; }
+.confirm-box { margin: 0.4rem 0; padding: 0.6rem 0.7rem; border: 2px solid #b3261e; border-radius: 12px; background: #fdf1f0; }
+.confirm-box p { margin: 0 0 0.3rem; font-weight: 700; }
 .audience { margin: 0 0 0.5rem; font-size: 0.95rem; }
 .audience .small { display: block; }
 .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin: 0.5rem 0 0.8rem; }

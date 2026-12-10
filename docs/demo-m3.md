@@ -65,6 +65,7 @@ Pour montrer la mise à jour en direct, garder un second onglet ouvert sur `/#pl
 
 ## Fiabilité le jour du pitch
 
+- **Juste avant de passer devant le jury**, mode organisateur → « Réinitialiser la démo » → « Oui, tout remettre » : plan, inscriptions bénévoles (places restantes) et pass de l'appareil reviennent à l'état de départ, sans redémarrer l'API.
 - **Avant chaque démo**, `npm run e2e` rejoue en 1 minute les scénarios visiteur, organisateur, bénévole et hors ligne dans un vrai navigateur (voir `docs/sprints-finaux.md`).
 
 - **La veille de la démo**, lancer `npm run snapshot:demo -w @fierelink/api`. La commande enregistre les réponses d'Overpass, data.corsica et Open-Meteo pour les deux sites dans `apps/api/data/demo-snapshot.json`. Si une API tombe pendant le pitch, l'API sert cet instantané au lieu d'une erreur. C'est la parade au risque « dépendance aux APIs externes » du PRD. Testé avec toutes les connexions sortantes de l'API coupées : le plan, les adresses et la météo de Vezzani restent servis.

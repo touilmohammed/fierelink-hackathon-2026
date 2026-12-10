@@ -42,6 +42,11 @@ export const api = {
     postJson<RegisterAndMatchResponse>("/api/volunteers/register-and-match", input),
   acceptMission: (input: AcceptMissionInput) =>
     postJson<VolunteerPass>("/api/volunteers/accept", input),
+  /** Démo : remet à zéro inscriptions et places (stockage en mémoire de l'API). */
+  resetVolunteersDemo: async (): Promise<void> => {
+    const res = await fetch("/api/volunteers/demo/reset", { method: "POST" });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  },
   getVolunteerPass: async (accessToken: string): Promise<VolunteerPass> => {
     const res = await fetch(`/api/volunteers/pass/${encodeURIComponent(accessToken)}`);
     if (!res.ok) throw new Error(`HTTP ${res.status}`);

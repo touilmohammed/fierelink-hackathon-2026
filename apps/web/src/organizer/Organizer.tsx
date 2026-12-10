@@ -18,6 +18,8 @@ import { downloadText, exportFileName, standsCsv, compareSlots } from "../export
 import { accessChecklist, eventConflicts, type CheckItem } from "../logistics";
 import { weatherAlerts } from "../weatherAlerts";
 import { downscaleImage, type FairData, type useFairData } from "../store";
+import { api } from "../api";
+import { VOLUNTEER_PASS_STORAGE_KEY } from "../features/volunteers/VolunteerJoinFlow";
 
 type Store = ReturnType<typeof useFairData>;
 type StandDraft = Partial<StandInput> & { id?: string };
@@ -65,6 +67,16 @@ export function Organizer({ site, categories, zoneTypes = ZONE_TYPES, data, stor
   const [error, setError] = useState<string | null>(null);
   const [showChecks, setShowChecks] = useState(false);
   const [showQr, setShowQr] = useState(false);
+  const [confirmReset, setConfirmReset] = useState(false);
+
+  /** Remet toute la démo dans son état de départ : plan, inscriptions bénévoles (API) et pass de cet appareil. */
+  const resetDemo = () => {
+    store.reset();
+    localStorage.removeItem(VOLUNTEER_PASS_STORAGE_KEY);
+    api.resetVolunteersDemo().catch(() => { /* hors ligne : le plan est tout de même remis à zéro */ });
+    setConfirmReset(false);
+    setToast(t.demoReset);
+  };
   const onMapReady = useCallback((m: L.Map) => setMap(m), []);
 
   const siteStands = data.stands.filter((s) => s.siteId === site.id);
@@ -282,7 +294,16 @@ export function Organizer({ site, categories, zoneTypes = ZONE_TYPES, data, stor
                   <p>{t.qrHint}</p>
                 </div>
               )}
-              <p className="muted small">{t.dragHint} · <button className="link" onClick={store.reset}>{t.resetDemo}</button></p>
+              <p className="muted small">{t.dragHint} · <button className="link" onClick={() => setConfirmReset(true)}>{t.resetDemo}</button></p>
+              {confirmReset && (
+                <div className="confirm-box" role="alertdialog" aria-label={t.resetDemo}>
+                  <p>{t.confirmResetDemo}</p>
+                  <div className="row">
+                    {big(() => setConfirmReset(false), t.no, "secondary")}
+                    {big(resetDemo, t.yesReset, "danger")}
+                  </div>
+                </div>
+              )}
             </>
           )}
 

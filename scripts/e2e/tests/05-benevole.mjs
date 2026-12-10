@@ -33,5 +33,22 @@ export default async function ({ base, newPage, clickText, shot, wait }) {
   await page.goto(`${base}/#plan`, { waitUntil: "domcontentloaded" });
   await page.waitForSelector(".stand-pin");
   assert.ok(await page.evaluate(() => [...document.querySelectorAll(".top-actions button")].some((b) => b.textContent.includes("Mon Pass"))), "bouton « Mon Pass » après inscription");
-  return `${cards} missions, pass enregistré`;
+
+  // Remise à zéro de la démo depuis le mode organisateur (avec confirmation) : places et pass effacés
+  const spots = () => page.evaluate(async () => {
+    const { shifts } = await (await fetch("/api/volunteers/shifts/festa-legnu-demo")).json();
+    return shifts.reduce((n, s) => n + s.spotsRemaining, 0);
+  });
+  const spotsAfterSignup = await spots();
+  await clickText(page, "Organiser"); // changer seulement le #fragment ne recharge pas l'onglet : on passe par le bouton
+  await page.waitForSelector(".org-panel");
+  await clickText(page, "Réinitialiser la démo");
+  assert.ok(await page.$(".confirm-box"), "confirmation demandée avant d'effacer");
+  await page.evaluate(() => document.querySelector(".confirm-box").scrollIntoView());
+  await shot(page, "confirmation-remise-a-zero");
+  await clickText(page, "Oui, tout remettre");
+  await wait(500);
+  assert.equal(await spots(), spotsAfterSignup + 1, "la place prise est rendue");
+  assert.ok(await page.evaluate(() => [...document.querySelectorAll(".top-actions button")].some((b) => b.textContent.includes("Bénévole"))), "le pass de l'appareil est effacé");
+  return `${cards} missions, pass enregistré, remise à zéro OK`;
 }
