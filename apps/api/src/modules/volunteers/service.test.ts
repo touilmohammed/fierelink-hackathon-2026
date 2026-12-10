@@ -20,20 +20,20 @@ describe("volunteers registration", () => {
     expect(VolunteerRegistrationInputSchema.safeParse(validRegistration).success).toBe(true);
   });
 
-  it("enregistre les bénévoles par foire, du plus récent au plus ancien", () => {
+  it("enregistre les bénévoles par foire, du plus récent au plus ancien", async () => {
     const store = createVolunteerStore();
-    const first = registerVolunteer(store, validRegistration);
-    const second = registerVolunteer(store, { ...validRegistration, firstName: "Matteo" });
+    const first = await registerVolunteer(store, validRegistration);
+    const second = await registerVolunteer(store, { ...validRegistration, firstName: "Matteo" });
 
     expect(first.id).toBeTruthy();
     expect(first.createdAt).toBeTruthy();
-    expect(listVolunteers(store, validRegistration.fairId).map((v) => v.id)).toEqual([second.id, first.id]);
-    expect(listVolunteers(store, "another-fair")).toEqual([]);
+    expect((await listVolunteers(store, validRegistration.fairId)).map((v) => v.id)).toEqual([second.id, first.id]);
+    expect(await listVolunteers(store, "another-fair")).toEqual([]);
   });
 
-  it("garde les créneaux de planning sans affecter automatiquement les bénévoles", () => {
+  it("garde les créneaux de planning sans affecter automatiquement les bénévoles", async () => {
     const store = createVolunteerStore();
-    registerVolunteer(store, validRegistration);
+    await registerVolunteer(store, validRegistration);
 
     const planning = getPlanning(store, validRegistration.fairId);
     expect(planning.rows.length).toBeGreaterThan(0);
@@ -41,14 +41,14 @@ describe("volunteers registration", () => {
     expect(getOrInitFairShifts(store, validRegistration.fairId)).toHaveLength(planning.rows.length);
   });
 
-  it("réinitialise les inscriptions et les copies locales des créneaux", () => {
+  it("réinitialise les inscriptions et les copies locales des créneaux", async () => {
     const store = createVolunteerStore();
-    registerVolunteer(store, validRegistration);
+    await registerVolunteer(store, validRegistration);
     getOrInitFairShifts(store, validRegistration.fairId);
 
-    resetVolunteerStore(store);
+    await resetVolunteerStore(store);
 
-    expect(listVolunteers(store, validRegistration.fairId)).toEqual([]);
+    expect(await listVolunteers(store, validRegistration.fairId)).toEqual([]);
     expect(store.shiftsByFair.size).toBe(0);
   });
 
