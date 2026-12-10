@@ -12,8 +12,7 @@ export default async function ({ base, newPage, clickText, shot }) {
   assert.equal(await page.$eval(".countdown", (el) => el.textContent), "J-7");
   assert.equal(await page.$$eval(".stats .stat", (items) => items.length), 4);
   await page.waitForFunction(() => /\d+\/\d+/.test(document.querySelector(".stats").textContent));
-  await page.waitForSelector(".territory-map .leaflet-interactive");
-  assert.equal(await page.$$eval(".territory-map path.leaflet-interactive", (items) => items.length), 3);
+  assert.equal(await page.$(".dash-grid .territory"), null, "encart territoire supprimé");
   assert.match(await page.$eval(".side-nav button[aria-current=page]", (el) => el.textContent), /Tableau de bord/);
   await shot(page, "tableau-de-bord");
 
@@ -27,10 +26,10 @@ export default async function ({ base, newPage, clickText, shot }) {
       ["#organiser/postes", ".planning-workspace .data-table"],
       ["#organiser/planning", ".planning-workspace .data-table"],
       ["#organiser/equipe", ".volunteer-roster"],
-      ["#plan", ".visitor .map"],
-      ["#programme", ".program-day"],
-      ["#autour", ".nearby"],
-      ["#meteo", ".visitor-weather"],
+      ["#plan", ".visitor-overview-map .map"],
+      ["#programme", ".visitor-overview-program .program-day"],
+      ["#autour", ".visitor-overview-map .map"],
+      ["#meteo", ".visitor-overview-weather .visitor-weather"],
     ]) {
       await page.evaluate((fragment) => { location.hash = fragment; }, hash);
       await page.waitForSelector(selector, { visible: true });
@@ -42,6 +41,16 @@ export default async function ({ base, newPage, clickText, shot }) {
       if (hash === "#organiser/carte") {
         const map = await page.$eval(selector, (el) => ({ width: el.clientWidth, height: el.clientHeight }));
         assert.ok(map.width > 360 && map.height > 420, `carte trop petite (${width} × ${height})`);
+      }
+      if (hash === "#autour") assert.equal(await page.$(".nearby"), null, "la page Autour a été supprimée");
+      if (hash === "#programme" && width === 1024) {
+        const widths = await page.evaluate(() => ({
+          map: document.querySelector(".visitor-overview-map").clientWidth,
+          program: document.querySelector(".visitor-overview-program").clientWidth,
+        }));
+        assert.ok(widths.map > width * 0.8, "la carte utilise presque toute la largeur");
+        assert.ok(widths.program > width * 0.8, "le programme utilise presque toute la largeur");
+        assert.ok(await page.evaluate(() => document.documentElement.scrollHeight > innerHeight), "la page visiteur défile verticalement");
       }
       if (width === 1024) await shot(page, `1024-${hash.slice(1).replace("/", "-")}`);
     }
@@ -87,7 +96,12 @@ export default async function ({ base, newPage, clickText, shot }) {
   assert.match(await page.$eval(".org-top h1", (el) => el.textContent), /Volunteer schedule/);
   await clickText(page, "FR", ".langs button");
   await page.click(".bell");
-  await page.waitForSelector(".hero");
+  await page.waitForSelector(".alert-dialog[open]");
+  assert.equal(new URL(page.url()).hash, "#organiser/planning", "la cloche ne doit pas changer de section");
+  assert.ok(await page.$(".alert-level"), "la modale affiche la gravité des alertes");
+  const alertTarget = await page.$eval(".alert-open", (button) => button.dataset.section);
+  await page.click(".alert-open");
+  await page.waitForFunction((hash) => location.hash === hash, alertTarget);
 
   await clickText(page, "Foires", ".side-nav button");
   await clickText(page, "Gérer cette foire", ".fairs button");
@@ -115,5 +129,6 @@ export default async function ({ base, newPage, clickText, shot }) {
   await phone.waitForSelector(".team textarea.message");
   await clickText(phone, "Vue visiteur", ".org-toggle");
   await phone.waitForSelector(".tabs");
+  assert.deepEqual(await phone.$$eval(".tabs button", (items) => items.map((item) => item.textContent.trim())), ["Plan", "Programme", "Météo"]);
   return "six résolutions, sections du bureau, édition du programme, historique, langue, seconde foire et navigation mobile";
 }

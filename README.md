@@ -11,7 +11,7 @@ Le tableau de bord présente l’avancement de la foire. Le bureau ouvre directe
 
 ### 1. Plan interactif, offre locale & météo (Module M3)
 - **Plan multi-sites (Leaflet / OpenStreetMap)** : affichage des stands numérotés, zones fonctionnelles (accueil, buvette, concerts, parking, secours…) et filtrage par catégorie avec fiche détaillée.
-- **Bonnes adresses autour de la foire** : agrégation et déduplication de points d'intérêt depuis OpenStreetMap (Overpass) et `data.corsica`, triés par distance.
+- **Points d'intérêt à proximité** : les points OpenStreetMap et `data.corsica` s'affichent sur la carte avec le filtre « Autour ».
 - **Météo & informations pratiques** : prévisions ou repère climatique sur les dates de la foire, consignes de l'organisateur et interface multilingue (`FR`, `CO`, `EN`, `IT`).
 - **Mode PWA** : mise en cache des ressources et des tuiles consultées pour une consultation allégée sur le terrain.
 
@@ -25,7 +25,7 @@ Parcours rapide accessible via le bouton **Bénévole** en haut de l'écran ou d
 ### 3. Niveaux d'accès & espace pro
 | Niveau | Compte | Ce qu'il fait |
 |---|---|---|
-| **Public** | aucun | plan, programme, bonnes adresses, météo |
+| **Public** | aucun | plan, programme, points d'intérêt sur la carte, météo |
 | **Bénévole** | aucun | s'inscrit sur `/join/:fairId` |
 | **Artisan** | e-mail + mot de passe, créé par l'artisan, **validé par l'admin** | reçoit les formulaires de l'organisateur (dans son espace et par e-mail) et y répond |
 | **Admin / organisateur** | e-mail + mot de passe | centre de contrôle : plan, programme, bénévoles, communication, section **Artisans** (validation des comptes, formulaires, réponses) |

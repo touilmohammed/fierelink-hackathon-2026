@@ -1,4 +1,4 @@
-import { planningTotals, sortProgram, toLocalDateTime, type FairSite, type Lang, type TouristIndex, type VolunteerPlanning } from "@fierelink/shared";
+import { planningTotals, sortProgram, toLocalDateTime, type FairSite, type Lang, type VolunteerPlanning } from "@fierelink/shared";
 import type { VolunteerRoster } from "../api";
 import { fairDates } from "../communication";
 import { dayLabel, timeLabel } from "../components/ProgramView";
@@ -10,7 +10,6 @@ import { UI } from "../uiI18n";
 import { daysUntil, fairStatus } from "./checks";
 import type { OrganizerSection } from "./navigation";
 import { SHELL } from "./shellI18n";
-import { TerritoryMap } from "./TerritoryMap";
 import { localeOf } from "../lib";
 
 export type Section = "dashboard" | "map" | "fairs" | "team" | "artisans";
@@ -23,14 +22,13 @@ interface Props {
   roster: { data?: VolunteerRoster; error?: unknown };
   planning: { data?: VolunteerPlanning; error?: unknown };
   checks: CheckItem[];
-  tourist: TouristIndex | null;
   now: Date;
   lang: Lang;
   onSection: (section: OrganizerSection) => void;
   onOpenFair: (fair: DemoFair) => void;
 }
 
-export function Dashboard({ fair, fairs, site, data, roster, planning, checks, tourist, now, lang, onSection, onOpenFair }: Props) {
+export function Dashboard({ fair, fairs, site, data, roster, planning, checks, now, lang, onSection, onOpenFair }: Props) {
   const s = SHELL[lang];
   const d = UI[lang];
   const t = ORG[lang];
@@ -127,14 +125,6 @@ export function Dashboard({ fair, fairs, site, data, roster, planning, checks, t
           <button type="button" className="link" onClick={() => onSection("program")}>{STRINGS[lang].program}</button>
         </section>
 
-        <section className="panel-card territory">
-          <header className="panel-head"><h2>{s.territory}</h2>
-            {tourist && tourist.touristBeds > 0 && <span className="muted small">
-              {s.statAudience} ≈ {new Intl.NumberFormat(lang === "en" ? "en-GB" : "fr-FR").format(tourist.potentialTourists)} · {site.name}
-            </span>}
-          </header>
-          <TerritoryMap fairs={fairs} currentKey={fair.key} onPick={(value) => value.key === fair.key ? onSection("map") : onOpenFair(value)} />
-        </section>
       </div>
     </main>
   );

@@ -99,13 +99,14 @@ export function OrganizerApp({ fair, data, store, siteId, onSite, access, access
 
   return (
     <OrganizerLayout lang={lang} onLang={onLang} section={section} onSection={setSection}
-      fairName={fair.name} warnings={warnCount} onVisitorView={onVisitorView} onSignOut={onSignOut} accountName={account.name}>
+      fairName={fair.name} siteName={site.name} alerts={checks} warnings={warnCount}
+      onVisitorView={onVisitorView} onSignOut={onSignOut} accountName={account.name}>
         {!online && <div className="offline" role="status">{STRINGS[lang].offline}</div>}
         {unverified && <div className="offline" role="status">📴 {PRO[lang].offlineSession}</div>}
         {toast && <div className="toast shell-toast" role="status">{toast}</div>}
 
         {section === "dashboard" && (
-          <Dashboard fair={fair} fairs={fairs} site={site} data={data} roster={roster} planning={planning} checks={checks} tourist={tourist} now={now} lang={lang}
+          <Dashboard fair={fair} fairs={fairs} site={site} data={data} roster={roster} planning={planning} checks={checks} now={now} lang={lang}
             onSection={setSection} onOpenFair={openFair} />
         )}
 

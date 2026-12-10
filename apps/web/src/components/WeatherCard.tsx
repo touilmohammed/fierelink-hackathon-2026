@@ -25,20 +25,22 @@ export function WeatherCard({ weather, startDate, lang, loading, failed, rules }
       {weather && (
         <>
           <p className="pad muted">{weather.kind === "forecast" ? t.forecast : t.climate}</p>
-          {weather.days.map((d, i) => {
-            const w = weatherInfo(d.weatherCode, lang);
-            return (
-              <article key={d.date} className="card weather">
-                <span className="big-icon" aria-hidden><Icon name={w.icon} /></span>
-                <div>
-                  <strong>{fmt(weather.kind === "climate" ? fairDay(startDate, i) : d.date)}</strong>
-                  {weather.kind === "climate" && <span className="muted small"> ({t.measured} {d.date.slice(0, 4)})</span>}
-                  <div>{w.text} · {d.tMin !== null ? Math.round(d.tMin) : "–"}° / {d.tMax !== null ? Math.round(d.tMax) : "–"}°</div>
-                  {d.precipProbability !== null && <div className="muted">{UI[lang].rainChance} · {d.precipProbability} %</div>}
-                </div>
-              </article>
-            );
-          })}
+          <div className="weather-days">
+            {weather.days.map((d, i) => {
+              const w = weatherInfo(d.weatherCode, lang);
+              return (
+                <article key={d.date} className="card weather">
+                  <span className="big-icon" aria-hidden><Icon name={w.icon} /></span>
+                  <div>
+                    <strong>{fmt(weather.kind === "climate" ? fairDay(startDate, i) : d.date)}</strong>
+                    {weather.kind === "climate" && <span className="muted small"> ({t.measured} {d.date.slice(0, 4)})</span>}
+                    <div>{w.text} · {d.tMin !== null ? Math.round(d.tMin) : "–"}° / {d.tMax !== null ? Math.round(d.tMax) : "–"}°</div>
+                    {d.precipProbability !== null && <div className="muted">{UI[lang].rainChance} · {d.precipProbability} %</div>}
+                  </div>
+                </article>
+              );
+            })}
+          </div>
         </>
       )}
       {rules.length > 0 && (

@@ -1,4 +1,4 @@
-// Hors ligne léger (PWA) : après une visite en ligne, plan, programme, adresses et météo restent consultables
+// Hors ligne léger (PWA) : après une visite en ligne, plan, programme et météo restent consultables
 // sans réseau ; le mode organisateur s'ouvre aussi (PIN non vérifiable : bandeau d'avertissement).
 import assert from "node:assert/strict";
 
@@ -24,9 +24,8 @@ export default async function ({ base, newPage, clickText, shot, wait }) {
   assert.ok(await page.$(".offline"), "bandeau hors ligne");
   await shot(page, "plan-hors-ligne");
   await go("#autour");
-  await wait(1500);
-  const cards = await page.$$eval(".card", (e) => e.length);
-  assert.ok(cards >= 10, `adresses hors ligne (${cards})`);
+  await page.waitForSelector(".stand-pin");
+  assert.equal(await page.$$eval(".stand-pin", (e) => e.length), 26, "ancien lien Autour vers le plan");
   await go("#meteo");
   await wait(1500);
   assert.ok(await page.$$eval(".card.weather", (e) => e.length) >= 1, "météo hors ligne");
@@ -50,5 +49,5 @@ export default async function ({ base, newPage, clickText, shot, wait }) {
   assert.equal(await org.$$eval(".stand-pin", (e) => e.length), 26, "plan modifiable hors ligne");
   await shot(org, "organisateur-hors-ligne");
   await org.setOfflineMode(false);
-  return `26 stands, programme, ${cards} cartes, météo, organisateur`;
+  return "26 stands, programme, météo et organisateur hors ligne; ancien lien Autour vers le plan";
 }

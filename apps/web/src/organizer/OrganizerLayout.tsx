@@ -1,10 +1,13 @@
 import type { Lang } from "@fierelink/shared";
 import type { ReactNode } from "react";
+import { useState } from "react";
 import { Icon } from "../components/Icon";
 import { LanguageSelector } from "../components/LanguageSelector";
 import { ORG } from "../i18n";
 import { PRO } from "../pro/i18n";
 import { UI } from "../uiI18n";
+import type { CheckItem } from "../logistics";
+import { AlertDialog } from "./AlertDialog";
 import { SHELL } from "./shellI18n";
 import type { OrganizerSection } from "./navigation";
 
@@ -14,6 +17,8 @@ interface Props {
   section: OrganizerSection;
   onSection: (section: OrganizerSection) => void;
   fairName: string;
+  siteName: string;
+  alerts: CheckItem[];
   warnings: number;
   onVisitorView: () => void;
   onSignOut: () => void;
@@ -21,9 +26,10 @@ interface Props {
   children: ReactNode;
 }
 
-export function OrganizerLayout({ lang, onLang, section, onSection, fairName, warnings, onVisitorView, onSignOut, accountName, children }: Props) {
+export function OrganizerLayout({ lang, onLang, section, onSection, fairName, siteName, alerts, warnings, onVisitorView, onSignOut, accountName, children }: Props) {
   const d = UI[lang];
   const s = SHELL[lang];
+  const [alertsOpen, setAlertsOpen] = useState(false);
   const labels = {
     dashboard: [s.navDashboard, s.navDashboardShort],
     fairs: [s.navFairs, s.navFairsShort],
@@ -72,10 +78,7 @@ export function OrganizerLayout({ lang, onLang, section, onSection, fairName, wa
             {section !== "dashboard" && <p className="muted small">{fairName}</p>}
           </div>
           <div className="org-top-actions">
-            <button type="button" className="bell" onClick={() => {
-              onSection("dashboard");
-              requestAnimationFrame(() => document.getElementById("organizer-alerts")?.focus());
-            }}
+            <button type="button" className="bell" onClick={() => setAlertsOpen(true)}
               aria-label={`${s.alerts} (${warnings})`} title={s.alerts}>
               <Icon name="bell" />
               {warnings > 0 && <span className="bell-count">{warnings}</span>}
@@ -90,6 +93,8 @@ export function OrganizerLayout({ lang, onLang, section, onSection, fairName, wa
         </header>
         {children}
       </div>
+      {alertsOpen && <AlertDialog alerts={alerts} siteName={siteName} lang={lang} onClose={() => setAlertsOpen(false)}
+        onOpenSection={(target) => { setAlertsOpen(false); onSection(target); }} />}
     </div>
   );
 }

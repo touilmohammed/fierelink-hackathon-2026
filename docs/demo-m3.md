@@ -13,10 +13,9 @@ Puis ouvrir http://localhost:5173.
 
 | Lien | Écran |
 |---|---|
-| `/#plan` | Plan visiteur |
-| `/#autour` | Bonnes adresses |
-| `/#meteo` | Météo et infos pratiques |
-| `/#programme` | Programme (`?now=2027-07-10T11:00` fixe l'heure pour la démo) |
+| `/#plan` | Vue visiteur regroupée sur ordinateur (plan, programme, météo); plan seul sur téléphone |
+| `/#meteo` | Météo seule sur téléphone; section de la vue regroupée sur ordinateur |
+| `/#programme` | Programme seul sur téléphone; section de la vue regroupée sur ordinateur (`?now=2027-07-10T11:00` fixe l'heure pour la démo) |
 | `/#pro` | Espace pro : connexion admin ou artisan, création de compte artisan |
 | `/#organiser` | Centre de contrôle organisateur (admin connecté) : tableau de bord |
 | `/#organiser/carte` · `/#organiser/foires` · `/#organiser/equipe` | Sections Carte, Foires, Équipe & communication |
@@ -33,7 +32,7 @@ npm run demo
 Construit le front puis lance **un seul serveur** (API + application) sur le port 3000, ouvert au réseau local. La console affiche l'adresse à utiliser depuis un téléphone sur le même Wi-Fi (`http://<IP du PC>:3000`). **Ouvrir le mode organisateur depuis cette adresse**, pas depuis `localhost`, pour que le QR code pointe vers une adresse que les téléphones peuvent joindre.
 
 Limites en `http://` sur le réseau local :
-- tout fonctionne (plan, programme, recherche, autour, météo, organisateur, bénévoles, copie des messages), mais **le mode hors ligne, l'installation sur l'écran d'accueil et la feuille de partage du téléphone sont désactivés** : les navigateurs ne les activent qu'en HTTPS (ou sur `localhost`). « Partager » copie alors le message ;
+- tout fonctionne (plan, programme, recherche, points d'intérêt sur la carte, météo, organisateur, bénévoles, copie des messages), mais **le mode hors ligne, l'installation sur l'écran d'accueil et la feuille de partage du téléphone sont désactivés** : les navigateurs ne les activent qu'en HTTPS (ou sur `localhost`). « Partager » copie alors le message ;
 - vérifié le 10/12 depuis l'adresse IP du PC (contexte non sécurisé) : ajout de stand, de rendez-vous et copie fonctionnent (scénario e2e `10-finition`) ;
 - le Wi-Fi du lieu peut isoler les appareils entre eux : prévoir le partage de connexion du téléphone de démo.
 
@@ -69,16 +68,16 @@ Pour montrer la mise à jour en direct, garder un second onglet ouvert sur `/#pl
    **Rechercher** : taper « fromage », « sciage » ou un numéro du plan (« 35 »). Les accents et le pluriel sont ignorés. Un résultat situé sur l'autre site est signalé par 📍 : le toucher bascule sur ce site et centre le plan sur le stand, au-dessus de sa fiche.
 2. **Programme** : ouvrir `/?now=2027-07-10T11:00#programme` pour se placer le samedi à 11 h : « En ce moment » (3 rendez-vous) puis « À suivre ». « 📅 Agenda » ajoute un rendez-vous (ou tout le programme) à l'agenda du téléphone. « Voir sur le plan » bascule sur le bon site et ouvre la fiche du stand, ou fait clignoter la zone (concert sur la place du village). Côté organisateur : « 🗓️ Programme » → « Ajouter au programme » → type → toucher la carte (sur un stand, il est rattaché) → titre, jour, heure, durée. Le programme de démo est fictif.
    Sans `?now=`, l'heure du téléphone est utilisée (en décembre, seul le programme jour par jour s'affiche).
-3. **Autour** : la section « Venir à la foire » (parkings prévus, gares, carburant, pharmacies), puis hébergements, restauration et activités à proximité (OSM et data.corsica), avec les boutons Appeler et Itinéraire.
+3. **Points d'intérêt** : sur le plan, activer le filtre **Autour** pour afficher les points OpenStreetMap et `data.corsica` à proximité.
 4. **Météo** : prévision, ou relevé des mêmes dates l'an dernier si la foire est à plus de 16 jours. Puis les règles pratiques.
-5. **Hors ligne** : consulter une fois, passer en mode avion, recharger. Le plan, les adresses et la météo restent consultables, avec un bandeau qui signale l'absence de réseau.
+5. **Hors ligne** : consulter une fois, passer en mode avion, recharger. Le plan, les points d'intérêt déjà chargés et la météo restent consultables, avec un bandeau qui signale l'absence de réseau.
 
 ## Scénario international : la même application sur une sagra en Sardaigne
 
 `/?demo=sagra` ouvre une **deuxième foire de démonstration, fictive** : « Sagra dei Sapori di Barbagia », les 18 et 19 septembre 2027 dans le vrai village de Fonni (Sardaigne). Elle montre que FiereLink n'est pas écrit pour une seule foire :
 - **autre modèle de foire** (`sagra` : plats typiques, vins, produits locaux, musique, artisanat) et données en italien ;
 - 16 stands placés le long du Corso Vittorio Emanuele III, places et parkings réels (géométrie OpenStreetMap) ;
-- bonnes adresses, accès et météo viennent des mêmes sources ouvertes (OSM, Open-Meteo) ; les sources propres à la Corse (data.corsica : public potentiel, agenda) ne s'affichent pas, sans rien affirmer à tort ;
+- les points d'intérêt sur la carte et les données d'accès de l'organisateur viennent d'OSM; la météo vient d'Open-Meteo. Les sources propres à la Corse (data.corsica : public potentiel, agenda) ne s'affichent pas, sans rien affirmer à tort ;
 - postes bénévoles propres (`/join/sagra-barbagia-demo`), programme, messages, affiche et `.ics` gardent `?demo=sagra` ;
 - stockage séparé : modifier la sagra ne touche pas la Festa.
 
@@ -90,7 +89,7 @@ Idée de pitch : coopération Corse–Sardaigne (même langue de travail proche,
 - **Avant chaque démo**, `npm run e2e` rejoue en 1 minute les scénarios visiteur, organisateur, bénévole, programme, planning, communication, connexion, niveaux d'accès, sagra et hors ligne dans un vrai navigateur (voir `docs/sprints-finaux.md`).
 
 - **La veille de la démo**, lancer `npm run snapshot:demo -w @fierelink/api`. La commande enregistre les réponses d'Overpass, data.corsica et Open-Meteo pour les deux sites dans `apps/api/data/demo-snapshot.json`. Si une API tombe pendant le pitch, l'API sert cet instantané au lieu d'une erreur. C'est la parade au risque « dépendance aux APIs externes » du PRD. Testé avec toutes les connexions sortantes de l'API coupées : le plan, les adresses et la météo de Vezzani restent servis.
-- **Hors ligne côté téléphone** : testé sur la version de production (`npm run build` puis `vite preview`). Après une visite en ligne, réseau coupé et rechargement, on retrouve les 26 stands, les tuiles déjà vues, 36 adresses, la météo et le bandeau « Hors ligne ». **Avant le pitch**, ouvrir une fois les trois onglets sur le téléphone de démo, avec du réseau.
+- **Hors ligne côté téléphone** : testé sur la version de production (`npm run build` puis `vite preview`). Après une visite en ligne, réseau coupé et rechargement, on retrouve les 26 stands, les tuiles déjà vues, les points d'intérêt déjà chargés, la météo et le bandeau « Hors ligne ». **Avant le pitch**, ouvrir une fois les trois onglets sur le téléphone de démo, avec du réseau.
 
 ## Limites du prototype
 - Les modifications sont stockées dans le navigateur (`localStorage`). Elles passeront par l'API et Supabase quand la table `fairs` (bloc A) sera prête.

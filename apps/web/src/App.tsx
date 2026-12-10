@@ -2,7 +2,6 @@ import { LANGS, label, type Lang, type ProgramItem, type Stand } from "@fierelin
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { api } from "./api";
 import { FairMapView, type Highlight } from "./components/FairMapView";
-import { NearbyList } from "./components/NearbyList";
 import { ProgramView } from "./components/ProgramView";
 import { StandSearch } from "./components/StandSearch";
 import { StandSheet } from "./components/StandSheet";
@@ -26,8 +25,7 @@ const VolunteerJoinFlow = lazy(() => import("./features/volunteers/VolunteerJoin
 
 const POI_RADIUS_M = 10_000;
 
-/** Lien direct vers un onglet (ex. QR code « bonnes adresses » → /#autour). */
-const HASHES: Record<VisitorTab, string> = { plan: "#plan", program: "#programme", around: "#autour", weather: "#meteo", organize: "#organiser" };
+const HASHES: Record<VisitorTab, string> = { plan: "#plan", program: "#programme", weather: "#meteo", organize: "#organiser" };
 const tabFromHash = (hash: string): VisitorTab =>
   isOrganizerHash(hash) || hash === "#pro" ? "organize"
     : (Object.entries(HASHES).find(([, value]) => value === hash)?.[0] as VisitorTab | undefined) ?? "plan";
@@ -46,11 +44,14 @@ export function App() {
   const store = useFairData(initialData, storageKey(demo));
   const data = store.data;
   const { location, navigate } = useNavigation();
+  const [desktopOverview, setDesktopOverview] = useState(() => window.matchMedia("(min-width: 900px)").matches);
   const [lang, setLang] = useState<Lang>(() => {
     try { return LANGS.find((code) => code === sessionStorage.getItem("fierelink.lang")) ?? "fr"; }
     catch { return "fr"; }
   });
   const tab = tabFromHash(location.hash);
+  const joinFairId = joinFairIdFromPath(location.pathname);
+  const isVisitorOverview = desktopOverview && !joinFairId && tab !== "organize";
   const setTab = (next: VisitorTab) => navigate(HASHES[next]);
   const siteId = siteFromUrl(location.search, fair.sites.map((s) => s.id));
   const [category, setCategory] = useState<string | null>(null);
@@ -70,11 +71,17 @@ export function App() {
   }, [lang]);
 
   useEffect(() => {
+    const query = window.matchMedia("(min-width: 900px)");
+    const update = () => setDesktopOverview(query.matches);
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
+  }, []);
+
+  useEffect(() => {
     setCategory(null);
     setSelected((stand) => stand?.siteId === siteId ? stand : null);
   }, [siteId]);
 
-  const joinFairId = joinFairIdFromPath(location.pathname);
   const hasSavedRegistration = Boolean(loadSavedRegistration(fair.volunteerFairId));
 
   const site = fair.sites.find((s) => s.id === siteId)!;
@@ -84,13 +91,13 @@ export function App() {
 
   const organizerPage = organizerSection(location.hash);
   const usesLogistics = !joinFairId && tab === "organize" && account?.role === "admin";
-  const usesPoi = !joinFairId && (tab === "around" || (tab === "plan" && showPoi));
+  const usesPoi = !joinFairId && showPoi && (isVisitorOverview || tab === "plan");
   const pois = useAsync(() => api.poi(site.lat, site.lng, POI_RADIUS_M), `poi:${siteId}`, usesPoi);
-  const access = useAsync(() => api.access(site.lat, site.lng), `access:${siteId}`, usesLogistics || tab === "around");
+  const access = useAsync(() => api.access(site.lat, site.lng), `access:${siteId}`, usesLogistics);
   const fairMonth = Number(fair.startDate.slice(5, 7));
   const tourist = useAsync(() => api.tourist(site.lat, site.lng, fairMonth), `tourist:${siteId}`, usesLogistics);
   const events = useAsync(() => api.events(site.lat, site.lng, fair.startDate), `events:${siteId}`, usesLogistics);
-  const weather = useAsync(() => api.weather(site.lat, site.lng, fair.startDate, fair.endDate), `weather:${siteId}`, usesLogistics || tab === "weather");
+  const weather = useAsync(() => api.weather(site.lat, site.lng, fair.startDate, fair.endDate), `weather:${siteId}`, usesLogistics || isVisitorOverview || tab === "weather");
 
   const switchSite = (id: string) => {
     setCategory(null); setSelected(null); setHighlight(null);
@@ -174,67 +181,79 @@ export function App() {
     );
   }
 
+  const planView = (
+    <>
+      <StandSearch
+        stands={data.stands}
+        categories={fair.categories}
+        sites={fair.sites}
+        siteId={siteId}
+        lang={lang}
+        onPick={(s) => { if (s.siteId !== siteId) switchSite(s.siteId); setCategory(null); setHighlight(null); setSelected(s); }}
+      />
+      <div className="chips" role="group" aria-label={UI[lang].category}>
+        <button className={category === null ? "on" : ""} aria-pressed={category === null} onClick={() => setCategory(null)}>
+          {t.all} ({siteStands.length})
+        </button>
+        {usedCategories.map((c) => (
+          <button key={c.key} className={category === c.key ? "on" : ""} aria-pressed={category === c.key} onClick={() => setCategory(c.key)}>
+            <span className="dot" style={{ background: c.color }} /> {label(c.labels, lang)}
+          </button>
+        ))}
+        <button className={showPoi ? "on" : ""} aria-pressed={showPoi} onClick={() => setShowPoi((v) => !v)}>{t.around}</button>
+      </div>
+      <FairMapView
+        site={site}
+        siteStands={siteStands}
+        stands={stands}
+        zones={data.zones.filter((z) => z.siteId === siteId)}
+        overlays={data.overlays.filter((o) => o.siteId === siteId)}
+        categories={fair.categories}
+        pois={showPoi ? pois.data ?? [] : []}
+        lang={lang}
+        selectedId={selected?.id ?? null}
+        onSelect={(s) => { setHighlight(null); setSelected(s); }}
+        highlight={highlight}
+      />
+      {selected && (
+        <StandSheet
+          stand={selected}
+          category={fair.categories.find((c) => c.key === selected.category)}
+          lang={lang}
+          onClose={() => setSelected(null)}
+        />
+      )}
+    </>
+  );
+  const programView = <ProgramView items={data.program} sites={fair.sites} fairName={fair.name} lang={lang} now={now} onShow={showOnMap} />;
+  const weatherView = <WeatherCard weather={weather.data} startDate={fair.startDate} lang={lang} loading={weather.loading} failed={!!weather.error} rules={fair.rules} />;
+
   return (
     <VisitorLayout lang={lang} onLang={setLang} fair={fair} tab={tab} onTab={setTab}
       siteId={siteId} onSite={switchSite} online={online} hasSavedRegistration={hasSavedRegistration}
+      desktopOverview={isVisitorOverview}
       onJoin={() => navigate(`/join/${fair.volunteerFairId}${location.search}`)}>
-        {tab === "plan" && (
-          <>
-            <StandSearch
-              stands={data.stands}
-              categories={fair.categories}
-              sites={fair.sites}
-              siteId={siteId}
-              lang={lang}
-              onPick={(s) => { if (s.siteId !== siteId) switchSite(s.siteId); setCategory(null); setHighlight(null); setSelected(s); }}
-            />
-            <div className="chips" role="group" aria-label={UI[lang].category}>
-              <button className={category === null ? "on" : ""} aria-pressed={category === null} onClick={() => setCategory(null)}>
-                {t.all} ({siteStands.length})
-              </button>
-              {usedCategories.map((c) => (
-                <button key={c.key} className={category === c.key ? "on" : ""} aria-pressed={category === c.key} onClick={() => setCategory(c.key)}>
-                  <span className="dot" style={{ background: c.color }} /> {label(c.labels, lang)}
-                </button>
-              ))}
-              <button className={showPoi ? "on" : ""} aria-pressed={showPoi} onClick={() => setShowPoi((v) => !v)}>{t.around}</button>
-            </div>
-            <FairMapView
-              site={site}
-              siteStands={siteStands}
-              stands={stands}
-              zones={data.zones.filter((z) => z.siteId === siteId)}
-              overlays={data.overlays.filter((o) => o.siteId === siteId)}
-              categories={fair.categories}
-              pois={showPoi ? pois.data ?? [] : []}
-              lang={lang}
-              selectedId={selected?.id ?? null}
-              onSelect={(s) => { setHighlight(null); setSelected(s); }}
-              highlight={highlight}
-            />
-            {selected && (
-              <StandSheet
-                stand={selected}
-                category={fair.categories.find((c) => c.key === selected.category)}
-                lang={lang}
-                onClose={() => setSelected(null)}
-              />
-            )}
-          </>
-        )}
-        {tab === "program" && (
-          <ProgramView items={data.program} sites={fair.sites} fairName={fair.name} lang={lang} now={now} onShow={showOnMap} />
-        )}
-        {tab === "around" && (
-          <NearbyList
-            pois={pois.data ?? []}
-            access={access.data ?? []}
-            parkingZones={data.zones.filter((z) => z.siteId === siteId && z.type === "parking")}
-            center={site} lang={lang} loading={pois.loading} failed={!!pois.error} />
-        )}
-        {tab === "weather" && (
-          <WeatherCard weather={weather.data} startDate={fair.startDate} lang={lang} loading={weather.loading} failed={!!weather.error} rules={fair.rules} />
-        )}
+      {isVisitorOverview ? (
+        <div className="visitor-overview">
+          <section className="visitor-overview-map">
+            <h2 className="visitor-overview-heading">{t.plan}</h2>
+            {planView}
+          </section>
+          <div className="visitor-overview-sections">
+            <section className="visitor-overview-program">
+              <h2 className="visitor-overview-heading">{t.program}</h2>
+              {programView}
+            </section>
+            <section className="visitor-overview-weather">{weatherView}</section>
+          </div>
+        </div>
+      ) : (
+        <>
+          {tab === "plan" && planView}
+          {tab === "program" && programView}
+          {tab === "weather" && weatherView}
+        </>
+      )}
     </VisitorLayout>
   );
 }

@@ -1,6 +1,6 @@
 /**
  * Carte d'un site de la foire : photo du plan papier, zones, stands numérotés comme sur
- * le plan papier, et (en option) les bonnes adresses autour. Leaflet + tuiles OpenStreetMap.
+ * le plan papier, et (en option) les points d'intérêt à proximité. Leaflet + tuiles OpenStreetMap.
  * En mode organisateur : toucher la carte pour placer, glisser un stand pour le déplacer,
  * poignées pour caler la photo du plan.
  */

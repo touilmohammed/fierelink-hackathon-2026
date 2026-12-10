@@ -7,7 +7,7 @@ import { PRO } from "../pro/i18n";
 import { UI } from "../uiI18n";
 import { LanguageSelector } from "./LanguageSelector";
 
-export type VisitorTab = "plan" | "program" | "around" | "weather" | "organize";
+export type VisitorTab = "plan" | "program" | "weather" | "organize";
 
 interface Props {
   lang: Lang;
@@ -15,6 +15,7 @@ interface Props {
   fair: DemoFair;
   tab: VisitorTab;
   onTab: (tab: VisitorTab) => void;
+  desktopOverview: boolean;
   siteId: string;
   onSite: (siteId: string) => void;
   onJoin: () => void;
@@ -23,12 +24,12 @@ interface Props {
   children: ReactNode;
 }
 
-export function VisitorLayout({ lang, onLang, fair, tab, onTab, siteId, onSite, onJoin, hasSavedRegistration, online, children }: Props) {
+export function VisitorLayout({ lang, onLang, fair, tab, onTab, desktopOverview, siteId, onSite, onJoin, hasSavedRegistration, online, children }: Props) {
   const t = STRINGS[lang];
   const d = UI[lang];
-  const pages = ["plan", "program", "around", "weather"] as const;
+  const pages = ["plan", "program", "weather"] as const;
   return (
-    <div className="app visitor">
+    <div className={`app visitor${desktopOverview ? " has-overview" : ""}`}>
       <a className="skip-link" href="#visitor-content" onClick={(event) => {
         event.preventDefault();
         document.getElementById("visitor-content")?.focus();
@@ -57,7 +58,7 @@ export function VisitorLayout({ lang, onLang, fair, tab, onTab, siteId, onSite, 
           aria-current={tab === page ? "page" : undefined} onClick={() => onTab(page)}><span>{t[page]}</span></button>)}
       </nav>}
 
-      {tab !== "organize" && tab !== "program" && fair.sites.length > 1 && (
+      {tab !== "organize" && (desktopOverview || tab !== "program") && fair.sites.length > 1 && (
         <nav className="sites" aria-label={d.site}>
           {fair.sites.map((site) => (
             <button key={site.id} type="button" className={site.id === siteId ? "on" : ""}
@@ -66,7 +67,7 @@ export function VisitorLayout({ lang, onLang, fair, tab, onTab, siteId, onSite, 
         </nav>
       )}
 
-      <main id="visitor-content" tabIndex={-1} className={`content${tab === "plan" ? " is-plan" : ""}`}>{children}</main>
+      <main id="visitor-content" tabIndex={-1} className={`content${desktopOverview || tab === "plan" ? " is-plan" : ""}`}>{children}</main>
     </div>
   );
 }

@@ -42,10 +42,6 @@ export function shortSlot(slot: string | null): string {
   return parts.length > 1 ? `${parts[0]}-${parts[parts.length - 1]}` : parts[0];
 }
 
-export function directionsUrl(p: { lat: number; lng: number }): string {
-  return `https://www.openstreetmap.org/directions?to=${p.lat}%2C${p.lng}#map=17/${p.lat}/${p.lng}`;
-}
-
 export const POI_COLORS: Record<PoiCategory, string> = {
   hebergement: "#1F6F8B", restauration: "#E07A1F", activite: "#7A4E9E", producteur: "#4A6B2F", service: "#5B6770",
 };

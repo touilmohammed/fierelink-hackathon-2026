@@ -22,7 +22,7 @@ L’audit du README, des sprints, des migrations, des fixtures, des contrats et 
 | Postes et besoins | `#organiser/postes` | Besoins et places disponibles par site et créneau, filtre des postes incomplets et détails |
 | Planning | `#organiser/planning` | Tableau des affectations disponibles, places hors application, détails, actualisation, CSV et impression |
 | Équipe | `#organiser/equipe` | Registre protégé, disponibilités, téléphone, WhatsApp, QR d’invitation, messages multilingues et partage |
-| Visiteur | `#plan`, `#programme`, `#autour`, `#meteo` | Consultation sans compte et lien vers l’inscription |
+| Visiteur | `#plan`, `#programme`, `#meteo` | Vue regroupée sur ordinateur; onglets séparés sur téléphone. `#autour` historique ouvre le plan. |
 | Bénévole | `/join/:fairId` | Inscription avec validation au champ, confirmation et restauration du récapitulatif local |
 
 Les couleurs, espacements et dimensions communes sont définis dans `apps/web/src/styles/tokens.css`. Le point d’entrée CSS charge les règles par espace et les styles d’impression. Les composants partagés couvrent les tableaux, les confirmations, les icônes SVG et le choix de langue. Le programme réutilise le placement Leaflet et les fonctions de conversion du brouillon. La langue est conservée pendant la session. Les données géographiques sont demandées dans les sections qui les utilisent, avec le cache PWA existant pour les services publics consultés. Le bureau organisateur et l’inscription bénévole sont chargés à la demande et inclus dans le précache du service worker.

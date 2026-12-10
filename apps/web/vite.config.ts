@@ -11,7 +11,7 @@ export default defineConfig({
       manifest: {
         name: "FiereLink",
         short_name: "FiereLink",
-        description: "Programme, plan des stands et bonnes adresses des foires de Corse",
+        description: "Programme, plan des stands et points d'intérêt des foires de Corse",
         lang: "fr",
         theme_color: "#304b3b",
         background_color: "#f6f7f5",
