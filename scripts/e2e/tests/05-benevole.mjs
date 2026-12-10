@@ -10,8 +10,6 @@ export default async function ({ base, newPage, clickText, shot, wait }) {
   assert.match(page.url(), /\/join\/festa-legnu-demo$/);
 
   await page.type("#vol-firstname", "Ghjulia");
-  await page.type("#vol-lastname", "Santoni");
-  await page.type("#vol-phone", "06 12 34 56 78");
   await page.type("#vol-age", "22");
   await page.evaluate(() => {
     // Groupes dans l'ordre : compétences, disponibilités, langues (libellés traduits)

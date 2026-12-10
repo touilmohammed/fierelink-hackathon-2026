@@ -30,10 +30,8 @@ export default async function ({ base, newPage, clickText, shot, wait }) {
   await clickText(vol, "EN", ".langs button");
   assert.equal(await vol.$eval(".volunteer-form h2", (e) => e.textContent), "Join the volunteer team");
   await clickText(vol, "See my 3 recommended tasks");
-  assert.match(await vol.$eval(".error-box", (e) => e.textContent), /Last name must be at least 2 characters/);
+  assert.match(await vol.$eval(".error-box", (e) => e.textContent), /First name must be at least 2 characters/);
   await vol.type("#vol-firstname", "Maria");
-  await vol.type("#vol-lastname", "Santoni");
-  await vol.type("#vol-phone", "06 12 34 56 78");
   await vol.type("#vol-age", "31");
   await clickText(vol, "Welcome desk & badges");
   await clickText(vol, "Saturday morning");

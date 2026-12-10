@@ -11,7 +11,7 @@ export default async function ({ base, newPage, clickText, shot, wait }) {
     method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
   }).then((r) => { assert.ok(r.ok, `${path} → ${r.status}`); return r.json(); });
   const reg = await post("/register-and-match", {
-    fairId: FAIR, firstName: "Lucia", lastName: "Santoni", phone: "06 12 34 56 78", age: 24, skills: ["accueil_badges"], availabilities: ["samedi_matin"], languages: ["fr", "co"],
+    fairId: FAIR, firstName: "Lucia", age: 24, skills: ["accueil_badges"], availabilities: ["samedi_matin"], languages: ["fr", "co"],
   });
   const match = reg.matches[0];
   assert.equal(match.shift.title, "Guichet entrée & remise des badges");
@@ -50,17 +50,6 @@ export default async function ({ base, newPage, clickText, shot, wait }) {
   assert.match(await page.$eval(`${row} .names`, (e) => e.textContent), /\+1 inscrit\(s\) hors appli/);
   assert.equal(await page.$$eval(".planning-row", (r) => r.length), 4, "4 postes à Vezzani");
   await shot(page, "planning");
-
-  // Liste des inscrits (ajout de Dorian) : nom, téléphone, mission, Appeler / WhatsApp
-  await page.waitForFunction(() => document.querySelector(".volunteer-roster article"));
-  const card = await page.$eval(".volunteer-roster article", (a) => ({
-    text: a.textContent,
-    links: [...a.querySelectorAll("a")].map((l) => l.getAttribute("href")),
-  }));
-  assert.match(card.text, /Lucia Santoni/);
-  assert.match(card.text, /06 12 34 56 78/);
-  assert.match(card.text, new RegExp(match.shift.title.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
-  assert.deepEqual(card.links, ["tel:0612345678", "https://wa.me/33612345678"]);
 
   // Export Excel (toute la foire)
   await page.evaluate(() => {

@@ -23,7 +23,7 @@ import { shareOrCopy } from "../share";
 import { joinUrl, siteRows } from "../planning";
 import { siteChecks } from "./checks";
 import { Choice } from "./parts";
-import { VOLUNTEER_PASS_STORAGE_KEY } from "../features/volunteers/VolunteerJoinFlow";
+import { VOLUNTEER_REGISTRATION_STORAGE_KEY } from "../features/volunteers/VolunteerJoinFlow";
 
 type Store = ReturnType<typeof useFairData>;
 type StandDraft = Partial<StandInput> & { id?: string };
@@ -85,7 +85,7 @@ export function Organizer({ site, categories, zoneTypes = ZONE_TYPES, data, stor
   /** Remet toute la démo dans son état de départ : plan, inscriptions bénévoles (API) et pass de cet appareil. */
   const resetDemo = () => {
     store.reset();
-    localStorage.removeItem(VOLUNTEER_PASS_STORAGE_KEY);
+    localStorage.removeItem(VOLUNTEER_REGISTRATION_STORAGE_KEY);
     api.resetVolunteersDemo().then(onPlanningChanged, () => { /* hors ligne : le plan est tout de même remis à zéro */ });
     setConfirmReset(false);
     setToast(t.demoReset);

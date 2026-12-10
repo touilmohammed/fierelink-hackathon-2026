@@ -57,8 +57,6 @@ export default async function ({ base, newPage, clickText, shot, wait }) {
   assert.match(page.url(), /\/join\/sagra-barbagia-demo$/);
   assert.match(await page.$eval(".top", (e) => e.textContent), /Sagra dei Sapori di Barbagia · Fonni/);
   await page.type("#vol-firstname", "Giulia");
-  await page.type("#vol-lastname", "Santoni");
-  await page.type("#vol-phone", "06 12 34 56 78");
   await page.type("#vol-age", "27");
   await page.evaluate(() => {
     const g = (i) => [...document.querySelectorAll(".chips-grid")[i].querySelectorAll("button")];
