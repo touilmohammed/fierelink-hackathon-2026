@@ -181,10 +181,10 @@ export function ProGate({ lang, onLang, onSignedIn, onVolunteer, onPublic }: Pro
             </button>
           </form>
 
-          {!signingUp && (
+          {!signingUp && DEMO_ACCOUNTS && (
             <details className="pro-demo">
               <summary>{t.demoAccess}</summary>
-              <p>{t.demoHint}</p>
+              <p>{t.demoHint.replace("{admin}", DEMO_ACCOUNTS.admin).replace("{artisan}", DEMO_ACCOUNTS.artisan)}</p>
             </details>
           )}
         </section>
