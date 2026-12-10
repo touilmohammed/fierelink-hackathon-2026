@@ -1,44 +1,28 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 600" preserveAspectRatio="xMidYMid slice">
-  <!-- Crêtes corses au crépuscule, illustration originale FiereLink (aucune photo tierce). -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+  <!-- Crêtes corses en journée : illustration originale FiereLink (aucune photo tierce). -->
   <defs>
     <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#0b0d12"/>
-      <stop offset="0.45" stop-color="#18202c"/>
-      <stop offset="0.78" stop-color="#5a4426"/>
-      <stop offset="1" stop-color="#d9a441"/>
+      <stop offset="0" stop-color="#cfeef5"/><stop offset="0.6" stop-color="#e9f4f6"/><stop offset="1" stop-color="#fbefd9"/>
     </linearGradient>
-    <radialGradient id="sun" cx="0.72" cy="0.78" r="0.35">
-      <stop offset="0" stop-color="#ffd27a" stop-opacity="0.85"/>
-      <stop offset="0.35" stop-color="#d9a441" stop-opacity="0.35"/>
-      <stop offset="1" stop-color="#d9a441" stop-opacity="0"/>
+    <radialGradient id="sun" cx="0.76" cy="0.3" r="0.22">
+      <stop offset="0" stop-color="#ffe3a3"/><stop offset="0.45" stop-color="#f6cf7a" stop-opacity="0.5"/><stop offset="1" stop-color="#f6cf7a" stop-opacity="0"/>
     </radialGradient>
-    <linearGradient id="far" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#4b4950"/><stop offset="1" stop-color="#2c2c33"/>
-    </linearGradient>
-    <linearGradient id="mid" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#2a2e38"/><stop offset="1" stop-color="#1a1c22"/>
-    </linearGradient>
-    <linearGradient id="fade" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0.55" stop-color="#111318" stop-opacity="0"/><stop offset="1" stop-color="#111318" stop-opacity="1"/>
-    </linearGradient>
   </defs>
-  <rect width="1600" height="600" fill="url(#sky)"/>
-  <rect width="1600" height="600" fill="url(#sun)"/>
-  <g fill="#fff" opacity="0.55">
-    <circle cx="120" cy="60" r="1.2"/><circle cx="310" cy="110" r="0.9"/><circle cx="460" cy="40" r="1.1"/><circle cx="640" cy="90" r="0.8"/>
-    <circle cx="820" cy="50" r="1.3"/><circle cx="990" cy="120" r="0.9"/><circle cx="1180" cy="70" r="1"/><circle cx="1370" cy="35" r="1.2"/><circle cx="1520" cy="100" r="0.8"/>
-  </g>
+  <rect width="1600" height="900" fill="url(#sky)"/>
+  <rect width="1600" height="900" fill="url(#sun)"/>
+  <circle cx="1216" cy="270" r="54" fill="#d9a441"/>
   <!-- Massif lointain (Monte Cinto, Rotondo) -->
-  <path fill="url(#far)" opacity="0.9" d="M0 390 L90 350 L170 372 L260 300 L330 330 L400 262 L470 300 L540 240 L610 286 L700 228 L760 262 L840 214 L920 270 L1000 236 L1080 286 L1170 246 L1250 292 L1340 258 L1430 304 L1520 276 L1600 312 L1600 600 L0 600 Z"/>
-  <!-- Crêtes intermédiaires, forêt -->
-  <path fill="url(#mid)" d="M0 440 L80 410 L150 430 L240 380 L320 412 L420 366 L500 402 L590 372 L680 418 L760 384 L860 430 L950 392 L1040 428 L1130 396 L1230 440 L1320 404 L1420 446 L1510 418 L1600 446 L1600 600 L0 600 Z"/>
-  <!-- Mer au loin, reflet doré -->
-  <rect x="0" y="470" width="1600" height="10" fill="#d9a441" opacity="0.18"/>
-  <!-- Premier plan : village perché et châtaigniers -->
-  <path fill="#111318" d="M0 500 C120 470 220 488 320 476 C430 462 520 492 640 482 C760 472 860 448 980 460 L1010 452 L1010 430 L1022 424 L1034 430 L1034 448 L1060 446 L1060 436 L1080 428 L1100 436 L1100 452 C1220 470 1340 462 1460 478 C1530 486 1570 484 1600 480 L1600 600 L0 600 Z"/>
-  <g fill="#111318">
-    <circle cx="140" cy="478" r="22"/><circle cx="170" cy="468" r="26"/><circle cx="200" cy="480" r="20"/>
-    <circle cx="1380" cy="466" r="20"/><circle cx="1410" cy="456" r="26"/><circle cx="1442" cy="468" r="18"/>
+  <path fill="#b9c8cf" d="M0 560 L110 500 L200 532 L300 430 L380 470 L470 380 L550 432 L640 352 L720 410 L820 330 L890 372 L980 306 L1070 380 L1160 340 L1250 410 L1350 360 L1440 420 L1530 388 L1600 430 L1600 900 L0 900 Z"/>
+  <path fill="#ffffff" opacity="0.8" d="M820 330 L855 352 L840 352 L828 362 L806 344 Z M980 306 L1012 330 L995 328 L984 338 L962 324 Z M470 380 L500 404 L486 402 L472 412 L452 398 Z"/>
+  <!-- Crêtes intermédiaires (maquis, châtaigneraies) -->
+  <path fill="#7f9c86" d="M0 640 L90 600 L170 628 L270 560 L360 606 L470 548 L560 596 L660 556 L760 616 L850 570 L960 628 L1060 580 L1160 630 L1260 590 L1370 642 L1480 604 L1600 640 L1600 900 L0 900 Z"/>
+  <!-- Mer -->
+  <rect x="0" y="690" width="1600" height="14" fill="#00c8e8" opacity="0.35"/>
+  <!-- Premier plan : village perché, arbres -->
+  <path fill="#4f6b57" d="M0 740 C140 700 260 724 380 708 C510 690 610 728 750 716 C880 704 990 676 1100 688 L1120 678 L1120 650 L1136 642 L1152 650 L1152 672 L1182 670 L1182 656 L1206 646 L1230 656 L1230 676 C1350 700 1470 692 1600 706 L1600 900 L0 900 Z"/>
+  <g fill="#3f5747">
+    <circle cx="150" cy="712" r="26"/><circle cx="186" cy="700" r="32"/><circle cx="222" cy="714" r="24"/>
+    <circle cx="1420" cy="694" r="24"/><circle cx="1454" cy="682" r="30"/><circle cx="1490" cy="696" r="22"/>
   </g>
-  <rect width="1600" height="600" fill="url(#fade)"/>
+  <g fill="#f7f2e8"><rect x="1124" y="654" width="24" height="18"/><rect x="1186" y="660" width="40" height="14"/></g>
 </svg>

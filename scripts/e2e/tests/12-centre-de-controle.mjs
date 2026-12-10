@@ -27,6 +27,7 @@ export default async function ({ base, newPage, clickText, shot, wait }) {
   assert.equal(await page.$$eval(".agenda li", (l) => l.length), 16, "16 rendez-vous");
   assert.ok((await page.$$eval(".rules li", (l) => l.length)) > 0, "infos pratiques");
   assert.ok(await page.$(".supports .qr svg"), "QR code à diffuser");
+  await wait(700);
   await shot(page, "foires");
   await clickText(page, "Gérer le programme sur la carte");
   await page.waitForSelector(".org-panel .program-list");
@@ -39,6 +40,7 @@ export default async function ({ base, newPage, clickText, shot, wait }) {
   await page.waitForSelector(".team .planning-row");
   assert.ok(await page.$(".team textarea.message"));
   assert.match(await page.$eval(".team", (e) => e.textContent), /Prénoms seulement/);
+  await wait(700);
   await shot(page, "equipe");
 
   // Le lien direct rouvre la même section ; la cloche ramène au tableau de bord
@@ -61,6 +63,7 @@ export default async function ({ base, newPage, clickText, shot, wait }) {
   const nav = await phone.$eval(".org-side", (e) => { const r = e.getBoundingClientRect(); return { bottom: r.bottom, h: innerHeight, dir: getComputedStyle(e).flexDirection }; });
   assert.equal(nav.dir, "row");
   assert.ok(Math.abs(nav.bottom - nav.h) < 2, "barre d'onglets collée en bas");
+  await wait(700);
   await shot(phone, "tableau-de-bord-mobile");
   await clickText(phone, "Carte", ".side-nav button");
   await phone.waitForSelector(".org-panel");
@@ -69,7 +72,8 @@ export default async function ({ base, newPage, clickText, shot, wait }) {
   await wait(300);
   await shot(phone, "equipe-mobile");
   // Retour visiteur
-  await clickText(phone, "👁️", ".org-toggle");
+  await phone.click(".badge.adm");
+  await clickText(phone, "Revenir au site public", ".org-toggle");
   await phone.waitForSelector(".tabs");
   assert.equal(await phone.$(".org-shell"), null);
   return "tableau de bord (J-7, 4 chiffres, 2 foires, carte), foires, programme → carte, équipe, liens directs, mobile";

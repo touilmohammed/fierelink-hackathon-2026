@@ -52,7 +52,8 @@ export default async function ({ base, newPage, clickText, shot, wait }) {
   await page.bringToFront();
   await open(`${base}/?demo=sagra#plan`);
   await page.waitForSelector(".stand-pin");
-  await clickText(page, "Bénévole");
+  await clickText(page, "Espace pro", ".tabs button");
+  await clickText(page, "Je suis bénévole");
   await page.waitForSelector("#vol-firstname");
   assert.match(page.url(), /\/join\/sagra-barbagia-demo$/);
   assert.match(await page.$eval(".top", (e) => e.textContent), /Sagra dei Sapori di Barbagia · Fonni/);

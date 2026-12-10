@@ -76,10 +76,12 @@ export function Team({ site, sites, fairName, fairStart, fairEnd, program, volun
 
   return (
     <div className="section-scroll team">
+      <h2 className="page-title">{s.navTeam}</h2>
+      <p className="sub">{s.teamSub}</p>
       <div className="section-grid">
         <section className="panel-card">
           <header className="panel-head">
-            <h2>🤝 {t.volunteersTitle}</h2>
+            <h2>{t.volunteersTitle}</h2>
             {planning.data && <span className="stat-pill"><strong>{staff.filled}</strong>/{staff.total}</span>}
           </header>
           {sites.length > 1 && (
@@ -106,7 +108,7 @@ export function Team({ site, sites, fairName, fairStart, fairEnd, program, volun
         </section>
 
         <section className="panel-card" ref={messagesRef} id="messages">
-          <header className="panel-head"><h2>📣 {t.communicate}</h2></header>
+          <header className="panel-head"><h2>{t.communicate}</h2></header>
           <Choice label={t.msgKind} value={msg}
             options={MESSAGE_KINDS.map((k) => ({ value: k, text: { program: t.msgProgram, volunteers: t.msgVolunteers, exhibitors: t.msgExhibitors }[k] }))}
             onChange={(v) => compose(v, msgLang)} />

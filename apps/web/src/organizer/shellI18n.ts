@@ -2,6 +2,8 @@
 import type { Lang } from "@fierelink/shared";
 
 const fr = {
+  teamSub: "Planning des bénévoles et messages prêts à envoyer.",
+  dashSub: "Suivez la foire, l'équipe et les points à vérifier depuis votre espace.", manage: "Gestion de la foire", manageMap: "Stands, zones, programme sur le plan", manageFairs: "Fiches, programme et supports", manageTeam: "Planning des bénévoles et messages",
   control: "Centre de contrôle", committee: "Comité", navDashboard: "Tableau de bord", navMap: "Carte", navFairs: "Foires", navTeam: "Équipe & communication",
   navDashboardShort: "Accueil", navMapShort: "Carte", navFairsShort: "Foires", navTeamShort: "Équipe",
   alerts: "Alertes", noAlerts: "Rien d'urgent : tout est prêt sur ce site.", seeAll: "Tout voir sur la carte",
@@ -24,6 +26,8 @@ const fr = {
 type ShellDict = typeof fr;
 
 const en: ShellDict = {
+  teamSub: "Volunteer schedule and ready-to-send messages.",
+  dashSub: "Follow the fair, the team and what to check from your space.", manage: "Fair management", manageMap: "Stalls, areas, programme on the map", manageFairs: "Listings, programme and materials", manageTeam: "Volunteer schedule and messages",
   control: "Control centre", committee: "Committee", navDashboard: "Dashboard", navMap: "Map", navFairs: "Fairs", navTeam: "Team & communication",
   navDashboardShort: "Home", navMapShort: "Map", navFairsShort: "Fairs", navTeamShort: "Team",
   alerts: "Alerts", noAlerts: "Nothing urgent: this site is ready.", seeAll: "See everything on the map",
@@ -45,6 +49,8 @@ const en: ShellDict = {
 };
 
 const co: ShellDict = {
+  teamSub: "Pianificazione di i vuluntarii è messaghji pronti à mandà.",
+  dashSub: "Seguitate a fiera, a squadra è ciò chì ci hè da verificà da u vostru spaziu.", manage: "Gestione di a fiera", manageMap: "Banchi, zone, prugramma nant'à u pianu", manageFairs: "Schede, prugramma è supporti", manageTeam: "Pianificazione di i vuluntarii è messaghji",
   control: "Centru di cuntrollu", committee: "Cumitatu", navDashboard: "Tavulinu di bordu", navMap: "Carta", navFairs: "Fiere", navTeam: "Squadra è cumunicazione",
   navDashboardShort: "Accolta", navMapShort: "Carta", navFairsShort: "Fiere", navTeamShort: "Squadra",
   alerts: "Alerte", noAlerts: "Nunda d'urgente : tuttu hè prontu nant'à stu situ.", seeAll: "Vede tuttu nant'à a carta",

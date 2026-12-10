@@ -3,6 +3,7 @@
  * Pavé numérique à gros boutons : pas de clavier à faire apparaître, utilisable avec des gants.
  * Hors ligne, on laisse entrer (le plan est local) en prévenant que le planning ne suivra pas.
  */
+import { Mark } from "../visitor/Brand";
 import type { Lang } from "@fierelink/shared";
 import { useState } from "react";
 import { api, organizerPin } from "../api";
@@ -31,9 +32,9 @@ export function PinGate({ lang, onUnlock }: { lang: Lang; onUnlock: (offline: bo
   };
 
   return (
-    <div className="pin-gate topo">
-      <img className="pin-logo" src="/logo-full.png" alt="FiereLink" width={260} height={201} />
-      <h2>🔒 {t.pinTitle}</h2>
+    <div className="pin-gate stagger">
+      <Mark size={64} />
+      <h2>{t.pinTitle}</h2>
       <p>{t.pinIntro}</p>
       <div className="pin-dots" aria-label={`${pin.length}/${LENGTH}`}>
         {Array.from({ length: LENGTH }, (_, i) => <span key={i} className={i < pin.length ? "on" : ""} />)}

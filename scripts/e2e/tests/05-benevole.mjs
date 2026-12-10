@@ -5,7 +5,8 @@ export default async function ({ base, newPage, clickText, shot, wait }) {
   const page = await newPage();
   await page.goto(`${base}/#plan`, { waitUntil: "domcontentloaded" });
   await page.waitForSelector(".stand-pin");
-  await clickText(page, "Bénévole");
+  await clickText(page, "Espace pro", ".tabs button");
+  await clickText(page, "Je suis bénévole");
   await page.waitForSelector("#vol-firstname");
   assert.match(page.url(), /\/join\/festa-legnu-demo$/);
 
@@ -31,9 +32,9 @@ export default async function ({ base, newPage, clickText, shot, wait }) {
   assert.match(await page.$eval(".pass-card", (e) => e.textContent), /Ghjulia/);
   await shot(page, "pass");
 
-  await page.goto(`${base}/#plan`, { waitUntil: "domcontentloaded" });
-  await page.waitForSelector(".stand-pin");
-  assert.ok(await page.evaluate(() => [...document.querySelectorAll(".top-actions button")].some((b) => b.textContent.includes("Mon Pass"))), "bouton « Mon Pass » après inscription");
+  await page.goto(`${base}/#accueil`, { waitUntil: "domcontentloaded" });
+  await page.waitForSelector(".join-card");
+  assert.match(await page.$eval(".join-card", (e) => e.textContent), /Mon pass bénévole/, "accès « Mon pass » après inscription");
 
   // Remise à zéro de la démo depuis le mode organisateur (avec confirmation) : places et pass effacés
   const spots = () => page.evaluate(async () => {
@@ -41,7 +42,8 @@ export default async function ({ base, newPage, clickText, shot, wait }) {
     return shifts.reduce((n, s) => n + s.spotsRemaining, 0);
   });
   const spotsAfterSignup = await spots();
-  await clickText(page, "Organiser"); // changer seulement le #fragment ne recharge pas l'onglet : on passe par le bouton
+  await clickText(page, "Espace pro", ".tabs button"); // changer seulement le #fragment ne recharge pas l'onglet : on passe par les boutons
+  await clickText(page, "Je suis organisateur");
   await page.waitForSelector(".org-shell .hero"); // le centre de contrôle s'ouvre sur le tableau de bord
   await clickText(page, "Carte", ".side-nav button");
   await page.waitForSelector(".org-panel");
@@ -52,8 +54,9 @@ export default async function ({ base, newPage, clickText, shot, wait }) {
   await clickText(page, "Oui, tout remettre");
   await wait(500);
   assert.equal(await spots(), spotsAfterSignup + 1, "la place prise est rendue");
-  await clickText(page, "Vue visiteur", ".org-toggle");
-  await page.waitForSelector(".top-actions");
-  assert.ok(await page.evaluate(() => [...document.querySelectorAll(".top-actions button")].some((b) => b.textContent.includes("Bénévole"))), "le pass de l'appareil est effacé");
+  await page.click(".badge.adm");
+  await clickText(page, "Revenir au site public", ".org-toggle");
+  await page.waitForSelector(".join-card");
+  assert.match(await page.$eval(".join-card", (e) => e.textContent), /Devenir bénévole/, "le pass de l'appareil est effacé");
   return `${cards} missions, pass enregistré, remise à zéro OK`;
 }

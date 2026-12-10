@@ -4,6 +4,7 @@
  * 2. Top 3 des missions matchées
  * 3. Pass Bénévole hors-ligne (localStorage) + intégration carte M3
  */
+import { Brand } from "../../visitor/Brand";
 import {
   LANGS,
   type Lang,
@@ -143,14 +144,8 @@ export function VolunteerJoinFlow({ fairId, onBackToFair, lang, onLang }: Props)
 
   return (
     <div className="app">
-      <header className="top topo">
-        <div className="brand">
-          <img src="/emblem.png" alt="FiereLink" width={44} height={44} />
-          <div>
-            <h1>{t.title}</h1>
-            <p className="muted small">{fair.name} · {fair.sites.map((s) => s.name.split(" — ")[0].split(" (")[0]).join(" & ")}</p>
-          </div>
-        </div>
+      <header className="top">
+        <Brand title={t.title} sub={`${fair.name} · ${fair.sites.map((s) => s.name.split(" — ")[0].split(" (")[0]).join(" & ")}`} />
         <div className="top-actions">
           <button type="button" className="back-btn" onClick={() => onBackToFair()}>
             {t.back}

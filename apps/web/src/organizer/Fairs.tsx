@@ -38,7 +38,8 @@ export function Fairs({ fair, fairs, program, standCount, now, lang, onOpenFair,
 
   return (
     <div className="section-scroll fairs">
-      <p className="muted section-intro">{s.fairsIntro}</p>
+      <h2 className="page-title">{s.fairsTitle}</h2>
+      <p className="sub">{s.fairsIntro}</p>
       <div className="fair-cards">
         {fairs.map((f) => (
           <article key={f.key} className={`fair-card${f.key === fair.key ? " current" : ""}`}>
@@ -61,7 +62,7 @@ export function Fairs({ fair, fairs, program, standCount, now, lang, onOpenFair,
 
       <div className="section-grid">
         <section className="panel-card">
-          <header className="panel-head"><h2>🗓️ {s.program}</h2><span className="stat-pill"><strong>{program.length}</strong></span></header>
+          <header className="panel-head"><h2>{s.program}</h2><span className="stat-pill"><strong>{program.length}</strong></span></header>
           {program.length === 0 && <p className="muted">{s.noProgram}</p>}
           {programDays(program).map((d) => (
             <div key={d} className="day-block">
@@ -81,7 +82,7 @@ export function Fairs({ fair, fairs, program, standCount, now, lang, onOpenFair,
 
         <div className="stack">
           <section className="panel-card">
-            <header className="panel-head"><h2>📍 {s.sites}</h2></header>
+            <header className="panel-head"><h2>{s.sites}</h2></header>
             <ul className="site-list">
               {fair.sites.map((x) => (
                 <li key={x.id}>
@@ -93,12 +94,12 @@ export function Fairs({ fair, fairs, program, standCount, now, lang, onOpenFair,
           </section>
 
           <section className="panel-card">
-            <header className="panel-head"><h2>ℹ️ {s.practical}</h2></header>
+            <header className="panel-head"><h2>{s.practical}</h2></header>
             <ul className="rules">{fair.rules.map((r) => <li key={r}>{r}</li>)}</ul>
           </section>
 
           <section className="panel-card">
-            <header className="panel-head"><h2>📣 {s.supports}</h2></header>
+            <header className="panel-head"><h2>{s.supports}</h2></header>
             <p className="muted small">{s.supportsHint}</p>
             <div className="supports">
               <div className="qr-box"><QrCode text={appUrl(window.location.href, "")} size={140} title={t.qr} /></div>

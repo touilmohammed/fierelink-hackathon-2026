@@ -17,6 +17,9 @@ import { Fairs } from "./Fairs";
 import { Organizer } from "./Organizer";
 import { PrintPlanning, PrintPoster } from "./parts";
 import { SHELL } from "./shellI18n";
+import { Icon, type IconName } from "../components/Icon";
+import { Mark } from "../visitor/Brand";
+import { VIS } from "../visitor/visitorI18n";
 import { Team } from "./Team";
 
 const SECTION_HASH: Record<Section, string> = { dashboard: "#organiser", map: "#organiser/carte", fairs: "#organiser/foires", team: "#organiser/equipe" };
@@ -92,26 +95,25 @@ export function OrganizerApp({ fair, data, store, siteId, onSite, access, access
     window.location.assign(u.href);
   };
 
-  const NAV: { key: Section; icon: string; label: string; short: string }[] = [
-    { key: "dashboard", icon: "📊", label: s.navDashboard, short: s.navDashboardShort },
-    { key: "map", icon: "🗺️", label: s.navMap, short: s.navMapShort },
-    { key: "fairs", icon: "🎪", label: s.navFairs, short: s.navFairsShort },
-    { key: "team", icon: "🤝", label: s.navTeam, short: s.navTeamShort },
+  const NAV: { key: Section; icon: IconName; label: string; short: string }[] = [
+    { key: "dashboard", icon: "grid", label: s.navDashboard, short: s.navDashboardShort },
+    { key: "map", icon: "map", label: s.navMap, short: s.navMapShort },
+    { key: "fairs", icon: "cal", label: s.navFairs, short: s.navFairsShort },
+    { key: "team", icon: "users", label: s.navTeam, short: s.navTeamShort },
   ];
+  const [quitting, setQuitting] = useState(false);
+  const v = VIS[lang];
   const title = NAV.find((n) => n.key === section)!.label;
 
   return (
     <div className="org-shell">
       <aside className="org-side" aria-label={s.control}>
-        <div className="side-brand">
-          <img src="/logo-full.png" alt="FiereLink" width={150} height={116} />
-          <span>{s.control}</span>
-        </div>
+        <div className="side-brand"><Mark /><span>FIERE LINK<small>{s.control}</small></span></div>
         <nav className="side-nav">
           {NAV.map((n) => (
             <button key={n.key} className={section === n.key ? "on" : ""} aria-current={section === n.key ? "page" : undefined}
               onClick={() => { setTeamFocus(false); setSection(n.key); }}>
-              <span className="nav-icon" aria-hidden>{n.icon}</span>
+              <span className="ti"><Icon name={n.icon} /></span>
               <span className="nav-label">{n.label}</span>
               <span className="nav-short">{n.short}</span>
             </button>
@@ -124,26 +126,38 @@ export function OrganizerApp({ fair, data, store, siteId, onSite, access, access
 
       <div className="org-main">
         <header className="org-top">
-          <img className="top-emblem" src="/emblem.png" alt="" width={34} height={34} />
+          <Mark size={38} />
           <div className="org-top-title">
             <h1>{title}</h1>
             <p className="muted small">{fair.name}</p>
           </div>
           <div className="org-top-actions">
-            <button className={`bell${warnCount ? " has" : ""}`} onClick={() => setSection("dashboard")} aria-label={`${s.alerts} : ${warnCount}`} title={s.alerts}>
-              🔔{warnCount > 0 && <span className="bell-count">{warnCount}</span>}
+            <button className="bell" onClick={() => setSection("dashboard")} aria-label={`${s.alerts} : ${warnCount}`} title={s.alerts}>
+              <Icon name="bell" />{warnCount > 0 && <span className="bell-count">{warnCount}</span>}
             </button>
             <div className="langs" role="group" aria-label="Langue">
               {LANGS.map((l) => <button key={l} className={l === lang ? "on" : ""} onClick={() => onLang(l)}>{l.toUpperCase()}</button>)}
             </div>
-            <button className="org-toggle" onClick={onVisitorView} aria-label={t.visitorView}>👁️ <span className="toggle-label">{t.visitorView}</span></button>
-            <span className="profile" title={s.committee}><span className="avatar" aria-hidden>C</span><span className="profile-name">{s.committee}</span></span>
+            <button className="badge adm" onClick={() => setQuitting(true)} title={t.visitorView}>ADMIN</button>
           </div>
         </header>
 
         {!online && <div className="offline" role="status">📴 {STRINGS[lang].offline}</div>}
         {offlineUnlock && <div className="offline" role="status">📴 {t.pinOffline}</div>}
         {toast && <div className="toast shell-toast" role="status">{toast}</div>}
+        {quitting && (
+          <>
+            <div className="sheet-bg" onClick={() => setQuitting(false)} />
+            <div className="sheet fixed" role="dialog" aria-label={v.quitTitle}>
+              <h2>{v.quitTitle}</h2>
+              <p className="sub">{v.quitSub}</p>
+              <div className="stack">
+                <button className="big-btn org-toggle" onClick={onVisitorView}>{v.quit}</button>
+                <button className="big-btn secondary" onClick={() => setQuitting(false)}>{v.cancel}</button>
+              </div>
+            </div>
+          </>
+        )}
 
         {section === "dashboard" && (
           <Dashboard fair={fair} fairs={fairs} site={site} planning={planning} checks={checks} tourist={tourist} now={now} lang={lang}

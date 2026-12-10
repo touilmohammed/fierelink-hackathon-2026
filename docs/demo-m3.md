@@ -13,6 +13,9 @@ Puis ouvrir http://localhost:5173.
 
 | Lien | Écran |
 |---|---|
+| `/` ou `/#accueil` | Accueil visiteur (foire, en ce moment, accès rapides) |
+| `/#pro` | Espace pro : organisateur (code 2027), bénévole, exposant |
+| `/#exposant` | Espace exposant « Mon stand » (fiche, emplacement, rendez-vous) |
 | `/#plan` | Plan visiteur |
 | `/#autour` | Bonnes adresses |
 | `/#meteo` | Météo et infos pratiques |
@@ -102,4 +105,8 @@ Idée de pitch : coopération Corse–Sardaigne (même langue de travail proche,
 La section **Foires** liste les foires de l'espace (dates, lieux, statut à venir / en cours / terminée, nombre de stands et de rendez-vous) ; **Gérer cette foire** ouvre l'autre démo (Sagra) en gardant le code. La fiche de la foire ouverte regroupe le programme jour par jour (**Gérer le programme sur la carte** ouvre la liste du programme sur le plan), les sites (**Voir sur la carte**), les infos pratiques et les supports à diffuser (QR code, affiche A4, agenda .ics).
 
 Pas encore dans le prototype (base de données du bloc A) : créer une nouvelle foire, publier ou archiver, photos des lieux, envoi direct de messages aux bénévoles (le message se partage ou se copie). La génération de messages s'appuie sur les données de la foire (modèles FR/CO/EN), sans service d'IA externe.
+
+## Design (maquette de l'équipe)
+
+Le front reprend la maquette de l'équipe (`fierelink/`, HTML statique) : fond blanc, police Inter, boutons cyan, accents or, cartes à chevron, onglets « pilule » en bas sur téléphone et en barre latérale sur ordinateur, apparition en cascade. Ses écrans sont branchés sur les vraies données : accueil « Explorer », Espace pro (organisateur, bénévole, exposant), « Mon stand » de l'exposant (retrouver son stand dans le plan, compléter sa fiche, voir son emplacement et ses rendez-vous), pilotage organisateur avec badge ADMIN (toucher le badge pour revenir au site public). Non repris : les données fictives de la maquette (Foire de Corte, membres, invitations par e-mail, création de foires) ; l'espace exposant n'a pas encore de compte (fiche enregistrée sur l'appareil, comme le plan).
 

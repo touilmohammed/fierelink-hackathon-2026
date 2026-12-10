@@ -11,6 +11,7 @@ import type { CheckItem } from "../logistics";
 import { daysUntil, fairStatus } from "./checks";
 import { SHELL } from "./shellI18n";
 import { TerritoryMap } from "./TerritoryMap";
+import { Icon, NavCard } from "../components/Icon";
 
 export type Section = "dashboard" | "map" | "fairs" | "team";
 
@@ -37,44 +38,50 @@ export function Dashboard({ fair, fairs, site, planning, checks, tourist, now, l
   const nf = new Intl.NumberFormat(lang === "en" ? "en-GB" : "fr-FR");
 
   return (
-    <div className="section-scroll dash">
+    <div className="section-scroll dash stagger">
+      <div>
+        <h2 className="page-title">{s.navDashboard}</h2>
+        <p className="sub">{s.dashSub}</p>
+      </div>
       <section className="hero">
-        <div className="hero-body">
-          <p className="eyebrow">{s.hello} · {s.control}</p>
-          <h2 className="hero-title">{fair.name}</h2>
-          <p className="hero-meta">
-            <span className="countdown">{s.daysLeft(days)}</span>
-            {fairDates(fair.startDate, fair.endDate, lang)} · {fair.sites.map((x) => x.name).join(" · ")}
-          </p>
-          <div className="hero-actions">
-            <button className="big-btn" onClick={() => onSection("map")}>🗺️ {s.openMap}</button>
-            <button className="big-btn ghost" onClick={() => onSection("team")}>🤝 {s.inviteVolunteers}</button>
-          </div>
+        <span className="countdown"><Icon name="cal" />{s.daysLeft(days)}</span>
+        <h2 className="hero-title">{fair.name}</h2>
+        <p>{fairDates(fair.startDate, fair.endDate, lang)} · {fair.sites.map((x) => x.name).join(" · ")}</p>
+        <div className="hero-actions">
+          <button className="big-btn" onClick={() => onSection("map")}>{s.openMap} <Icon name="arr" /></button>
+          <button className="big-btn secondary" onClick={() => onSection("team")}>{s.inviteVolunteers} <Icon name="users" /></button>
         </div>
       </section>
 
       <div className="stats">
         <article className="stat">
-          <span className="stat-label">📈 {s.statAudience}</span>
+          <span className="stat-label">{s.statAudience}</span>
           <strong className="stat-value">{tourist && tourist.touristBeds > 0 ? `≈ ${nf.format(tourist.potentialTourists)}` : s.statAudienceNone}</strong>
           <span className="stat-hint">{tourist && tourist.touristBeds > 0 ? `${s.statAudienceHint} · ${site.name}` : "—"}</span>
         </article>
         <article className="stat">
-          <span className="stat-label">🎪 {s.statFairs}</span>
+          <span className="stat-label">{s.statFairs}</span>
           <strong className="stat-value">{upcoming.length}</strong>
           <span className="stat-hint">{s.statFairsHint}</span>
         </article>
         <article className="stat">
-          <span className="stat-label">🤝 {s.statVolunteers}</span>
+          <span className="stat-label">{s.statVolunteers}</span>
           <strong className="stat-value">{staff ? <>{staff.filled}<small>/{staff.total}</small></> : "…"}</strong>
           <span className="stat-hint">{staff ? s.statVolunteersHint(staff.missing) : planning.error ? t.planningOffline : ""}</span>
           {staff && staff.total > 0 && <div className="meter" aria-hidden><span style={{ width: `${(100 * staff.filled) / staff.total}%` }} /></div>}
         </article>
         <article className={`stat${warn.length ? " alert" : ""}`}>
-          <span className="stat-label">🛡️ {s.statTasks}</span>
+          <span className="stat-label">{s.statTasks}</span>
           <strong className="stat-value">{warn.length}</strong>
           <span className="stat-hint">{s.statTasksHint} · {site.name}</span>
         </article>
+      </div>
+
+      <h2>{s.manage}</h2>
+      <div className="manage">
+        <NavCard icon="map" title={s.navMap} sub={s.manageMap} onClick={() => onSection("map")} />
+        <NavCard icon="cal" title={s.navFairs} sub={s.manageFairs} onClick={() => onSection("fairs")} />
+        <NavCard icon="users" title={s.navTeam} sub={s.manageTeam} onClick={() => onSection("team")} />
       </div>
 
       <div className="dash-grid">
@@ -108,7 +115,7 @@ export function Dashboard({ fair, fairs, site, planning, checks, tourist, now, l
         </section>
 
         <section className="panel-card alerts">
-          <header className="panel-head"><h2>🔔 {s.alerts}</h2><span className="muted small">{site.name}</span></header>
+          <header className="panel-head"><h2>{s.alerts}</h2><span className="muted small">{site.name}</span></header>
           {warn.length === 0 ? <p className="muted">✅ {s.noAlerts}</p> : (
             <ul className="checks">
               {warn.slice(0, 5).map((c) => <li key={c.id} className="warn"><span>⚠️ {c.text}</span></li>)}

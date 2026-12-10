@@ -15,20 +15,28 @@ import { WeatherCard } from "./components/WeatherCard";
 import { demoKeyFrom, loadDemoFair } from "./demoFair";
 import { VOLUNTEER_PASS_STORAGE_KEY, VolunteerJoinFlow } from "./features/volunteers/VolunteerJoinFlow";
 import { useAsync, useOnline } from "./hooks";
-import { ORG, STRINGS } from "./i18n";
+import { STRINGS } from "./i18n";
+import { Icon, type IconName } from "./components/Icon";
+import { Brand } from "./visitor/Brand";
+import { Exhibitor } from "./visitor/Exhibitor";
+import { Home } from "./visitor/Home";
+import { ProSpace } from "./visitor/ProSpace";
+import { VIS } from "./visitor/visitorI18n";
 import { demoNow, siteFromUrl } from "./lib";
 import { OrganizerApp, isOrganizerHash } from "./organizer/OrganizerApp";
 import { PinGate } from "./organizer/PinGate";
 import { storageKey, useFairData } from "./store";
 
-type Tab = "plan" | "program" | "around" | "weather" | "organize";
+type Tab = "home" | "plan" | "program" | "around" | "weather" | "pro" | "exhibitor" | "organize";
 const POI_RADIUS_M = 10_000;
 
 /** Lien direct vers un onglet (ex. QR code « bonnes adresses » → /#autour). */
-const HASHES: Record<Tab, string> = { plan: "#plan", program: "#programme", around: "#autour", weather: "#meteo", organize: "#organiser" };
+const HASHES: Record<Tab, string> = {
+  home: "#accueil", plan: "#plan", program: "#programme", around: "#autour", weather: "#meteo", pro: "#pro", exhibitor: "#exposant", organize: "#organiser",
+};
 const tabFromHash = (): Tab =>
   isOrganizerHash(window.location.hash) ? "organize"
-    : (Object.entries(HASHES).find(([, h]) => h === window.location.hash)?.[0] as Tab | undefined) ?? "plan";
+    : (Object.entries(HASHES).find(([, h]) => h === window.location.hash)?.[0] as Tab | undefined) ?? "home";
 
 function joinFairIdFromPath(pathname: string): string | null {
   const match = pathname.match(/^\/join\/([^/]+)\/?$/);
@@ -53,6 +61,12 @@ export function App() {
   const [highlight, setHighlight] = useState<Highlight | null>(null);
   const now = useMemo(() => demoNow(window.location.search), []);
   const online = useOnline();
+  const [toast, setToast] = useState<string | null>(null);
+  useEffect(() => {
+    if (!toast) return;
+    const id = setTimeout(() => setToast(null), 2300);
+    return () => clearTimeout(id);
+  }, [toast]);
   const t = STRINGS[lang];
   // Mode organisateur : PIN demandé une fois par onglet. organizerOffline = entré sans pouvoir vérifier.
   const [organizerUnlocked, setOrganizerUnlocked] = useState(() => organizerPin.get() !== null);
@@ -122,7 +136,7 @@ export function App() {
         offlineUnlock={organizerOffline}
         lang={lang}
         onLang={setLang}
-        onVisitorView={() => setTab("plan")}
+        onVisitorView={() => setTab("home")}
       />
     );
   }
@@ -137,38 +151,29 @@ export function App() {
           if (targetSiteId && fair.sites.some((s) => s.id === targetSiteId)) {
             switchSite(targetSiteId);
           }
-          setTabState("plan");
+          setTabState(targetSiteId ? "plan" : "home");
           navigate(demo === "festa" ? "/" : `/?demo=${demo}`);
         }}
       />
     );
   }
 
+  const v = VIS[lang];
+  const join = () => navigate(`/join/${fair.volunteerFairId}`);
+  const showStand = (st: Stand) => { if (st.siteId !== siteId) switchSite(st.siteId); setCategory(null); setHighlight(null); setSelected(st); setTab("plan"); };
+  const NAV: { tab: Tab; icon: IconName; label: string; also?: Tab[] }[] = [
+    { tab: "home", icon: "home", label: v.home, also: ["weather"] },
+    { tab: "plan", icon: "map", label: t.plan },
+    { tab: "program", icon: "cal", label: t.program },
+    { tab: "around", icon: "compass", label: t.around },
+    { tab: "pro", icon: "user", label: v.pro, also: ["exhibitor", "organize"] },
+  ];
+
   return (
-    <div className="app">
-      <header className="top topo">
-        <div className="brand">
-          <img src="/emblem.png" alt="FiereLink" width={44} height={44} />
-          <div>
-            <h1>{fair.name}</h1>
-            <p className="muted small">
-              {new Date(`${fair.startDate}T12:00:00`).toLocaleDateString(lang === "en" ? "en-GB" : "fr-FR", { day: "numeric", month: "long" })}
-              {" – "}
-              {new Date(`${fair.endDate}T12:00:00`).toLocaleDateString(lang === "en" ? "en-GB" : "fr-FR", { day: "numeric", month: "long", year: "numeric" })}
-            </p>
-          </div>
-        </div>
+    <div className="app has-tabs">
+      <header className="top">
+        <Brand title={fair.name} />
         <div className="top-actions">
-          <button className="org-toggle" onClick={() => setTab(tab === "organize" ? "plan" : "organize")}>
-            {tab === "organize" ? `👁️ ${ORG[lang].visitorView}` : `🔧 ${ORG[lang].organizer}`}
-          </button>
-          <button
-            type="button"
-            className="join-cta"
-            onClick={() => navigate(`/join/${fair.volunteerFairId}`)}
-          >
-            {hasSavedPass ? `🎫 ${t.myPass}` : `🤝 ${t.volunteerCta}`}
-          </button>
           <div className="langs" role="group" aria-label="Langue">
             {LANGS.map((l) => (
               <button key={l} className={l === lang ? "on" : ""} onClick={() => setLang(l)}>{l.toUpperCase()}</button>
@@ -178,8 +183,9 @@ export function App() {
       </header>
 
       {!online && <div className="offline" role="status">📴 {t.offline}</div>}
+      {toast && <div className="toast" role="status">{toast}</div>}
 
-      {fair.sites.length > 1 && (
+      {fair.sites.length > 1 && (tab === "plan" || tab === "around" || tab === "weather") && (
         <nav className="sites" aria-label="Sites">
           {fair.sites.map((s) => (
             <button key={s.id} className={s.id === siteId ? "on" : ""} onClick={() => switchSite(s.id)}>{s.name}</button>
@@ -188,6 +194,18 @@ export function App() {
       )}
 
       <main className="content">
+        {tab === "home" && (
+          <Home fair={fair} program={data.program} now={now} lang={lang} hasPass={hasSavedPass}
+            onProgram={() => setTab("program")} onMap={() => setTab("plan")} onAround={() => setTab("around")}
+            onWeather={() => setTab("weather")} onJoin={join} onPro={() => setTab("pro")} />
+        )}
+        {tab === "pro" && (
+          <ProSpace lang={lang} hasPass={hasSavedPass} onOrganizer={() => setTab("organize")} onVolunteer={join} onExhibitor={() => setTab("exhibitor")} />
+        )}
+        {tab === "exhibitor" && (
+          <Exhibitor storageKey={`fierelink:exhibitor:${demo}`} stands={data.stands} categories={fair.categories} sites={fair.sites} siteId={siteId}
+            program={data.program} rules={fair.rules} lang={lang} onSave={(st) => store.upsertStand(st)} onShowStand={showStand} toast={setToast} />
+        )}
         {tab === "plan" && (
           <>
             <StandSearch
@@ -207,7 +225,7 @@ export function App() {
                   <span className="dot" style={{ background: c.color }} /> {label(c.labels, lang)}
                 </button>
               ))}
-              <button className={showPoi ? "on" : ""} onClick={() => setShowPoi((v) => !v)}>📍 {t.around}</button>
+              <button className={showPoi ? "on" : ""} onClick={() => setShowPoi((on) => !on)}>📍 {t.around}</button>
             </div>
             <FairMapView
               site={site}
@@ -250,12 +268,13 @@ export function App() {
         )}
       </main>
 
-      {tab !== "organize" && <nav className="tabs" aria-label="Navigation">
-        <button className={tab === "plan" ? "on" : ""} onClick={() => setTab("plan")}>🗺️<span>{t.plan}</span></button>
-        <button className={tab === "program" ? "on" : ""} onClick={() => setTab("program")}>🗓️<span>{t.program}</span></button>
-        <button className={tab === "around" ? "on" : ""} onClick={() => setTab("around")}>🏡<span>{t.around}</span></button>
-        <button className={tab === "weather" ? "on" : ""} onClick={() => setTab("weather")}>⛅<span>{t.weather}</span></button>
-      </nav>}
+      <nav className="tabs" aria-label="Navigation">
+        {NAV.map((n) => (
+          <button key={n.tab} className={tab === n.tab || n.also?.includes(tab) ? "on" : ""} onClick={() => setTab(n.tab)}>
+            <span className="ti"><Icon name={n.icon} /></span><span>{n.label}</span>
+          </button>
+        ))}
+      </nav>
     </div>
   );
 }
