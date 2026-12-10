@@ -7,6 +7,14 @@ import { useState, type FormEvent } from "react";
 import { api } from "../api";
 import { PRO, proError } from "./i18n";
 
+/**
+ * Identifiants de démo affichés sous le formulaire. En production (VITE_DEMO_ACCOUNTS=0 au build),
+ * la condition est connue à la compilation : les identifiants ne figurent même pas dans le code envoyé.
+ */
+const DEMO_ACCOUNTS = import.meta.env.VITE_DEMO_ACCOUNTS !== "0"
+  ? { admin: "admin@fierelink.demo / FiereLink2027", artisan: "artisan@fierelink.demo / Artisan2027" }
+  : null;
+
 interface Props {
   lang: Lang;
   onLang: (l: Lang) => void;
@@ -88,7 +96,9 @@ export function ProGate({ lang, onLang, onSignedIn, onVolunteer, onPublic }: Pro
         <button type="submit" className="btn-primary" disabled={busy}>
           {mode === "login" ? (busy ? t.loggingIn : t.loginBtn) : (busy ? t.signingUp : t.signupBtn)}
         </button>
-        {mode === "login" && <p className="muted small demo-hint">{t.demoHint}</p>}
+        {mode === "login" && DEMO_ACCOUNTS && (
+          <p className="muted small demo-hint">{t.demoHint.replace("{admin}", DEMO_ACCOUNTS.admin).replace("{artisan}", DEMO_ACCOUNTS.artisan)}</p>
+        )}
       </form>
 
       <div className="card pro-volunteer">

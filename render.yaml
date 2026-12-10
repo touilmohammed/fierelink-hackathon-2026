@@ -1,0 +1,34 @@
+# Déploiement Render (Blueprint) : un seul service Node qui sert l'API et le front PWA
+# sur la même adresse HTTPS. Données dans Supabase. Guide : docs/deploiement-render.md
+services:
+  - type: web
+    name: fierelink
+    runtime: node
+    region: frankfurt # Europe, au plus près de la Corse et de la base Supabase
+    plan: free # passer en "starter" pour éviter la mise en veille (le jour du pitch)
+    branch: main
+    autoDeploy: true
+    buildCommand: npm ci --include=dev && npm run build -w @fierelink/web
+    startCommand: npm run start:demo -w @fierelink/api
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      # Render est derrière un proxy HTTPS : nécessaire pour le cookie Secure et la limite d'essais par IP.
+      - key: TRUST_PROXY
+        value: "1"
+      # Production : pas de comptes de démo (ceux déjà en base sont suspendus au démarrage)…
+      - key: SEED_DEMO
+        value: "0"
+      # …et pas d'identifiants de démo affichés sur l'écran de connexion (lu au build du front).
+      - key: VITE_DEMO_ACCOUNTS
+        value: "0"
+      # Secrets : saisis dans le tableau de bord Render, jamais dans le dépôt.
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
