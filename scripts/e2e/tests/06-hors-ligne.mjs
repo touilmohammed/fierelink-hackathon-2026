@@ -38,17 +38,15 @@ export default async function ({ base, newPage, clickText, shot, wait }) {
   await shot(page, "programme-hors-ligne");
   await page.setOfflineMode(false);
 
-  // Organisateur sans réseau : le PIN ne peut pas être vérifié, on entre avec un avertissement
-  const org = await newPage({ organizerPin: false });
+  // Admin déjà connecté sur cet appareil, puis sans réseau : la session ne peut pas être vérifiée, on entre avec un avertissement
+  const org = await newPage();
   await org.goto(`${base}/#plan`, { waitUntil: "domcontentloaded" });
   await org.waitForFunction(() => !!navigator.serviceWorker.controller, { timeout: 15000 });
   await org.setOfflineMode(true);
   await org.goto(`${base}/#organiser/carte`, { waitUntil: "domcontentloaded" });
   await org.reload({ waitUntil: "domcontentloaded" });
-  await org.waitForSelector(".pin-pad", { timeout: 10000 });
-  for (const d of "2027") await clickText(org, d, ".pin-pad button");
   await org.waitForSelector(".org-panel", { timeout: 10000 });
-  assert.match(await org.$$eval(".org-main .offline", (els) => els.map((e) => e.textContent).join(" | ")), /Serveur injoignable/);
+  await org.waitForFunction(() => [...document.querySelectorAll(".org-main .offline")].some((e) => /le plan reste modifiable/.test(e.textContent)), { timeout: 10000 });
   assert.equal(await org.$$eval(".stand-pin", (e) => e.length), 26, "plan modifiable hors ligne");
   await shot(org, "organisateur-hors-ligne");
   await org.setOfflineMode(false);

@@ -4,7 +4,9 @@ import path from "node:path";
 import { ZodError } from "zod";
 import { MemoryCache, type Cache } from "./lib/cache";
 import { HttpError } from "./lib/http";
-import { pinMatches, rateLimit, securityHeaders } from "./lib/security";
+import { rateLimit, securityHeaders } from "./lib/security";
+import { authRouter, requireRole } from "./modules/auth/router";
+import { createAuthStore, type AuthStore } from "./modules/auth/store";
 import { geoRouter } from "./modules/geo/router";
 import { volunteersRouter } from "./modules/volunteers/router";
 
@@ -14,18 +16,15 @@ export interface AppOptions {
    * un seul processus, un seul port, pour la démo sur téléphone ou un hébergement simple.
    */
   webDist?: string;
-  /** PIN organisateur (sinon ORGANIZER_PIN, sinon le PIN de démo 2027). */
-  organizerPin?: string;
+  /** Comptes (sinon : admin ADMIN_EMAIL / ADMIN_PASSWORD, ou le compte de démo, et deux artisans de démo). */
+  auth?: AuthStore;
   /** Plafonds de la limite de requêtes (tests). */
-  limits?: { volunteerPosts?: number; pinChecks?: number };
+  limits?: { volunteerPosts?: number; logins?: number; signups?: number };
 }
-
-/** PIN de démonstration, affiché dans la documentation : à remplacer par ORGANIZER_PIN hors démo. */
-export const DEMO_ORGANIZER_PIN = "2027";
 
 export function createApp(cache: Cache = new MemoryCache(), opts: AppOptions = {}) {
   const app = express();
-  const pin = opts.organizerPin ?? process.env.ORGANIZER_PIN ?? DEMO_ORGANIZER_PIN;
+  const auth = opts.auth ?? createAuthStore({ adminEmail: process.env.ADMIN_EMAIL, adminPassword: process.env.ADMIN_PASSWORD });
   app.disable("x-powered-by");
   // Derrière un tunnel ou un proxy HTTPS, TRUST_PROXY=1 pour que la limite par IP voie la vraie adresse.
   if (process.env.TRUST_PROXY) app.set("trust proxy", Number(process.env.TRUST_PROXY) || process.env.TRUST_PROXY);
@@ -36,11 +35,10 @@ export function createApp(cache: Cache = new MemoryCache(), opts: AppOptions = {
   // Inscriptions : 60 envois par IP et par 10 minutes (large : un jury peut partager le même Wi-Fi).
   const volunteerPosts = rateLimit({ windowMs: 10 * 60_000, max: opts.limits?.volunteerPosts ?? 60 });
   app.post("/api/volunteers/register", volunteerPosts);
-  app.use("/api/volunteers", volunteersRouter(undefined, pin));
-  // Vérification du PIN : 10 essais par IP et par 10 minutes, contre l'essai systématique des 10 000 codes.
-  app.post("/api/organizer/check", rateLimit({ windowMs: 10 * 60_000, max: opts.limits?.pinChecks ?? 10 }), (req, res) => {
-    res.status(pinMatches(pin, (req.body as { pin?: unknown } | undefined)?.pin) ? 204 : 401).end();
-  });
+  app.use("/api/volunteers", volunteersRouter(undefined, requireRole(auth, "admin")));
+  // LOGIN_RATE_LIMIT : uniquement pour les tests de bout en bout (nombreuses connexions depuis la même machine).
+  const logins = opts.limits?.logins ?? (Number(process.env.LOGIN_RATE_LIMIT) || undefined);
+  app.use("/api", authRouter(auth, { limits: { ...opts.limits, logins } }));
   app.use("/api", (_req, res) => void res.status(404).json({ error: "not_found" }));
 
   if (opts.webDist && existsSync(path.join(opts.webDist, "index.html"))) {

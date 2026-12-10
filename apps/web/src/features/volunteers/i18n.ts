@@ -90,7 +90,38 @@ const co: VolunteerStrings = {
   errGeneric: "Ci hè statu un sbagliu. Verifica l'infurmazione è torna à pruvà.",
 };
 
-export const VOL: Record<Lang, VolunteerStrings> = { fr, en, co };
+const it: VolunteerStrings = {
+  title: "FiereLink · Volontari",
+  back: "← Fiera",
+  offline: "📴 Offline: serve una connessione per inviare un'iscrizione.",
+  joinTitle: "Diventa volontario",
+  joinIntro: "Lascia i tuoi recapiti e le tue disponibilità. Gli organizzatori ti ricontatteranno.",
+  firstName: "Nome",
+  firstNamePh: "Es.: Giulia",
+  lastName: "Cognome",
+  age: "Età",
+  phone: "Telefono",
+  availabilities: "Le tue disponibilità",
+  ageMinTitle: "Età minima: 18 anni",
+  ageMinText: "L'iscrizione come volontario è riservata ai maggiorenni.",
+  submit: "Conferma la mia iscrizione →",
+  submitting: "Invio in corso…",
+  saved: "Iscrizione registrata",
+  confirmed: "✅ Iscrizione confermata",
+  next: "Gli organizzatori hanno ricevuto i tuoi recapiti e le tue disponibilità. Ti contatteranno per i prossimi passi.",
+  returnToFair: "🗺️ Torna alla pianta della fiera",
+  edit: "Modifica la mia iscrizione",
+  resetHelp: "Questa azione cancella il riepilogo su questo dispositivo. Contatta gli organizzatori per correggere un'iscrizione inviata.",
+  errName: "Inserisci da 2 a 80 caratteri.",
+  errAge: "Inserisci un'età tra 18 e 99 anni.",
+  errPhone: "Inserisci un numero di telefono valido.",
+  errAvailability: "Scegli almeno una fascia oraria.",
+  errNetwork: "Impossibile raggiungere il server. Controlla la connessione e riprova.",
+  errTooMany: "Troppe richieste. Riprova tra qualche minuto.",
+  errGeneric: "Si è verificato un errore. Controlla i dati e riprova.",
+};
+
+export const VOL: Record<Lang, VolunteerStrings> = { fr, en, co, it };
 export const slotLabel = (slot: VolunteerTimeSlot, lang: Lang) => SLOT_LABELS[slot][lang];
 
 export function volunteerError(err: unknown, lang: Lang): string {

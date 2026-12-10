@@ -6,6 +6,7 @@
  */
 import type { FairSite, FairWeather, Lang, WeatherDay } from "@fierelink/shared";
 import type { CheckItem } from "./logistics";
+import { localeOf } from "./lib";
 
 export const GUST_WARN = 60; // km/h
 export const GUST_INFO = 40;
@@ -51,6 +52,17 @@ const T = {
     fireSeason: "Situ in furesta d'estate : l'usu di u focu hè regulamentatu è l'accessu à i massicci pò esse limitatu i ghjorni di risicu altu. Verificà u livellu di risicu a vigilia è a mane.",
     calm: "Nisuna alerta di tempu per u periodu.",
   },
+  it: {
+    lastYear: "Stesse date l'anno scorso: ",
+    gustWarn: (v: number, d: string) => `Raffiche fino a ${v} km/h${d}: zavorrare bene i gazebo ed essere pronti a chiuderli se il vento aumenta.`,
+    gustInfo: (v: number, d: string) => `Raffiche fino a ${v} km/h${d}: zavorrare i gazebo.`,
+    heatWarn: (v: number, d: string) => `Caldo intenso, fino a ${v} °C${d}: acqua, ombra e un posto di primo soccorso ben visibile.`,
+    heatInfo: (v: number, d: string) => `Caldo, fino a ${v} °C${d}: prevedere acqua e ombra.`,
+    rain: (d: string) => `Pioggia probabile${d}: ripari per il pubblico, proteggere i collegamenti elettrici.`,
+    fireWarn: (d: string) => `Condizioni favorevoli agli incendi${d} (caldo, aria secca, vento): nessuna fiamma fuori dai banchi cucina previsti, estintori ai banchi cucina, verificare il livello di rischio del giorno presso la prefettura.`,
+    fireSeason: "Sito nel bosco d'estate: l'uso del fuoco è regolamentato e l'accesso ai massicci può essere limitato nei giorni ad alto rischio. Verificare il livello di rischio il giorno prima e la mattina.",
+    calm: "Nessuna allerta meteo per il periodo.",
+  },
 } satisfies Record<Lang, unknown>;
 
 const max = (days: WeatherDay[], f: (d: WeatherDay) => number | null | undefined) => {
@@ -68,7 +80,7 @@ export function weatherAlerts(weather: FairWeather | null | undefined, site: Pic
   const prefix = forecast ? "" : t.lastYear;
   // Jour concerné, seulement en prévision (en repère « l'an dernier », les dates ne sont pas celles de la foire).
   const when = (d: WeatherDay) =>
-    forecast ? ` (${new Date(`${d.date}T12:00:00`).toLocaleDateString(lang === "en" ? "en-GB" : "fr-FR", { weekday: "long", day: "numeric" })})` : "";
+    forecast ? ` (${new Date(`${d.date}T12:00:00`).toLocaleDateString(localeOf(lang), { weekday: "long", day: "numeric" })})` : "";
 
   const gust = max(days, (d) => d.windGustMax);
   if (gust && gust.v >= GUST_WARN) items.push({ id: "gust", level: level("warn"), text: prefix + t.gustWarn(Math.round(gust.v), when(gust.day)) });

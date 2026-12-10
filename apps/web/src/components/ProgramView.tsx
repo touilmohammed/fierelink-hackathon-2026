@@ -8,6 +8,7 @@ import { appUrl } from "../demoFair";
 import { downloadText } from "../export";
 import { PROGRAM_KIND_LABELS, STRINGS } from "../i18n";
 import { icsFileName, programIcs } from "../ics";
+import { hourOf, localeOf } from "../lib";
 
 interface Props {
   items: ProgramItem[];
@@ -19,10 +20,10 @@ interface Props {
   onShow: (item: ProgramItem) => void;
 }
 
-const locale = (lang: Lang) => (lang === "en" ? "en-GB" : "fr-FR");
+const locale = localeOf;
 export const dayLabel = (day: string, lang: Lang) =>
   new Date(`${day}T12:00:00`).toLocaleDateString(locale(lang), { weekday: "long", day: "numeric", month: "long" });
-export const timeLabel = (iso: string, lang: Lang) => (lang === "en" ? iso.slice(11, 16) : iso.slice(11, 16).replace(":", "h"));
+export const timeLabel = (iso: string, lang: Lang) => hourOf(iso.slice(11, 16), lang);
 
 export function ProgramView({ items, sites, fairName, lang: l, now, onShow }: Props) {
   const t = STRINGS[l];

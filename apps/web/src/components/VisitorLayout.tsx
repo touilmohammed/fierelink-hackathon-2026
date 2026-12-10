@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { fairDates } from "../communication";
 import type { DemoFair } from "../demoFair";
 import { ORG, STRINGS } from "../i18n";
+import { PRO } from "../pro/i18n";
 import { UI } from "../uiI18n";
 import { LanguageSelector } from "./LanguageSelector";
 
@@ -42,7 +43,7 @@ export function VisitorLayout({ lang, onLang, fair, tab, onTab, siteId, onSite, 
         </div>
         <div className="top-actions">
           <button type="button" className="org-toggle" onClick={() => onTab(tab === "organize" ? "plan" : "organize")}>
-            {tab === "organize" ? ORG[lang].visitorView : ORG[lang].organizer}
+            {tab === "organize" ? ORG[lang].visitorView : PRO[lang].proTitle}
           </button>
           <button type="button" className="join-cta" onClick={onJoin}>{hasSavedRegistration ? t.myPass : t.volunteerCta}</button>
           <LanguageSelector lang={lang} onLang={onLang} />

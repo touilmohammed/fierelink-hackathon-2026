@@ -1,9 +1,8 @@
 /**
- * Protections du prototype : en-têtes de sécurité, limite de requêtes par adresse IP,
- * code PIN organisateur. Sans dépendance : tout tient en mémoire (un seul processus).
+ * Protections du prototype : en-têtes de sécurité, limite de requêtes par adresse IP.
+ * Sans dépendance : tout tient en mémoire (un seul processus).
  */
 import type { RequestHandler } from "express";
-import { timingSafeEqual } from "node:crypto";
 
 /** Tuiles de la carte : chargées par la page et mises en cache par le service worker. */
 const TILES = "https://tile.openstreetmap.org";
@@ -51,21 +50,5 @@ export function rateLimit({ windowMs, max }: { windowMs: number; max: number }):
       return void res.status(429).json({ error: "too_many_requests", message: "Trop de demandes, réessayez dans quelques minutes." });
     }
     next();
-  };
-}
-
-export const ORGANIZER_PIN_HEADER = "x-organizer-pin";
-
-export function pinMatches(expected: string, given: unknown): boolean {
-  if (typeof given !== "string") return false;
-  const a = Buffer.from(expected), b = Buffer.from(given);
-  return a.length === b.length && timingSafeEqual(a, b);
-}
-
-/** Réservé à l'organisateur : en-tête x-organizer-pin. Prototype, en attendant de vrais comptes (Supabase Auth). */
-export function requireOrganizer(pin: string): RequestHandler {
-  return (req, res, next) => {
-    if (pinMatches(pin, req.get(ORGANIZER_PIN_HEADER))) return next();
-    res.status(401).json({ error: "organizer_pin_required" });
   };
 }

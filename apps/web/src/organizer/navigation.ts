@@ -6,6 +6,7 @@ export const ORGANIZER_SECTIONS = {
   staffing: "#organiser/postes",
   planning: "#organiser/planning",
   team: "#organiser/equipe",
+  artisans: "#organiser/artisans",
 } as const;
 
 export type OrganizerSection = keyof typeof ORGANIZER_SECTIONS;

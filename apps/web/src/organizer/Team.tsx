@@ -2,7 +2,7 @@
  * Équipe & communication : planning des bénévoles du site (prénoms seulement) et messages prêts à envoyer
  * (programme, appel aux bénévoles, appel aux exposants), en français, corse ou anglais.
  */
-import { LANGS, type FairSite, type Lang, type ProgramItem, type VolunteerPlanning } from "@fierelink/shared";
+import { LANGS, planningTotals, type FairSite, type Lang, type ProgramItem, type VolunteerPlanning } from "@fierelink/shared";
 import { useEffect, useRef, useState } from "react";
 import { ApiError, type VolunteerRoster } from "../api";
 import { MESSAGE_KINDS, buildMessage, type MessageKind } from "../communication";
@@ -10,8 +10,9 @@ import { appUrl } from "../demoFair";
 import { downloadText } from "../export";
 import { slotLabel } from "../features/volunteers/i18n";
 import { ORG } from "../i18n";
+import { PRO } from "../pro/i18n";
 import { icsFileName, programIcs } from "../ics";
-import { joinUrl } from "../planning";
+import { joinUrl, planningCsv, siteRows } from "../planning";
 import { copyText, shareOrCopy } from "../share";
 import { Choice } from "./parts";
 import { DataTable } from "../components/DataTable";
@@ -21,6 +22,7 @@ import { STRINGS } from "../i18n";
 import { SHELL } from "./shellI18n";
 
 interface Props {
+  site: FairSite;
   sites: FairSite[];
   fairName: string;
   fairStart: string;
@@ -30,6 +32,7 @@ interface Props {
   planning: { data?: VolunteerPlanning; error?: unknown; loading: boolean };
   roster: { data?: VolunteerRoster; error?: unknown; loading: boolean };
   onRefresh: () => void;
+  onSite: (id: string) => void;
   onPrint: (mode: "printing-planning" | "printing-poster") => void;
   /** Fait défiler jusqu'aux messages (raccourci « Communiquer »). */
   focusMessages?: boolean;
@@ -37,7 +40,7 @@ interface Props {
   lang: Lang;
 }
 
-export function Team({ sites, fairName, fairStart, fairEnd, program, volunteerFairId, planning, roster, onRefresh, onPrint, focusMessages, toast, lang }: Props) {
+export function Team({ site, sites, fairName, fairStart, fairEnd, program, volunteerFairId, planning, roster, onRefresh, onSite, onPrint, focusMessages, toast, lang }: Props) {
   const t = ORG[lang];
   const s = SHELL[lang];
   const d = UI[lang];
@@ -45,6 +48,8 @@ export function Team({ sites, fairName, fairStart, fairEnd, program, volunteerFa
   const [showQr, setShowQr] = useState(false);
   const callLabel = STRINGS[lang].call;
   const volunteerLink = joinUrl(window.location.href, volunteerFairId);
+  const rows = planning.data ? siteRows(planning.data.rows, site.id) : [];
+  const staff = planning.data ? planningTotals(rows) : null;
 
   const messageText = (msg: MessageKind, msgLang: Lang) => buildMessage(msg, {
     fairName, startDate: fairStart, endDate: fairEnd, sites, program,
@@ -99,6 +104,29 @@ export function Team({ sites, fairName, fairStart, fairEnd, program, volunteerFa
         </div>
         {showQr && <div className="qr-box"><QrCode text={volunteerLink} size={160} title={t.shareJoinTitle} /></div>}
       </section>
+      {tab === "roster" && (
+        <section className="panel-card">
+          <header className="panel-head">
+            <h2>{t.volunteersTitle}</h2>
+            {staff && <span className="stat-pill"><strong>{staff.filled}</strong>/{staff.total}</span>}
+          </header>
+          {sites.length > 1 && (
+            <nav className="seg" aria-label={d.site}>
+              {sites.map((item) => <button key={item.id} type="button" className={item.id === site.id ? "on" : ""} aria-pressed={item.id === site.id} onClick={() => onSite(item.id)}>{item.name}</button>)}
+            </nav>
+          )}
+          {Boolean(planning.error) && <p className="error">{planning.error instanceof ApiError && planning.error.status === 401 ? PRO[lang].sessionExpired : t.planningOffline}</p>}
+          {staff && (
+            <>
+              <p className="summary"><strong>{staff.filled}</strong>/{staff.total} {t.spotsFilled} · <strong>{staff.missing}</strong> {t.toFill}</p>
+              <div className="table-actions">
+                <button type="button" className="small-btn secondary" onClick={() => { if (planning.data) downloadText(planningCsv(planning.data.rows, lang), "planning-benevoles.csv"); toast(t.exported); }}>{t.exportPlanning}</button>
+                <button type="button" className="small-btn secondary" onClick={() => onPrint("printing-planning")}>{t.printPlanning}</button>
+              </div>
+            </>
+          )}
+        </section>
+      )}
 
       {tab === "roster" && (
         <section className="panel-card volunteer-roster" aria-labelledby="volunteer-roster-title">
@@ -107,7 +135,7 @@ export function Team({ sites, fairName, fairStart, fairEnd, program, volunteerFa
             <button type="button" className="small-btn secondary" onClick={onRefresh}>{t.refresh}</button>
           </header>
           {roster.loading && <p className="muted" role="status">{STRINGS[lang].loading}</p>}
-          {Boolean(roster.error) && <p className="error" role="alert">{roster.error instanceof ApiError && roster.error.status === 401 ? t.pinWrong : t.planningOffline}</p>}
+          {Boolean(roster.error) && <p className="error" role="alert">{roster.error instanceof ApiError && roster.error.status === 401 ? PRO[lang].sessionExpired : t.planningOffline}</p>}
           {roster.data?.volunteers.length === 0 && <p className="muted">{d.noVolunteers}</p>}
           {Boolean(roster.data?.volunteers.length) && <DataTable label={d.registered} columns={[d.name, d.contacts, d.availability, d.actions]}>
             {roster.data?.volunteers.map((volunteer) => (
@@ -132,7 +160,7 @@ export function Team({ sites, fairName, fairStart, fairEnd, program, volunteerFa
             options={MESSAGE_KINDS.map((k) => ({ value: k, text: { program: t.msgProgram, volunteers: t.msgVolunteers, exhibitors: t.msgExhibitors }[k] }))}
             onChange={(v) => compose(v, msgLang)} />
           <Choice label={t.msgLang} value={msgLang}
-            options={LANGS.map((l) => ({ value: l, text: l === "co" ? "Corsu" : l === "en" ? "English" : "Français" }))}
+            options={LANGS.map((l) => ({ value: l, text: { fr: "Français", co: "Corsu", en: "English", it: "Italiano" }[l] }))}
             onChange={(v) => compose(msg, v)} />
           <label className="field">
             <span className="muted small">{s.generated}</span>

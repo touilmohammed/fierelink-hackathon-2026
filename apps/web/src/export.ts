@@ -10,12 +10,14 @@ const HEADERS: Record<Lang, string[]> = {
   fr: ["N° plan", "Stand", "Exposant", "Catégorie", "Mètres linéaires", "Électricité", "Puissance (W)", "Barnum", "Démonstration", "Latitude", "Longitude"],
   en: ["Map no.", "Stall", "Exhibitor", "Category", "Frontage (m)", "Electricity", "Power (W)", "Gazebo", "Demonstration", "Latitude", "Longitude"],
   co: ["N° pianu", "Bancu", "Espusitore", "Categuria", "Metri lineari", "Elettricità", "Putenza (W)", "Tenda", "Dimustrazione", "Latitudine", "Longitudine"],
+  it: ["N° pianta", "Banco", "Espositore", "Categoria", "Metri lineari", "Elettricità", "Potenza (W)", "Gazebo", "Dimostrazione", "Latitudine", "Longitudine"],
 };
 
 const VALUES: Record<Lang, { none: string; own: string; needed: string }> = {
   fr: { none: "Non", own: "Le sien", needed: "À prêter" },
   en: { none: "No", own: "Brings own", needed: "To lend" },
   co: { none: "Innò", own: "A soia", needed: "Da prestà" },
+  it: { none: "No", own: "Proprio", needed: "Da prestare" },
 };
 
 /** Tri « naturel » des numéros du plan papier : 2 avant 10, « 60/61 » rangé à 60, sans numéro à la fin. */

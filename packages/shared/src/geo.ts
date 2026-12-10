@@ -15,7 +15,7 @@ export const CategoryKey = z.string().regex(/^[a-z0-9-]{2,40}$/);
 
 // ---------- Langues ----------
 
-export const LANGS = ["fr", "co", "en"] as const;
+export const LANGS = ["fr", "co", "en", "it"] as const;
 export type Lang = (typeof LANGS)[number];
 
 /** Libellés traduits. Le corse est optionnel (modèles hors Corse) : repli sur le français. */

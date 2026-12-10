@@ -1,9 +1,9 @@
 // Ouverture internationale : la même application sur une sagra en Sardaigne (foire fictive, ?demo=sagra).
-// Autre modèle (catégories), données en italien, sources hors Corse, postes bénévoles propres,
+// Autre modèle (catégories), données en italien, sources hors Corse, inscriptions bénévoles propres,
 // et aucune interférence avec la Festa (stockage séparé).
 import assert from "node:assert/strict";
 
-export default async function ({ base, newPage, clickText, shot, wait }) {
+export default async function ({ base, newPage, clickText, shot, wait, fetchAs }) {
   const page = await newPage();
   const open = async (url) => { await page.goto(url, { waitUntil: "domcontentloaded" }); await page.reload({ waitUntil: "domcontentloaded" }); };
   await open(`${base}/?demo=sagra#plan`);
@@ -48,27 +48,28 @@ export default async function ({ base, newPage, clickText, shot, wait }) {
   assert.ok((await org.$eval("textarea.message", (e) => e.value)).endsWith(`${base}/join/sagra-barbagia-demo`));
   await shot(org, "organisateur-sagra");
 
-  // Bénévole : postes de la sagra, puis retour au plan de la sagra
+  // Bénévole : inscription rangée sur la sagra, puis retour au plan de la sagra
   await page.bringToFront();
   await open(`${base}/?demo=sagra#plan`);
   await page.waitForSelector(".stand-pin");
   await clickText(page, "Bénévole");
   await page.waitForSelector("#vol-firstname");
-  assert.equal(new URL(page.url()).pathname, "/join/sagra-barbagia-demo");
-  assert.match(await page.$eval(".top", (e) => e.textContent), /Sagra dei Sapori di Barbagia/);
-  await page.type("#vol-lastname", "Manca");
+  assert.match(page.url(), /\/join\/sagra-barbagia-demo\?demo=sagra$/);
+  assert.match(await page.$eval(".top", (e) => e.textContent), /Sagra dei Sapori di Barbagia · 18 et 19 septembre 2027/);
+  await page.type("#vol-lastname", "Piras");
   await page.type("#vol-firstname", "Giulia");
   await page.type("#vol-age", "27");
-  await page.type("#vol-phone", "+39 3331234567");
-  await clickText(page, "Samedi matin");
+  await page.type("#vol-phone", "+39 333 123 4567");
+  await page.evaluate(() => document.querySelector(".chips-grid").querySelectorAll("button")[1].click()); // samedi matin
   await page.click("button[type=submit]");
-  await page.waitForSelector(".pass-card");
-  assert.match(await page.$eval(".pass-card", (e) => e.textContent), /Giulia Manca/);
-  const volunteers = await fetch(`${base}/api/volunteers/sagra-barbagia-demo`, {
-    headers: { "x-organizer-pin": "2027" },
-  }).then((response) => response.json());
-  assert.ok(volunteers.volunteers.some((volunteer) => volunteer.firstName === "Giulia"));
+  await page.waitForSelector(".pass-card", { timeout: 15000 });
+  assert.match(await page.$eval(".pass-card", (e) => e.textContent), /Giulia Piras/);
   await shot(page, "inscription-sagra");
+  // L'inscription est rangée sur la sagra, pas sur la Festa
+  const sagraRoster = await (await fetchAs(`${base}/api/volunteers/sagra-barbagia-demo`)).json();
+  assert.deepEqual(sagraRoster.volunteers.map((v) => v.firstName), ["Giulia"]);
+  const festaRoster = await (await fetchAs(`${base}/api/volunteers/festa-legnu-demo`)).json();
+  assert.equal(festaRoster.volunteers.length, 0);
   await clickText(page, "Retour au plan de la foire");
   await page.waitForSelector(".stand-pin");
   assert.match(page.url(), /\?demo=sagra/);
@@ -81,7 +82,7 @@ export default async function ({ base, newPage, clickText, shot, wait }) {
   assert.equal(await festa.$eval("h1", (e) => e.textContent), "Festa di u Legnu è di a Furesta");
   assert.equal(await festa.$$eval(".stand-pin", (e) => e.length), 26);
 
-  const reset = await fetch(`${base}/api/volunteers/demo/reset`, { method: "POST", headers: { "x-organizer-pin": "2027" } });
+  const reset = await fetchAs(`${base}/api/volunteers/demo/reset`, { method: "POST" });
   assert.equal(reset.status, 204);
   return "16 stands, programme, organisateur hors Corse, bénévole sagra, Festa intacte";
 }

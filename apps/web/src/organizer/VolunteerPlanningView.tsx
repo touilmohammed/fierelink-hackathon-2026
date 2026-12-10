@@ -4,6 +4,7 @@ import { ApiError } from "../api";
 import { DataTable } from "../components/DataTable";
 import { downloadText } from "../export";
 import { ORG, STRINGS } from "../i18n";
+import { PRO } from "../pro/i18n";
 import { SLOT_LABELS, planningCsv, siteRows } from "../planning";
 import { UI } from "../uiI18n";
 
@@ -57,7 +58,7 @@ export function VolunteerPlanningView({ lang, site, sites, planning, mode, onSit
       </div>
       {planning.loading && <p role="status">{STRINGS[lang].loading}</p>}
       {Boolean(planning.error) && <p className="error" role="alert">
-        {planning.error instanceof ApiError && planning.error.status === 401 ? t.pinWrong : t.planningOffline}
+        {planning.error instanceof ApiError && planning.error.status === 401 ? PRO[lang].sessionExpired : t.planningOffline}
       </p>}
       {planning.data && <>
         <p className="summary"><strong>{staff.filled}/{staff.total}</strong> {t.spotsFilled} · <strong>{staff.missing}</strong> {t.toFill}</p>

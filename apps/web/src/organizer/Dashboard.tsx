@@ -7,10 +7,13 @@ import { ORG, STRINGS } from "../i18n";
 import type { CheckItem } from "../logistics";
 import type { FairData } from "../store";
 import { UI } from "../uiI18n";
-import { daysUntil } from "./checks";
+import { daysUntil, fairStatus } from "./checks";
 import type { OrganizerSection } from "./navigation";
 import { SHELL } from "./shellI18n";
 import { TerritoryMap } from "./TerritoryMap";
+import { localeOf } from "../lib";
+
+export type Section = "dashboard" | "map" | "fairs" | "team" | "artisans";
 
 interface Props {
   fair: DemoFair;
@@ -35,8 +38,8 @@ export function Dashboard({ fair, fairs, site, data, roster, planning, checks, t
   const incomplete = planning.data?.rows.filter((row) => row.missing > 0).length ?? 0;
   const warn = checks.filter((check) => check.level === "warn");
   const sorted = sortProgram(data.program);
-  const upcoming = sorted.filter((item) => item.end > toLocalDateTime(now));
-  const agenda = upcoming.length ? upcoming.slice(0, 4) : sorted.slice(-4);
+  const upcomingProgram = sorted.filter((item) => item.end > toLocalDateTime(now));
+  const agenda = upcomingProgram.length ? upcomingProgram.slice(0, 4) : sorted.slice(-4);
   const metrics = [
     { label: d.stands, value: data.stands.length, detail: "" },
     { label: d.program, value: data.program.length, detail: "" },
@@ -44,6 +47,8 @@ export function Dashboard({ fair, fairs, site, data, roster, planning, checks, t
     { label: d.staffing, value: staff ? `${staff.filled}/${staff.total}` : planning.error ? "—" : "…",
       detail: staff ? `${staff.missing} ${t.toFill} · ${incomplete} ${d.incompletePosts(incomplete)}` : planning.error ? t.planningOffline : "" },
   ];
+  const days = daysUntil(fair.startDate, fair.endDate, now);
+  const upcomingFairs = fairs.filter((f) => fairStatus(f.startDate, f.endDate, now) !== "past");
 
   return (
     <main className="section-scroll dash">
@@ -51,7 +56,7 @@ export function Dashboard({ fair, fairs, site, data, roster, planning, checks, t
         <div className="hero-body">
           <h2 className="hero-title">{fair.name}</h2>
           <p className="hero-meta">
-            <span className="countdown">{s.daysLeft(daysUntil(fair.startDate, fair.endDate, now))}</span>
+            <span className="countdown">{s.daysLeft(days)}</span>
             {fairDates(fair.startDate, fair.endDate, lang)} · {fair.sites.map((value) => value.name).join(" · ")}
           </p>
           <div className="hero-actions">
@@ -85,7 +90,7 @@ export function Dashboard({ fair, fairs, site, data, roster, planning, checks, t
         </section>
 
         <section className="panel-card">
-          <header className="panel-head"><h2>{upcoming.length || !sorted.length ? d.upcoming : d.pastProgram}</h2></header>
+          <header className="panel-head"><h2>{upcomingProgram.length || !sorted.length ? d.upcoming : d.pastProgram}</h2></header>
           {agenda.length === 0 ? <p className="muted">{s.noProgram}</p> : (
             <ul className="agenda">
               {agenda.map((item) => (
@@ -98,6 +103,27 @@ export function Dashboard({ fair, fairs, site, data, roster, planning, checks, t
               ))}
             </ul>
           )}
+          <header className="panel-head"><h2>{s.upcoming}</h2></header>
+          <ul className="fair-list">
+            {upcomingFairs.map((f) => {
+              const st = fairStatus(f.startDate, f.endDate, now);
+              return (
+                <li key={f.key} className={f.key === fair.key ? "current" : ""}>
+                  <button onClick={() => f.key === fair.key ? onSection("fairs") : onOpenFair(f)}>
+                    <span className="fair-date">
+                      <strong>{f.startDate.slice(8, 10)}</strong>
+                      <small>{new Date(`${f.startDate}T12:00:00`).toLocaleDateString(localeOf(lang), { month: "short" })}</small>
+                    </span>
+                    <span className="fair-info">
+                      <strong>{f.name}</strong>
+                      <span className="muted small">{f.sites.map((x) => x.name).join(" · ")}</span>
+                    </span>
+                    <span className={`status ${st}`}>{f.key === fair.key ? s.current : st === "live" ? s.statusLive : st === "past" ? s.statusPast : s.statusUpcoming}</span>
+                  </button>
+                </li>
+              );
+              })}
+            </ul>
           <button type="button" className="link" onClick={() => onSection("program")}>{STRINGS[lang].program}</button>
         </section>
 

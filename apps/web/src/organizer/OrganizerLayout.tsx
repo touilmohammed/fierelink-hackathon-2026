@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { Icon } from "../components/Icon";
 import { LanguageSelector } from "../components/LanguageSelector";
 import { ORG } from "../i18n";
+import { PRO } from "../pro/i18n";
 import { UI } from "../uiI18n";
 import { SHELL } from "./shellI18n";
 import type { OrganizerSection } from "./navigation";
@@ -15,11 +16,12 @@ interface Props {
   fairName: string;
   warnings: number;
   onVisitorView: () => void;
-  onLock: () => void;
+  onSignOut: () => void;
+  accountName: string;
   children: ReactNode;
 }
 
-export function OrganizerLayout({ lang, onLang, section, onSection, fairName, warnings, onVisitorView, onLock, children }: Props) {
+export function OrganizerLayout({ lang, onLang, section, onSection, fairName, warnings, onVisitorView, onSignOut, accountName, children }: Props) {
   const d = UI[lang];
   const s = SHELL[lang];
   const labels = {
@@ -30,6 +32,7 @@ export function OrganizerLayout({ lang, onLang, section, onSection, fairName, wa
     staffing: [d.staffing, d.shortStaffing],
     planning: [d.planning, d.shortPlanning],
     team: [d.team, s.navTeamShort],
+    artisans: [PRO[lang].navArtisans, PRO[lang].navArtisans],
   };
   function link(key: OrganizerSection) {
     return (
@@ -58,7 +61,7 @@ export function OrganizerLayout({ lang, onLang, section, onSection, fairName, wa
           {link("dashboard")}
           {link("fairs")}
           <div className="side-nav-heading">{d.fairGroup}</div>
-          {(["program", "map", "staffing", "planning", "team"] as const).map(link)}
+          {(["program", "map", "staffing", "planning", "team", "artisans"] as const).map(link)}
         </nav>
       </aside>
 
@@ -81,7 +84,8 @@ export function OrganizerLayout({ lang, onLang, section, onSection, fairName, wa
             <button type="button" className="org-toggle" onClick={onVisitorView} aria-label={ORG[lang].visitorView}>
               <Icon name="eye" /> <span className="toggle-label">{ORG[lang].visitorView}</span>
             </button>
-            <button type="button" className="org-toggle session-lock" onClick={onLock} title={d.session}>{d.logout}</button>
+            <span className="profile-name">{accountName}</span>
+            <button type="button" className="org-toggle session-lock" onClick={onSignOut} title={PRO[lang].logout}>{PRO[lang].logout}</button>
           </div>
         </header>
         {children}

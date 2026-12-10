@@ -1,4 +1,10 @@
-import { getTemplate, type AccessPoint, type FairWeather, type Lang, type LocalEvent, type TouristIndex } from "@fierelink/shared";
+/**
+ * Centre de contrôle organisateur (admin connecté) : barre latérale, barre du haut (alertes, profil, langue),
+ * et la section ouverte. Sur téléphone, la barre latérale devient une barre d'onglets en bas d'écran.
+ * Liens directs : #organiser (tableau de bord), #organiser/carte, #organiser/foires, #organiser/equipe, #organiser/artisans.
+ */
+import { type Account, type AccessPoint, type FairWeather, type Lang, type LocalEvent, type TouristIndex } from "@fierelink/shared";
+import { getTemplate } from "@fierelink/shared";
 import { useEffect, useMemo, useState } from "react";
 import { api } from "../api";
 import { DEMOS, loadDemoFair, type DemoFair, type DemoKey } from "../demoFair";
@@ -6,6 +12,8 @@ import { useAsync } from "../hooks";
 import { UI } from "../uiI18n";
 import { ORG, STRINGS } from "../i18n";
 import type { FairData, useFairData } from "../store";
+import { PRO } from "../pro/i18n";
+import { Artisans } from "./Artisans";
 import { siteChecks } from "./checks";
 import { Dashboard } from "./Dashboard";
 import { ORGANIZER_SECTIONS, type OrganizerSection } from "./navigation";
@@ -30,17 +38,19 @@ interface Props {
   tourist: TouristIndex | null;
   now: Date;
   online: boolean;
-  /** Entré sans pouvoir vérifier le code (serveur injoignable). */
-  offlineUnlock: boolean;
+  /** Admin connecté. */
+  account: Account;
+  /** Session non confirmée par le serveur (hors ligne). */
+  unverified: boolean;
+  onSignOut: () => void;
   lang: Lang;
   onLang: (l: Lang) => void;
   section: OrganizerSection;
   onSection: (section: OrganizerSection) => void;
-  onLock: () => void;
   onVisitorView: () => void;
 }
 
-export function OrganizerApp({ fair, data, store, siteId, onSite, access, accessFailed, weather, events, tourist, now, online, offlineUnlock, lang, onLang, section, onSection, onLock, onVisitorView }: Props) {
+export function OrganizerApp({ fair, data, store, siteId, onSite, access, accessFailed, weather, events, tourist, now, online, account, unverified, lang, onLang, section, onSection, onSignOut, onVisitorView }: Props) {
   const t = ORG[lang];
   const [teamFocus, setTeamFocus] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
@@ -78,7 +88,7 @@ export function OrganizerApp({ fair, data, store, siteId, onSite, access, access
     return () => window.removeEventListener("afterprint", after);
   }, []);
 
-  /** Autre foire : rechargement sur sa démo (?demo=…), le code PIN reste valable dans l'onglet. */
+  /** Autre foire : rechargement sur sa démo (?demo=…), la session reste valide. */
   const openFair = (f: DemoFair) => {
     const u = new URL("/", window.location.href);
     if (f.key !== "festa") u.searchParams.set("demo", f.key);
@@ -89,9 +99,9 @@ export function OrganizerApp({ fair, data, store, siteId, onSite, access, access
 
   return (
     <OrganizerLayout lang={lang} onLang={onLang} section={section} onSection={setSection}
-      fairName={fair.name} warnings={warnCount} onVisitorView={onVisitorView} onLock={onLock}>
+      fairName={fair.name} warnings={warnCount} onVisitorView={onVisitorView} onSignOut={onSignOut} accountName={account.name}>
         {!online && <div className="offline" role="status">{STRINGS[lang].offline}</div>}
-        {offlineUnlock && <div className="offline" role="status">{t.pinOffline}</div>}
+        {unverified && <div className="offline" role="status">📴 {PRO[lang].offlineSession}</div>}
         {toast && <div className="toast shell-toast" role="status">{toast}</div>}
 
         {section === "dashboard" && (
@@ -150,11 +160,13 @@ export function OrganizerApp({ fair, data, store, siteId, onSite, access, access
         )}
 
         {section === "team" && (
-          <Team sites={fair.sites} fairName={fair.name} fairStart={fair.startDate} fairEnd={fair.endDate} program={data.program}
+          <Team site={site} sites={fair.sites} fairName={fair.name} fairStart={fair.startDate} fairEnd={fair.endDate} program={data.program}
             volunteerFairId={fair.volunteerFairId} planning={planning} roster={roster}
-            onRefresh={refreshPlanning} onPrint={printAs}
+            onRefresh={refreshPlanning} onSite={onSite} onPrint={printAs}
             focusMessages={teamFocus} toast={setToast} lang={lang} />
         )}
+
+        {section === "artisans" && <Artisans lang={lang} toast={setToast} />}
 
         {planning.data && <PrintPlanning rows={planning.data.rows} lang={lang} />}
         <PrintPoster fairName={fair.name} fairStart={fair.startDate} fairEnd={fair.endDate} sites={fair.sites} program={data.program} lang={lang} />
