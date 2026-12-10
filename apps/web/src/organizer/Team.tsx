@@ -2,9 +2,9 @@
  * Équipe & communication : planning des bénévoles du site (prénoms seulement) et messages prêts à envoyer
  * (programme, appel aux bénévoles, appel aux exposants), en français, corse ou anglais.
  */
-import { LANGS, planningTotals, type FairSite, type Lang, type ProgramItem, type VolunteerPlanning } from "@fierelink/shared";
+import { LANGS, planningTotals, type FairSite, type Lang, type ProgramItem, type VolunteerPlanning, type VolunteerRoster } from "@fierelink/shared";
 import { useEffect, useRef, useState } from "react";
-import { ApiError, type VolunteerRoster } from "../api";
+import { ApiError } from "../api";
 import { MESSAGE_KINDS, buildMessage, type MessageKind } from "../communication";
 import { appUrl } from "../demoFair";
 import { downloadText } from "../export";
@@ -130,6 +130,9 @@ export function Team({ site, sites, fairName, fairStart, fairEnd, program, volun
                   <span className="muted small">{volunteer.age}</span>
                 </div>
                 <div className="small">{volunteer.phone}</div>
+                {volunteer.mission && (
+                  <div className="small">🎯 {volunteer.mission.title} · {volunteer.mission.zone} · {slotLabel(volunteer.mission.timeSlot, lang)}</div>
+                )}
                 <div className="chips chips-grid">
                   {volunteer.availabilities.map((slot) => (
                     <span key={slot} className="slot-badge">{slotLabel(slot, lang)}</span>
