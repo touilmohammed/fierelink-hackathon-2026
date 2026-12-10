@@ -51,7 +51,9 @@ export const ZONE_COLORS: Record<ZoneType, string> = {
 /** Lien visiteur vers le plan d'un site (encodé dans le QR code de l'affiche). */
 export function visitorUrl(base: string, siteId: string): string {
   const u = new URL(base);
+  const demo = u.searchParams.get("demo"); // foire de démo choisie (?demo=sagra) : à garder
   u.search = "";
+  if (demo) u.searchParams.set("demo", demo);
   u.searchParams.set("site", siteId);
   u.hash = "plan";
   return u.toString();

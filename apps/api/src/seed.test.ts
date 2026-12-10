@@ -1,10 +1,17 @@
-/** Vérifie que le jeu de démo reste cohérent avec les schémas et le modèle de foire. */
-import { FOIRE_RURALE_CORSE, FairSiteInputSchema, StandInputSchema, ZoneInputSchema, getTemplate } from "@fierelink/shared";
+/** Vérifie que les jeux de démo restent cohérents avec les schémas et leur modèle de foire. */
+import { FairSiteInputSchema, StandInputSchema, ZoneInputSchema, getTemplate } from "@fierelink/shared";
 import { describe, expect, it } from "vitest";
-import seed from "../../../supabase/seed/demo-festa-legnu.json";
+import festa from "../../../supabase/seed/demo-festa-legnu.json";
+import sagra from "../../../supabase/seed/demo-sagra-barbagia.json";
 import { haversineM } from "./lib/geo";
 
-describe("seed démo Festa di u Legnu", () => {
+type Seed = typeof festa;
+const SEEDS: [string, Seed, string][] = [
+  ["Festa di u Legnu (Corse)", festa, "foire-rurale-corse"],
+  ["Sagra dei Sapori di Barbagia (Sardaigne, fictive)", sagra as unknown as Seed, "sagra"],
+];
+
+describe.each(SEEDS)("seed démo %s", (_name, seed, templateId) => {
   const sites = seed.sites.map((s) => ({ ...FairSiteInputSchema.parse(s), id: s.id }));
 
   it("valide stands et zones avec les schémas partagés", () => {
@@ -12,15 +19,18 @@ describe("seed démo Festa di u Legnu", () => {
     for (const z of seed.zones) expect(() => ZoneInputSchema.parse(z)).not.toThrow();
   });
 
-  it("n'utilise que des catégories du modèle", () => {
-    expect(getTemplate(seed.fair.templateId)).toBe(FOIRE_RURALE_CORSE);
-    const keys = new Set(FOIRE_RURALE_CORSE.categories.map((c) => c.key));
+  it("n'utilise que des catégories et des zones du modèle", () => {
+    const template = getTemplate(seed.fair.templateId)!;
+    expect(template.id).toBe(templateId);
+    const keys = new Set(template.categories.map((c) => c.key));
     expect(seed.stands.filter((s) => !keys.has(s.category))).toEqual([]);
+    expect(seed.zones.filter((z) => !template.zoneTypes.includes(z.type as never))).toEqual([]);
   });
 
   it("a des emplacements uniques par site et des stands proches de leur site", () => {
     for (const site of sites) {
       const stands = seed.stands.filter((s) => s.siteId === site.id);
+      expect(stands.length).toBeGreaterThan(0);
       expect(new Set(stands.map((s) => s.slot)).size).toBe(stands.length);
       for (const s of stands) expect(haversineM(site, s)).toBeLessThan(300);
     }
@@ -39,6 +49,11 @@ describe("seed démo Festa di u Legnu", () => {
   it("ne contient aucune donnée personnelle", () => {
     const text = JSON.stringify(seed);
     expect(seed.stands.every((s) => s.exhibitor === null)).toBe(true);
-    expect(text).not.toMatch(/@|\b0[67](\s?\d{2}){4}\b|\b\d{14}\b/); // e-mail, portable, SIRET
+    expect(text).not.toMatch(/@|\b0[67](\s?\d{2}){4}\b|\b\d{14}\b|\+39/); // e-mail, portable, SIRET, téléphone italien
   });
+});
+
+it("les deux foires n'ont aucun identifiant de site en commun", () => {
+  const ids = (s: Seed) => new Set(s.sites.map((x) => x.id));
+  expect([...ids(festa)].filter((id) => ids(sagra as unknown as Seed).has(id))).toEqual([]);
 });

@@ -1,0 +1,437 @@
+{
+  "_note": "Foire de démonstration FICTIVE (aucun événement réel) : montre FiereLink sur une sagra italienne, dans un vrai village de Sardaigne (Fonni). Emplacements des stands calculés le long du Corso Vittorio Emanuele III (géométrie OpenStreetMap, ODbL) ; places et parkings issus d'OSM. Aucun exposant ni contact réel.",
+  "fair": {
+    "name": "Sagra dei Sapori di Barbagia",
+    "edition": 1,
+    "startDate": "2027-09-18",
+    "endDate": "2027-09-19",
+    "templateId": "sagra",
+    "organizer": "Comitato organizzatore (fittizio)",
+    "expectedAttendance": null,
+    "rules": [
+      "Veicoli vietati sul corso dalle 9",
+      "Gazebo zavorrati obbligatori",
+      "Montaggio venerdì 16-19 o sabato 7-9",
+      "Raccolta differenziata a fine giornata"
+    ]
+  },
+  "sites": [
+    {
+      "id": "00000000-0000-4000-8000-000000000003",
+      "name": "Fonni — centro storico",
+      "lat": 40.11934,
+      "lng": 9.25326,
+      "zoom": 18,
+      "forest": false
+    }
+  ],
+  "stands": [
+    {
+      "siteId": "00000000-0000-4000-8000-000000000003",
+      "slot": "1",
+      "name": "Accoglienza e informazioni",
+      "category": "artigianato",
+      "lat": 40.120234,
+      "lng": 9.252535,
+      "exhibitor": null,
+      "description": null,
+      "linearMeters": 3,
+      "electricity": "none",
+      "powerW": null,
+      "barnum": "own",
+      "demonstration": null
+    },
+    {
+      "siteId": "00000000-0000-4000-8000-000000000003",
+      "slot": "2",
+      "name": "Culurgiones fatti a mano",
+      "category": "piatti-tipici",
+      "lat": 40.120353,
+      "lng": 9.252741,
+      "exhibitor": null,
+      "description": null,
+      "linearMeters": 6,
+      "electricity": "220v",
+      "powerW": 2000,
+      "barnum": "own",
+      "demonstration": "Preparazione dei culurgiones"
+    },
+    {
+      "siteId": "00000000-0000-4000-8000-000000000003",
+      "slot": "3",
+      "name": "Pane carasau e guttiau",
+      "category": "piatti-tipici",
+      "lat": 40.120252,
+      "lng": 9.252962,
+      "exhibitor": null,
+      "description": null,
+      "linearMeters": 6,
+      "electricity": "220v",
+      "powerW": 2000,
+      "barnum": "own",
+      "demonstration": "Cottura del pane carasau nel forno a legna"
+    },
+    {
+      "siteId": "00000000-0000-4000-8000-000000000003",
+      "slot": "4",
+      "name": "Formaggi di pecora",
+      "category": "prodotti",
+      "lat": 40.120298,
+      "lng": 9.253225,
+      "exhibitor": null,
+      "description": null,
+      "linearMeters": 6,
+      "electricity": "220v",
+      "powerW": 2000,
+      "barnum": "own",
+      "demonstration": null
+    },
+    {
+      "siteId": "00000000-0000-4000-8000-000000000003",
+      "slot": "5",
+      "name": "Vini del Mandrolisai",
+      "category": "vini",
+      "lat": 40.120104,
+      "lng": 9.253192,
+      "exhibitor": null,
+      "description": null,
+      "linearMeters": 6,
+      "electricity": "none",
+      "powerW": null,
+      "barnum": "needed",
+      "demonstration": "Degustazione guidata"
+    },
+    {
+      "siteId": "00000000-0000-4000-8000-000000000003",
+      "slot": "6",
+      "name": "Miele di corbezzolo",
+      "category": "prodotti",
+      "lat": 40.119964,
+      "lng": 9.253366,
+      "exhibitor": null,
+      "description": null,
+      "linearMeters": 3,
+      "electricity": "none",
+      "powerW": null,
+      "barnum": "needed",
+      "demonstration": null
+    },
+    {
+      "siteId": "00000000-0000-4000-8000-000000000003",
+      "slot": "7",
+      "name": "Coltelli artigianali",
+      "category": "artigianato",
+      "lat": 40.119799,
+      "lng": 9.253224,
+      "exhibitor": null,
+      "description": null,
+      "linearMeters": 3,
+      "electricity": "none",
+      "powerW": null,
+      "barnum": "own",
+      "demonstration": "Forgiatura di una lama"
+    },
+    {
+      "siteId": "00000000-0000-4000-8000-000000000003",
+      "slot": "8",
+      "name": "Tessitura tradizionale",
+      "category": "artigianato",
+      "lat": 40.119638,
+      "lng": 9.253368,
+      "exhibitor": null,
+      "description": null,
+      "linearMeters": 6,
+      "electricity": "none",
+      "powerW": null,
+      "barnum": "needed",
+      "demonstration": "Telaio a mano"
+    },
+    {
+      "siteId": "00000000-0000-4000-8000-000000000003",
+      "slot": "9",
+      "name": "Salumi di montagna",
+      "category": "prodotti",
+      "lat": 40.119458,
+      "lng": 9.253274,
+      "exhibitor": null,
+      "description": null,
+      "linearMeters": 6,
+      "electricity": "220v",
+      "powerW": 2000,
+      "barnum": "own",
+      "demonstration": null
+    },
+    {
+      "siteId": "00000000-0000-4000-8000-000000000003",
+      "slot": "10",
+      "name": "Seadas e dolci sardi",
+      "category": "piatti-tipici",
+      "lat": 40.119339,
+      "lng": 9.253485,
+      "exhibitor": null,
+      "description": null,
+      "linearMeters": 6,
+      "electricity": "220v",
+      "powerW": 2000,
+      "barnum": "own",
+      "demonstration": null
+    },
+    {
+      "siteId": "00000000-0000-4000-8000-000000000003",
+      "slot": "11",
+      "name": "Intaglio del legno",
+      "category": "artigianato",
+      "lat": 40.119147,
+      "lng": 9.253426,
+      "exhibitor": null,
+      "description": null,
+      "linearMeters": 6,
+      "electricity": "none",
+      "powerW": null,
+      "barnum": "needed",
+      "demonstration": "Intaglio di una maschera in legno"
+    },
+    {
+      "siteId": "00000000-0000-4000-8000-000000000003",
+      "slot": "12",
+      "name": "Cannonau e vini di montagna",
+      "category": "vini",
+      "lat": 40.119065,
+      "lng": 9.253677,
+      "exhibitor": null,
+      "description": null,
+      "linearMeters": 6,
+      "electricity": "none",
+      "powerW": null,
+      "barnum": "needed",
+      "demonstration": null
+    },
+    {
+      "siteId": "00000000-0000-4000-8000-000000000003",
+      "slot": "13",
+      "name": "Torrone artigianale",
+      "category": "prodotti",
+      "lat": 40.118869,
+      "lng": 9.253692,
+      "exhibitor": null,
+      "description": null,
+      "linearMeters": 3,
+      "electricity": "none",
+      "powerW": null,
+      "barnum": "own",
+      "demonstration": null
+    },
+    {
+      "siteId": "00000000-0000-4000-8000-000000000003",
+      "slot": "14",
+      "name": "Canto a tenore",
+      "category": "musica",
+      "lat": 40.1188,
+      "lng": 9.253934,
+      "exhibitor": null,
+      "description": null,
+      "linearMeters": 6,
+      "electricity": "none",
+      "powerW": null,
+      "barnum": "none",
+      "demonstration": null
+    },
+    {
+      "siteId": "00000000-0000-4000-8000-000000000003",
+      "slot": "15",
+      "name": "Erbe e liquori di mirto",
+      "category": "prodotti",
+      "lat": 40.118608,
+      "lng": 9.253842,
+      "exhibitor": null,
+      "description": null,
+      "linearMeters": 3,
+      "electricity": "none",
+      "powerW": null,
+      "barnum": "needed",
+      "demonstration": null
+    },
+    {
+      "siteId": "00000000-0000-4000-8000-000000000003",
+      "slot": "16",
+      "name": "Porchetto e arrosti",
+      "category": "piatti-tipici",
+      "lat": 40.11844,
+      "lng": 9.253977,
+      "exhibitor": null,
+      "description": null,
+      "linearMeters": 9,
+      "electricity": "380v",
+      "powerW": 6000,
+      "barnum": "own",
+      "demonstration": null
+    }
+  ],
+  "zones": [
+    {
+      "siteId": "00000000-0000-4000-8000-000000000003",
+      "type": "accueil",
+      "label": "Accoglienza (Municipio)",
+      "shape": {
+        "kind": "circle",
+        "lat": 40.119896000000004,
+        "lng": 9.252366,
+        "radiusM": 8
+      }
+    },
+    {
+      "siteId": "00000000-0000-4000-8000-000000000003",
+      "type": "concerts",
+      "label": "Piazza Italia : canti e balli",
+      "shape": {
+        "kind": "circle",
+        "lat": 40.118241,
+        "lng": 9.254036,
+        "radiusM": 14
+      }
+    },
+    {
+      "siteId": "00000000-0000-4000-8000-000000000003",
+      "type": "cuisine",
+      "label": "Piazza Europa : cucina comune",
+      "shape": {
+        "kind": "circle",
+        "lat": 40.118366,
+        "lng": 9.250694,
+        "radiusM": 14
+      }
+    },
+    {
+      "siteId": "00000000-0000-4000-8000-000000000003",
+      "type": "bar",
+      "label": "Bar della Pro Loco",
+      "shape": {
+        "kind": "circle",
+        "lat": 40.118361,
+        "lng": 9.253915999999998,
+        "radiusM": 6
+      }
+    },
+    {
+      "siteId": "00000000-0000-4000-8000-000000000003",
+      "type": "parking",
+      "label": "Parcheggio Piazza Matteotti",
+      "shape": {
+        "kind": "circle",
+        "lat": 40.120029,
+        "lng": 9.254295,
+        "radiusM": 15
+      }
+    },
+    {
+      "siteId": "00000000-0000-4000-8000-000000000003",
+      "type": "parking",
+      "label": "Parcheggio Piazza Fratelli Cairoli",
+      "shape": {
+        "kind": "circle",
+        "lat": 40.119416,
+        "lng": 9.253832,
+        "radiusM": 10
+      }
+    }
+  ],
+  "programNote": "Programme fictif construit pour la démo.",
+  "program": [
+    {
+      "siteId": "00000000-0000-4000-8000-000000000003",
+      "kind": "ceremonie",
+      "start": "2027-09-18T10:00",
+      "end": "2027-09-18T10:30",
+      "title": "Apertura della sagra",
+      "zoneType": "accueil"
+    },
+    {
+      "siteId": "00000000-0000-4000-8000-000000000003",
+      "kind": "demonstration",
+      "start": "2027-09-18T10:30",
+      "end": "2027-09-18T12:00",
+      "title": "Cottura del pane carasau",
+      "standSlot": "3"
+    },
+    {
+      "siteId": "00000000-0000-4000-8000-000000000003",
+      "kind": "demonstration",
+      "start": "2027-09-18T11:00",
+      "end": "2027-09-18T12:00",
+      "title": "Forgiatura di una lama",
+      "standSlot": "7"
+    },
+    {
+      "siteId": "00000000-0000-4000-8000-000000000003",
+      "kind": "repas",
+      "start": "2027-09-18T12:30",
+      "end": "2027-09-18T14:30",
+      "title": "Pranzo in piazza",
+      "zoneType": "cuisine"
+    },
+    {
+      "siteId": "00000000-0000-4000-8000-000000000003",
+      "kind": "demonstration",
+      "start": "2027-09-18T15:00",
+      "end": "2027-09-18T16:30",
+      "title": "Preparazione dei culurgiones",
+      "standSlot": "2"
+    },
+    {
+      "siteId": "00000000-0000-4000-8000-000000000003",
+      "kind": "animation",
+      "start": "2027-09-18T17:00",
+      "end": "2027-09-18T18:00",
+      "title": "Degustazione guidata di vini",
+      "standSlot": "5"
+    },
+    {
+      "siteId": "00000000-0000-4000-8000-000000000003",
+      "kind": "concert",
+      "start": "2027-09-18T21:00",
+      "end": "2027-09-18T23:00",
+      "title": "Canto a tenore e ballo sardo",
+      "zoneType": "concerts"
+    },
+    {
+      "siteId": "00000000-0000-4000-8000-000000000003",
+      "kind": "demonstration",
+      "start": "2027-09-19T10:30",
+      "end": "2027-09-19T12:00",
+      "title": "Intaglio di una maschera in legno",
+      "standSlot": "11"
+    },
+    {
+      "siteId": "00000000-0000-4000-8000-000000000003",
+      "kind": "demonstration",
+      "start": "2027-09-19T11:00",
+      "end": "2027-09-19T12:00",
+      "title": "Telaio a mano",
+      "standSlot": "8"
+    },
+    {
+      "siteId": "00000000-0000-4000-8000-000000000003",
+      "kind": "repas",
+      "start": "2027-09-19T12:30",
+      "end": "2027-09-19T14:30",
+      "title": "Pranzo della domenica",
+      "zoneType": "cuisine"
+    },
+    {
+      "siteId": "00000000-0000-4000-8000-000000000003",
+      "kind": "concert",
+      "start": "2027-09-19T16:00",
+      "end": "2027-09-19T17:30",
+      "title": "Launeddas e organetto",
+      "zoneType": "concerts"
+    },
+    {
+      "siteId": "00000000-0000-4000-8000-000000000003",
+      "kind": "ceremonie",
+      "start": "2027-09-19T18:00",
+      "end": "2027-09-19T18:30",
+      "title": "Chiusura della sagra",
+      "zoneType": "accueil"
+    }
+  ]
+}

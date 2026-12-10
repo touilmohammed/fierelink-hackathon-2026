@@ -12,7 +12,8 @@ import {
   type VolunteerProfile,
   type VolunteerProfileInput,
 } from "@fierelink/shared";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { demoKeyForVolunteerFair, loadDemoFair } from "../../demoFair";
 import { api } from "../../api";
 import { useOnline } from "../../hooks";
 import { VOL, volunteerError } from "./i18n";
@@ -63,6 +64,7 @@ export function clearSavedVolunteerPass(): void {
 
 export function VolunteerJoinFlow({ fairId, onBackToFair, lang, onLang }: Props) {
   const t = VOL[lang];
+  const fair = useMemo(() => loadDemoFair(demoKeyForVolunteerFair(fairId)), [fairId]);
   const online = useOnline();
   const [savedPass, setSavedPass] = useState<VolunteerPass | null>(() => loadSavedPass());
   const [step, setStep] = useState<Step>(() => (loadSavedPass() ? 3 : 1));
@@ -144,7 +146,7 @@ export function VolunteerJoinFlow({ fairId, onBackToFair, lang, onLang }: Props)
       <header className="top">
         <div>
           <h1>{t.title}</h1>
-          <p className="muted small">Festa di u Legnu · Vezzani & Padula</p>
+          <p className="muted small">{fair.name} · {fair.sites.map((s) => s.name.split(" — ")[0].split(" (")[0]).join(" & ")}</p>
         </div>
         <div className="top-actions">
           <button type="button" className="back-btn" onClick={() => onBackToFair()}>

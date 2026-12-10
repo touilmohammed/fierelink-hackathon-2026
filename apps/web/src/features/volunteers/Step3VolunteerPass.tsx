@@ -5,7 +5,7 @@
 import type { Lang, VolunteerPass } from "@fierelink/shared";
 import { useMemo } from "react";
 import { FairMapView } from "../../components/FairMapView";
-import { loadDemoFair } from "../../demoFair";
+import { demoKeyForVolunteerFair, loadDemoFair } from "../../demoFair";
 import { directionsUrl } from "../../lib";
 import { SKILL_LABELS, VOL, slotLabel } from "./i18n";
 
@@ -19,7 +19,7 @@ interface Props {
 export function Step3VolunteerPass({ pass, lang, onOpenMap, onReset }: Props) {
   const t = VOL[lang];
   const { volunteer, assignment, shift } = pass;
-  const fair = useMemo(loadDemoFair, []);
+  const fair = useMemo(() => loadDemoFair(demoKeyForVolunteerFair(shift.fairId)), [shift.fairId]);
   const site = fair.sites.find((s) => s.id === shift.siteId) ?? fair.sites[0];
   const siteStands = fair.stands.filter((s) => s.siteId === site.id);
 

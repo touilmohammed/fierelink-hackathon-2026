@@ -13,7 +13,9 @@ export interface VolunteerStore {
   matchesByVolunteerId: Map<string, ShiftMatch[]>;
 }
 
-export const BASE_DEMO_SHIFTS: Shift[] = seedData.shifts as Shift[];
+const SEED_SHIFTS: Shift[] = seedData.shifts as Shift[];
+/** Créneaux de la foire de démo principale (Festa di u Legnu), recopiés pour une foire inconnue. */
+export const BASE_DEMO_SHIFTS: Shift[] = SEED_SHIFTS.filter((s) => s.fairId === "festa-legnu-demo");
 
 export function createVolunteerStore(): VolunteerStore {
   return {
@@ -32,12 +34,14 @@ export function resetVolunteerStore(store: VolunteerStore): void {
   store.matchesByVolunteerId.clear();
 }
 
-/** Retourne les créneaux d'une foire (clone les créneaux démo Festa di u Legnu si inconnue). */
+/** Retourne les créneaux d'une foire : ceux du jeu de démo s'il en a, sinon une copie des créneaux de la Festa. */
 export function getOrInitFairShifts(store: VolunteerStore, fairId: string): Shift[] {
   const existing = store.shiftsByFair.get(fairId);
   if (existing) return existing;
 
-  const cloned: Shift[] = BASE_DEMO_SHIFTS.map((s) => ({
+  // Foire du jeu de démo (Festa, Sagra…) : ses propres postes ; sinon, copie de ceux de la Festa.
+  const own = SEED_SHIFTS.filter((s) => s.fairId === fairId);
+  const cloned: Shift[] = (own.length > 0 ? own : BASE_DEMO_SHIFTS).map((s) => ({
     ...s,
     fairId,
     tags: [...s.tags],

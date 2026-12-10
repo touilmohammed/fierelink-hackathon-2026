@@ -14,9 +14,10 @@ export interface FairData {
   program: ProgramItem[];
 }
 
-const KEY = "fierelink:demo:v1";
+/** Clé de stockage par foire de démo (la Festa garde la clé d'origine : rien n'est perdu). */
+export const storageKey = (demo: string) => (demo === "festa" ? "fierelink:demo:v1" : `fierelink:demo:${demo}:v1`);
 
-function load(): FairData | null {
+function load(KEY: string): FairData | null {
   try {
     const raw = localStorage.getItem(KEY);
     return raw ? (JSON.parse(raw) as FairData) : null;
@@ -25,7 +26,7 @@ function load(): FairData | null {
   }
 }
 
-function save(data: FairData): boolean {
+function save(KEY: string, data: FairData): boolean {
   try {
     localStorage.setItem(KEY, JSON.stringify(data));
     return true;
@@ -37,10 +38,10 @@ function save(data: FairData): boolean {
 const upsert = <T extends { id: string }>(list: T[], item: T) =>
   list.some((x) => x.id === item.id) ? list.map((x) => (x.id === item.id ? item : x)) : [...list, item];
 
-export function useFairData(initial: () => FairData) {
+export function useFairData(initial: () => FairData, KEY = storageKey("festa")) {
   // Données enregistrées avant l'ajout du programme : on complète avec le programme de départ.
   const [data, setData] = useState<FairData>(() => {
-    const saved = load();
+    const saved = load(KEY);
     return saved ? { ...saved, program: saved.program ?? initial().program } : initial();
   });
   const [saveFailed, setSaveFailed] = useState(false);
@@ -51,12 +52,12 @@ export function useFairData(initial: () => FairData) {
     };
     window.addEventListener("storage", onStorage);
     return () => window.removeEventListener("storage", onStorage);
-  }, [initial]);
+  }, [initial, KEY]);
 
   const commit = useCallback((fn: (d: FairData) => FairData) => {
     setData((prev) => {
       const next = fn(prev);
-      setSaveFailed(!save(next));
+      setSaveFailed(!save(KEY, next));
       return next;
     });
   }, []);

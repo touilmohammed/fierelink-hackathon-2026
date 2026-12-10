@@ -63,7 +63,8 @@ export function geoRouter(cache: Cache): Router {
 
   r.get("/events", async (req, res) => {
     const q = EventsQuery.parse(req.query);
-    if (!isInCorsica(q)) return void res.json([]); // agenda régional uniquement pour l'instant
+    // Agenda régional (OpenAgenda Corse) : ailleurs, on ne sait pas, plutôt que « aucun événement ».
+    if (!isInCorsica(q)) return void res.status(404).json({ error: "region_not_supported" });
     const from = q.from ?? new Date().toISOString().slice(0, 10);
     // Sans date explicite, clé stable ("today") : l'instantané de démo reste utilisable les jours suivants.
     const key = `events:${round(q.lat)},${round(q.lng)}:${q.radius}:${q.from ?? "today"}`;
