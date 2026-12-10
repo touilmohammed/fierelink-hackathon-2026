@@ -5,6 +5,14 @@ import { Icon } from "../components/Icon";
 import { AppearanceControls } from "../components/AppearanceControls";
 import { PRO, proError } from "./i18n";
 
+/**
+ * Identifiants de démo affichés sous le formulaire. En production (VITE_DEMO_ACCOUNTS=0 au build),
+ * la condition est connue à la compilation : les identifiants ne figurent même pas dans le code envoyé.
+ */
+const DEMO_ACCOUNTS = import.meta.env.VITE_DEMO_ACCOUNTS !== "0"
+  ? { admin: "admin@fierelink.demo / FiereLink2027", artisan: "artisan@fierelink.demo / Artisan2027" }
+  : null;
+
 interface Props {
   lang: Lang;
   onLang: (lang: Lang) => void;
