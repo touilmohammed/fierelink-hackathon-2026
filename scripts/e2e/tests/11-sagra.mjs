@@ -1,5 +1,5 @@
 // Ouverture internationale : la même application sur une sagra en Sardaigne (foire fictive, ?demo=sagra).
-// Autre modèle (catégories), données en italien, sources hors Corse, postes bénévoles propres,
+// Autre modèle (catégories), données en italien, sources hors Corse, inscriptions bénévoles propres,
 // et aucune interférence avec la Festa (stockage séparé).
 import assert from "node:assert/strict";
 
@@ -48,7 +48,7 @@ export default async function ({ base, newPage, clickText, shot, wait }) {
   assert.ok((await org.$eval("textarea.message", (e) => e.value)).endsWith(`${base}/join/sagra-barbagia-demo`));
   await shot(org, "organisateur-sagra");
 
-  // Bénévole : postes de la sagra, puis retour au plan de la sagra
+  // Bénévole : inscription rangée sur la sagra, puis retour au plan de la sagra
   await page.bringToFront();
   await open(`${base}/?demo=sagra#plan`);
   await page.waitForSelector(".stand-pin");
@@ -56,23 +56,21 @@ export default async function ({ base, newPage, clickText, shot, wait }) {
   await page.waitForSelector("#vol-firstname");
   assert.match(page.url(), /\/join\/sagra-barbagia-demo$/);
   assert.match(await page.$eval(".top", (e) => e.textContent), /Sagra dei Sapori di Barbagia · Fonni/);
+  await page.type("#vol-lastname", "Piras");
   await page.type("#vol-firstname", "Giulia");
-  await page.type("#vol-lastname", "Santoni");
-  await page.type("#vol-phone", "06 12 34 56 78");
   await page.type("#vol-age", "27");
-  await page.evaluate(() => {
-    const g = (i) => [...document.querySelectorAll(".chips-grid")[i].querySelectorAll("button")];
-    g(0)[0].click(); // accueil
-    g(1)[1].click(); // samedi matin
-  });
+  await page.type("#vol-phone", "+39 333 123 4567");
+  await page.evaluate(() => document.querySelector(".chips-grid").querySelectorAll("button")[1].click()); // samedi matin
   await page.click("button[type=submit]");
-  await page.waitForSelector(".match-card", { timeout: 15000 });
-  assert.equal(await page.$eval(".match-card h3", (e) => e.textContent), "Accoglienza e braccialetti");
-  await page.evaluate(() => document.querySelector(".match-card .btn-primary").click());
-  await page.waitForSelector(".pass-card");
-  assert.match(await page.$eval(".pass-card", (e) => e.textContent), /Sagra dei Sapori di Barbagia/);
-  await shot(page, "pass-sagra");
-  await clickText(page, "Ouvrir le plan complet");
+  await page.waitForSelector(".pass-card", { timeout: 15000 });
+  assert.match(await page.$eval(".pass-card", (e) => e.textContent), /Giulia Piras/);
+  await shot(page, "inscription-sagra");
+  // L'inscription est rangée sur la sagra, pas sur la Festa
+  const sagraRoster = await (await fetch(`${base}/api/volunteers/sagra-barbagia-demo`, { headers: { "x-organizer-pin": "2027" } })).json();
+  assert.deepEqual(sagraRoster.volunteers.map((v) => v.firstName), ["Giulia"]);
+  const festaRoster = await (await fetch(`${base}/api/volunteers/festa-legnu-demo`, { headers: { "x-organizer-pin": "2027" } })).json();
+  assert.equal(festaRoster.volunteers.length, 0);
+  await clickText(page, "Retour au plan de la foire");
   await page.waitForSelector(".stand-pin");
   assert.match(page.url(), /\?demo=sagra/);
   assert.equal(await page.$$eval(".stand-pin", (e) => e.length), 16, "retour au plan de la sagra");
