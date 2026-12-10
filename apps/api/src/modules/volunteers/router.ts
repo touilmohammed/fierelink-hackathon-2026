@@ -11,14 +11,14 @@ import { getPlanning, listVolunteers, registerVolunteer } from "./service";
 export function volunteersRouter(store: VolunteerStore = createVolunteerStore(), organizer: RequestHandler): Router {
   const r = Router();
 
-  r.post("/register", (req, res) => {
+  r.post("/register", async (req, res) => {
     const input = VolunteerRegistrationInputSchema.parse(req.body);
-    const volunteer = registerVolunteer(store, input);
+    const volunteer = await registerVolunteer(store, input);
     res.status(201).json({ volunteer });
   });
 
-  r.post("/demo/reset", organizer, (_req, res) => {
-    resetVolunteerStore(store);
+  r.post("/demo/reset", organizer, async (_req, res) => {
+    await resetVolunteerStore(store);
     res.status(204).end();
   });
 
@@ -31,8 +31,8 @@ export function volunteersRouter(store: VolunteerStore = createVolunteerStore(),
     res.json({ fairId: req.params.fairId, shifts });
   });
 
-  r.get("/:fairId", organizer, (req, res) => {
-    const volunteers = listVolunteers(store, String(req.params.fairId));
+  r.get("/:fairId", organizer, async (req, res) => {
+    const volunteers = await listVolunteers(store, String(req.params.fairId));
     res.json({ fairId: req.params.fairId, volunteers });
   });
 

@@ -29,7 +29,7 @@ Parcours rapide accessible via le bouton **🤝 Bénévole** en haut de l'écran
 
 Bouton **🔐 Espace pro** en haut de l'écran (ou `/#pro`). Comptes de démonstration : `admin@fierelink.demo` / `FiereLink2027` et `artisan@fierelink.demo` / `Artisan2027`. Hors démo, définir `ADMIN_EMAIL` et `ADMIN_PASSWORD`.
 
-Sécurité : mots de passe hachés (scrypt salé) ; session dans un cookie `HttpOnly` `SameSite=Strict` (illisible par la page, jamais envoyé par un autre site) ; 10 essais de connexion par IP et par 10 minutes ; compte suspendu = sessions fermées. Les e-mails ne partent pas du serveur : l'admin clique sur « Envoyer par e-mail » et sa messagerie s'ouvre avec les artisans en copie cachée. Comptes et formulaires sont en mémoire (prototype) : ils repartent de zéro au redémarrage de l'API, en attendant Supabase.
+Sécurité : mots de passe hachés (scrypt salé) ; session dans un cookie `HttpOnly` `SameSite=Strict` (illisible par la page, jamais envoyé par un autre site) ; 10 essais de connexion par IP et par 10 minutes ; compte suspendu = sessions fermées. Les e-mails ne partent pas du serveur : l'admin clique sur « Envoyer par e-mail » et sa messagerie s'ouvre avec les artisans en copie cachée. Comptes, sessions, formulaires, inscriptions bénévoles et plan de la foire sont enregistrés dans Supabase quand il est configuré (voir « Base de données Supabase »), sinon en mémoire (ils repartent alors de zéro au redémarrage de l'API).
 
 ---
 
@@ -68,6 +68,25 @@ Un fichier `.env.example` est fourni à la racine. En local sans Supabase, l'app
 ```env
 PORT=3000
 ```
+
+### Base de données Supabase (optionnelle)
+
+Sans clés Supabase, tout reste en mémoire. Pour garder les données (comptes, sessions, formulaires artisans, inscriptions bénévoles, plan modifié par l'organisateur) :
+
+1. Créer un projet sur [supabase.com](https://supabase.com) (région Europe).
+2. Dans **SQL Editor**, coller et exécuter `supabase/migrations/20261211000000_prototype_api_store.sql`.
+3. Dans **Project Settings → API**, copier l'URL du projet et la clé `service_role` dans le `.env` **à la racine** (jamais commité, jamais dans le front) :
+
+```env
+SUPABASE_URL=https://xxxx.supabase.co
+SUPABASE_SERVICE_ROLE_KEY=...
+```
+
+4. Relancer l'API : `GET /health` répond `{"ok":true,"storage":"supabase"}` (sinon `"memory"`).
+
+Les tables ont la sécurité RLS activée sans aucune règle : seule l'API (clé `service_role`) y accède, jamais le navigateur. Au premier démarrage, l'API crée le compte admin (`ADMIN_EMAIL` / `ADMIN_PASSWORD`) et les comptes de démo ; `SEED_DEMO=0` désactive les comptes de démo. `STORAGE=memory` force la mémoire même avec des clés (c'est ce que font les tests e2e, pour ne jamais toucher la vraie base).
+
+Plan de la foire : l'organisateur modifie, l'API enregistre (`/api/fairs/:foire/plan`), et chaque visiteur relit le plan à l'ouverture, au retour sur l'onglet et toutes les 30 s. Le navigateur garde une copie hors ligne ; les modifications faites sans réseau partent au retour de la connexion.
 
 ---
 
@@ -129,6 +148,13 @@ npm run build -w @fierelink/web
 | `GET` / `PATCH` | `/api/admin/artisans`, `/api/admin/artisans/:id` | Liste des artisans, validation / suspension — admin |
 | `GET` / `POST` | `/api/admin/forms` | Formulaires envoyés et réponses, création — admin |
 | `GET` / `PUT` | `/api/artisan/forms`, `/api/artisan/forms/:id/response` | Formulaires reçus, réponse — artisan validé |
+
+### Plan partagé de la foire (`/api/fairs`)
+| Méthode | Route | Description |
+|---|---|---|
+| `GET` | `/api/fairs/:foire/plan` | Plan modifié (stands, zones, photo du plan, programme) — public ; `404` = plan de départ |
+| `PUT` / `DELETE` | `/api/fairs/:foire/plan` | Enregistrement, remise à zéro — admin connecté |
+| `GET` | `/health` | État de l'API et stockage utilisé (`supabase` ou `memory`) |
 
 ### Module Géo (`/api/geo`)
 Voir la documentation détaillée dans [`docs/api-m3.md`](docs/api-m3.md) et [`docs/datasets.md`](docs/datasets.md).

@@ -22,7 +22,7 @@ import { ArtisanSpace } from "./pro/ArtisanSpace";
 import { PRO } from "./pro/i18n";
 import { ProGate } from "./pro/ProGate";
 import { useSession } from "./pro/session";
-import { storageKey, useFairData } from "./store";
+import { useFairData } from "./store";
 
 type Tab = "plan" | "program" | "around" | "weather" | "organize";
 const POI_RADIUS_M = 10_000;
@@ -43,7 +43,7 @@ export function App() {
   const demo = useMemo(() => demoKeyFrom(window.location.search, window.location.pathname), []);
   const fair = useMemo(() => loadDemoFair(demo), [demo]);
   const initialData = useCallback(() => ({ stands: fair.stands, zones: fair.zones, overlays: fair.overlays, program: fair.program }), [fair]);
-  const store = useFairData(initialData, storageKey(demo));
+  const store = useFairData(initialData, demo);
   const data = store.data;
   const [pathname, setPathname] = useState(() => window.location.pathname);
   const [lang, setLang] = useState<Lang>("fr");

@@ -116,4 +116,12 @@ export const api = {
   inbox: () => send<{ forms: ArtisanInboxItem[] }>("GET", "/api/artisan/forms"),
   answerForm: (formId: string, answers: Record<string, string>) =>
     send<{ response: FormResponse }>("PUT", `/api/artisan/forms/${encodeURIComponent(formId)}/response`, { answers }),
+
+  /** Plan partagé de la foire (null : le serveur n'en a pas, on garde le plan de départ). */
+  fairPlan: async (demo: string): Promise<{ data: unknown; updatedAt: string } | null> => {
+    try { return await send<{ data: unknown; updatedAt: string }>("GET", `/api/fairs/${encodeURIComponent(demo)}/plan`); }
+    catch (e) { if (e instanceof ApiError && e.status === 404) return null; throw e; }
+  },
+  putFairPlan: (demo: string, data: unknown) => send<{ updatedAt: string }>("PUT", `/api/fairs/${encodeURIComponent(demo)}/plan`, { data }),
+  resetFairPlan: (demo: string) => send<void>("DELETE", `/api/fairs/${encodeURIComponent(demo)}/plan`),
 };
