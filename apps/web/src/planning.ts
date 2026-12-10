@@ -7,11 +7,11 @@ import { cell } from "./export";
 import type { CheckItem } from "./logistics";
 
 export const SLOT_LABELS: Record<VolunteerTimeSlot, Record<Lang, string>> = {
-  vendredi_soir: { fr: "Vendredi soir", en: "Friday evening", co: "Venneri sera" },
-  samedi_matin: { fr: "Samedi matin", en: "Saturday morning", co: "Sabbatu mane" },
-  samedi_aprem: { fr: "Samedi après-midi", en: "Saturday afternoon", co: "Sabbatu dopu meziornu" },
-  dimanche_matin: { fr: "Dimanche matin", en: "Sunday morning", co: "Dumenica mane" },
-  dimanche_aprem: { fr: "Dimanche après-midi", en: "Sunday afternoon", co: "Dumenica dopu meziornu" },
+  vendredi_soir: { fr: "Vendredi soir", en: "Friday evening", co: "Venneri sera", it: "Venerdì sera" },
+  samedi_matin: { fr: "Samedi matin", en: "Saturday morning", co: "Sabbatu mane", it: "Sabato mattina" },
+  samedi_aprem: { fr: "Samedi après-midi", en: "Saturday afternoon", co: "Sabbatu dopu meziornu", it: "Sabato pomeriggio" },
+  dimanche_matin: { fr: "Dimanche matin", en: "Sunday morning", co: "Dumenica mane", it: "Domenica mattina" },
+  dimanche_aprem: { fr: "Dimanche après-midi", en: "Sunday afternoon", co: "Dumenica dopu meziornu", it: "Domenica pomeriggio" },
 };
 
 const T = {
@@ -32,6 +32,12 @@ const T = {
       `${n} piazz${n > 1 ? "e" : "a"} di vuluntarii da empie nant'à stu situ (u più urgente : ${title}, ${slot.toLowerCase()}, ${m} piazz${m > 1 ? "e" : "a"}).`,
     full: "Tutti i posti di vuluntarii di stu situ sò pruvisti.",
     headers: ["Fascia", "Postu", "Locu", "Piazze", "Pruviste", "Da empie", "Vuluntarii (nomi)", "Iscritti fora di l'appli"],
+  },
+  it: {
+    missing: (n: number, title: string, slot: string, m: number) =>
+      `${n} post${n > 1 ? "i" : "o"} di volontari da coprire su questo sito (il più urgente: ${title}, ${slot.toLowerCase()}, ${m} post${m > 1 ? "i" : "o"}).`,
+    full: "Tutti i posti di volontari di questo sito sono coperti.",
+    headers: ["Fascia oraria", "Posto", "Luogo", "Posti", "Coperti", "Da coprire", "Volontari (nomi)", "Iscritti fuori dall'app"],
   },
 } satisfies Record<Lang, unknown>;
 

@@ -63,6 +63,21 @@ const T = {
     pending: "Ricerca di l'attrezzi intornu à u situ (defibrillatore, acqua, toilette…)…",
     unavailable: "Attrezzi intornu à u situ indispunibili per avà : verificà defibrillatore, acqua è toilette nant'à u locu.",
   },
+  it: {
+    noSecours: "Nessun posto di primo soccorso sulla pianta.",
+    noDae: "Nessun defibrillatore censito entro 6 km: prevederne uno al posto di primo soccorso.",
+    dae: (d: string) => `Defibrillatore più vicino a ${d}.`,
+    noParking: "Nessun parcheggio pubblico entro 1 km: aggiungere un'area parcheggio.",
+    parkingOk: "Area parcheggio prevista sulla pianta.",
+    noToilets: "Nessun bagno pubblico nelle vicinanze: aggiungerne sulla pianta.",
+    noAccueil: "Nessun punto accoglienza sulla pianta (badge espositori, informazioni).",
+    train: (n: string, d: string) => `Stazione più vicina: ${n} a ${d}. Una navetta con i volontari?`,
+    noWater: "Nessuna fontana entro 1 km: prevedere acqua (caldo, rischio incendi).",
+    water: (d: string) => `Fontana più vicina a ${d}.`,
+    pharmacy: (n: string, d: string) => `Farmacia più vicina: ${n} a ${d}.`,
+    pending: "Ricerca dei servizi intorno al sito (defibrillatore, acqua, bagni…)…",
+    unavailable: "Servizi intorno al sito non disponibili al momento: verificare sul posto defibrillatore, acqua e bagni.",
+  },
 } satisfies Record<Lang, unknown>;
 
 /**
@@ -119,6 +134,10 @@ const EV = {
   co: {
     none: "Nisun altru avvenimentu à menu di 15 km i listessi ghjorni (agenda culturale di Corsica).",
     some: (n: number, list: string) => `${n} altr${n > 1 ? "i" : "u"} avvenimentu${n > 1 ? "i" : ""} i listessi ghjorni à menu di 15 km : ${list}. Cuncurrenza, o partenariatu da prupone ?`,
+  },
+  it: {
+    none: "Nessun altro evento censito entro 15 km negli stessi giorni (agenda culturale della Corsica).",
+    some: (n: number, list: string) => `${n} altr${n > 1 ? "i eventi" : "o evento"} negli stessi giorni entro 15 km: ${list}. Concorrenza, o una collaborazione da proporre?`,
   },
 } satisfies Record<Lang, unknown>;
 

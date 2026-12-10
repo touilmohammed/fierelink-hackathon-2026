@@ -1,23 +1,29 @@
 /** Petites fonctions pures de l'interface (testées dans lib.test.ts). */
 import type { Lang, PoiCategory, ZoneType } from "@fierelink/shared";
 
+/** Locale des dates et nombres (le corse suit le format français). */
+export const localeOf = (lang: Lang): string => ({ fr: "fr-FR", co: "fr-FR", en: "en-GB", it: "it-IT" })[lang];
+
+/** Heure affichée : 10h30 en français et en corse, 10:30 en anglais et en italien. */
+export const hourOf = (hhmm: string, lang: Lang): string => (lang === "en" || lang === "it" ? hhmm : hhmm.replace(":", "h"));
+
 /** Code météo WMO (Open-Meteo) → pictogramme et libellé. */
 export function weatherInfo(code: number | null, lang: Lang): { icon: string; text: string } {
-  const t = (fr: string, en: string, co: string) => (lang === "en" ? en : lang === "co" ? co : fr);
+  const t = (fr: string, en: string, co: string, it: string) => ({ fr, en, co, it })[lang];
   if (code === null) return { icon: "❔", text: "—" };
-  if (code === 0) return { icon: "☀️", text: t("Ensoleillé", "Sunny", "Sulana") };
-  if (code <= 3) return { icon: "⛅", text: t("Éclaircies", "Partly cloudy", "Nuvulosu à parte") };
-  if (code <= 48) return { icon: "🌫️", text: t("Brouillard", "Fog", "Nebbia") };
-  if (code <= 57) return { icon: "🌦️", text: t("Bruine", "Drizzle", "Stizzicaghja") };
-  if (code <= 67 || (code >= 80 && code <= 82)) return { icon: "🌧️", text: t("Pluie", "Rain", "Acqua") };
-  if (code <= 77 || code === 85 || code === 86) return { icon: "❄️", text: t("Neige", "Snow", "Neve") };
-  return { icon: "⛈️", text: t("Orage", "Storm", "Timpesta") };
+  if (code === 0) return { icon: "☀️", text: t("Ensoleillé", "Sunny", "Sulana", "Soleggiato") };
+  if (code <= 3) return { icon: "⛅", text: t("Éclaircies", "Partly cloudy", "Nuvulosu à parte", "Parzialmente nuvoloso") };
+  if (code <= 48) return { icon: "🌫️", text: t("Brouillard", "Fog", "Nebbia", "Nebbia") };
+  if (code <= 57) return { icon: "🌦️", text: t("Bruine", "Drizzle", "Stizzicaghja", "Pioviggine") };
+  if (code <= 67 || (code >= 80 && code <= 82)) return { icon: "🌧️", text: t("Pluie", "Rain", "Acqua", "Pioggia") };
+  if (code <= 77 || code === 85 || code === 86) return { icon: "❄️", text: t("Neige", "Snow", "Neve", "Neve") };
+  return { icon: "⛈️", text: t("Orage", "Storm", "Timpesta", "Temporale") };
 }
 
 /** 850 → "850 m", 2345 → "2,3 km" */
 export function formatDistance(m: number, lang: Lang): string {
   if (m < 1000) return `${Math.round(m / 10) * 10} m`;
-  return `${(m / 1000).toLocaleString(lang === "en" ? "en-GB" : "fr-FR", { maximumFractionDigits: 1 })} km`;
+  return `${(m / 1000).toLocaleString(localeOf(lang), { maximumFractionDigits: 1 })} km`;
 }
 
 export function distanceM(a: { lat: number; lng: number }, b: { lat: number; lng: number }): number {

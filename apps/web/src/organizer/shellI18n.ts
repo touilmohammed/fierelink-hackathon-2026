@@ -65,4 +65,25 @@ const co: ShellDict = {
   site: "Situ",
 };
 
-export const SHELL: Record<Lang, ShellDict> = { fr, en, co };
+const it: ShellDict = {
+  control: "Centro di controllo", committee: "Comitato", navDashboard: "Cruscotto", navMap: "Mappa", navFairs: "Fiere", navTeam: "Squadra e comunicazione",
+  navDashboardShort: "Home", navMapShort: "Mappa", navFairsShort: "Fiere", navTeamShort: "Squadra",
+  alerts: "Allerte", noAlerts: "Niente di urgente: tutto è pronto su questo sito.", seeAll: "Vedi tutto sulla mappa",
+  hello: "Buongiorno", daysLeft: (n: number) => n > 1 ? `G-${n}` : n === 1 ? "Domani" : n === 0 ? "Oggi" : "Terminata",
+  openMap: "Apri la mappa", inviteVolunteers: "Invita volontari",
+  statAudience: "Pubblico potenziale", statAudienceHint: "turisti alloggiati nei dintorni quel mese (stima)", statAudienceNone: "non monitorato",
+  statFairs: "Fiere in arrivo", statFairsHint: "nel tuo spazio",
+  statVolunteers: "Volontari", statVolunteersHint: (missing: number) => `posti coperti · ${missing} da coprire`,
+  statTasks: "Da verificare", statTasksHint: "sicurezza, accesso, meteo, posti",
+  upcoming: "Fiere in arrivo", territory: "Territorio", territoryHint: "Le fiere del tuo spazio sulla mappa.",
+  statusUpcoming: "In arrivo", statusLive: "In corso", statusPast: "Terminata", current: "Fiera aperta", open: "Gestisci questa fiera",
+  stands: "banchi", events: "appuntamenti", sites: "siti",
+  fairsTitle: "Fiere", fairsIntro: "Ogni fiera ha la sua pianta, il suo programma, i suoi volontari e i suoi messaggi.",
+  practical: "Informazioni pratiche", program: "Programma", manageProgram: "Gestisci il programma sulla mappa", noProgram: "Ancora nessun appuntamento.",
+  showOnMap: "Vedi sulla mappa", supports: "Materiali da diffondere", supportsHint: "Codice QR della pianta per i visitatori, locandina e calendario per i social e il comune.",
+  team: "Squadra", teamPrivacy: "Solo i nomi: i recapiti dei volontari non sono mostrati qui.",
+  communication: "Comunicazione", generated: "Testo generato dai tuoi dati (programma, pianificazione). Modificalo prima dell'invio.",
+  site: "Sito",
+};
+
+export const SHELL: Record<Lang, ShellDict> = { fr, en, co, it };

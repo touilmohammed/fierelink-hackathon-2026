@@ -3,7 +3,7 @@
 // et aucune interférence avec la Festa (stockage séparé).
 import assert from "node:assert/strict";
 
-export default async function ({ base, newPage, clickText, shot, wait }) {
+export default async function ({ base, newPage, clickText, shot, wait, fetchAs }) {
   const page = await newPage();
   const open = async (url) => { await page.goto(url, { waitUntil: "domcontentloaded" }); await page.reload({ waitUntil: "domcontentloaded" }); };
   await open(`${base}/?demo=sagra#plan`);
@@ -66,9 +66,9 @@ export default async function ({ base, newPage, clickText, shot, wait }) {
   assert.match(await page.$eval(".pass-card", (e) => e.textContent), /Giulia Piras/);
   await shot(page, "inscription-sagra");
   // L'inscription est rangée sur la sagra, pas sur la Festa
-  const sagraRoster = await (await fetch(`${base}/api/volunteers/sagra-barbagia-demo`, { headers: { "x-organizer-pin": "2027" } })).json();
+  const sagraRoster = await (await fetchAs(`${base}/api/volunteers/sagra-barbagia-demo`)).json();
   assert.deepEqual(sagraRoster.volunteers.map((v) => v.firstName), ["Giulia"]);
-  const festaRoster = await (await fetch(`${base}/api/volunteers/festa-legnu-demo`, { headers: { "x-organizer-pin": "2027" } })).json();
+  const festaRoster = await (await fetchAs(`${base}/api/volunteers/festa-legnu-demo`)).json();
   assert.equal(festaRoster.volunteers.length, 0);
   await clickText(page, "Retour au plan de la foire");
   await page.waitForSelector(".stand-pin");
@@ -82,7 +82,7 @@ export default async function ({ base, newPage, clickText, shot, wait }) {
   assert.equal(await festa.$eval("h1", (e) => e.textContent), "Festa di u Legnu è di a Furesta");
   assert.equal(await festa.$$eval(".stand-pin", (e) => e.length), 26);
 
-  const reset = await fetch(`${base}/api/volunteers/demo/reset`, { method: "POST", headers: { "x-organizer-pin": "2027" } });
+  const reset = await fetchAs(`${base}/api/volunteers/demo/reset`, { method: "POST" });
   assert.equal(reset.status, 204);
   return "16 stands, programme, organisateur hors Corse, bénévole sagra, Festa intacte";
 }

@@ -1,6 +1,7 @@
 import type { AddressInfo } from "node:net";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createApp } from "../../app";
+import { DEMO_ADMIN } from "../auth/store";
 
 describe("routes bénévoles", () => {
   let base = "";
@@ -8,12 +9,15 @@ describe("routes bénévoles", () => {
   beforeAll(async () => {
     const server = createApp().listen(0);
     await new Promise((resolve) => server.once("listening", resolve));
-    base = `http://127.0.0.1:${(server.address() as AddressInfo).port}/api/volunteers`;
+    const root = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+    base = `${root}/api/volunteers`;
     close = () => server.close();
+    const login = await fetch(`${root}/api/auth/login`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(DEMO_ADMIN) });
+    ORG.cookie = login.headers.get("set-cookie")!.split(";")[0];
   });
   afterAll(() => close());
 
-  const ORG = { "x-organizer-pin": "2027" };
+  const ORG: Record<string, string> = {}; // cookie de session admin
   const post = (path: string, body?: unknown, headers: Record<string, string> = {}) =>
     fetch(`${base}${path}`, {
       method: "POST",

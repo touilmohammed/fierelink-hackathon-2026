@@ -1,12 +1,13 @@
 import type { AddressInfo } from "node:net";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createApp } from "./app";
+import { DEMO_ADMIN } from "./modules/auth/store";
 
 describe("sécurité du prototype", () => {
   let base = "";
   let close = () => {};
   beforeAll(async () => {
-    const server = createApp(undefined, { organizerPin: "4321", limits: { volunteerPosts: 3, pinChecks: 2 } }).listen(0);
+    const server = createApp(undefined, { limits: { volunteerPosts: 3, logins: 3 } }).listen(0);
     await new Promise((r) => server.once("listening", r));
     base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
     close = () => server.close();
@@ -27,12 +28,19 @@ describe("sécurité du prototype", () => {
     expect(res.headers.get("x-powered-by")).toBeNull();
   });
 
-  it("vérifie le PIN organisateur et limite les essais", async () => {
-    expect((await post("/api/organizer/check", { pin: "0000" })).status).toBe(401);
-    expect((await post("/api/organizer/check", { pin: "4321" })).status).toBe(204);
-    const third = await post("/api/organizer/check", { pin: "4321" });
-    expect(third.status).toBe(429);
-    expect(Number(third.headers.get("retry-after"))).toBeGreaterThan(0);
+  it("connexion : cookie HttpOnly SameSite=Strict, mauvais mot de passe refusé, essais limités", async () => {
+    expect((await post("/api/auth/login", { ...DEMO_ADMIN, password: "mauvais" })).status).toBe(401);
+    const ok = await post("/api/auth/login", DEMO_ADMIN);
+    expect(ok.status).toBe(200);
+    const cookie = ok.headers.get("set-cookie")!;
+    expect(cookie).toMatch(/^fl_session=[\w-]{40,};/);
+    expect(cookie).toContain("HttpOnly");
+    expect(cookie).toContain("SameSite=Strict");
+    expect(JSON.stringify(await ok.json())).not.toMatch(/password|scrypt/i);
+    expect((await post("/api/auth/login", DEMO_ADMIN)).status).toBe(200); // 3e essai : encore admis
+    const fourth = await post("/api/auth/login", DEMO_ADMIN);
+    expect(fourth.status).toBe(429);
+    expect(Number(fourth.headers.get("retry-after"))).toBeGreaterThan(0);
   });
 
   it("limite les envois d'inscription et protège les coordonnées", async () => {
@@ -49,6 +57,7 @@ describe("sécurité du prototype", () => {
     expect((await post("/api/volunteers/register", registration)).status).toBe(201);
     expect((await post("/api/volunteers/register", registration)).status).toBe(429);
     expect((await fetch(`${base}/api/volunteers/festa-legnu-demo`)).status).toBe(401);
+    expect((await fetch(`${base}/api/volunteers/festa-legnu-demo`, { headers: { "x-organizer-pin": "2027" } })).status).toBe(401); // l'ancien PIN n'ouvre plus rien
     expect((await fetch(`${base}/api/volunteers/shifts/festa-legnu-demo`)).status).toBe(200); // lectures non limitées
   });
 });

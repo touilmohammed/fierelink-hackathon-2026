@@ -10,6 +10,7 @@ import { appUrl } from "../demoFair";
 import { downloadText } from "../export";
 import { slotLabel } from "../features/volunteers/i18n";
 import { ORG } from "../i18n";
+import { PRO } from "../pro/i18n";
 import { icsFileName, programIcs } from "../ics";
 import { joinUrl, planningCsv, siteRows } from "../planning";
 import { copyText, shareOrCopy } from "../share";
@@ -40,12 +41,12 @@ export function Team({ site, sites, fairName, fairStart, fairEnd, program, volun
   const s = SHELL[lang];
   const rows = planning.data ? siteRows(planning.data.rows, site.id) : [];
   const staff = planningTotals(rows);
-  const rosterTitle = lang === "en" ? "Registered volunteers" : lang === "co" ? "Vuluntarii iscritti" : "Bénévoles inscrits";
-  const rosterEmpty = lang === "en" ? "No volunteers registered yet." : lang === "co" ? "Ancu nisun vuluntariu iscrittu." : "Aucun bénévole inscrit pour le moment.";
-  const rosterLoading = lang === "en" ? "Loading…" : lang === "co" ? "Caricamentu…" : "Chargement…";
+  const rosterTitle = { fr: "Bénévoles inscrits", en: "Registered volunteers", co: "Vuluntarii iscritti", it: "Volontari iscritti" }[lang];
+  const rosterEmpty = { fr: "Aucun bénévole inscrit pour le moment.", en: "No volunteers registered yet.", co: "Ancu nisun vuluntariu iscrittu.", it: "Ancora nessun volontario iscritto." }[lang];
+  const rosterLoading = { fr: "Chargement…", en: "Loading…", co: "Caricamentu…", it: "Caricamento…" }[lang];
   const hasRosterError = Boolean(roster.error);
-  const callLabel = lang === "en" ? "Call" : lang === "co" ? "Chjamà" : "Appeler";
-  const whatsappLabel = lang === "en" ? "WhatsApp" : lang === "co" ? "WhatsApp" : "WhatsApp";
+  const callLabel = { fr: "Appeler", en: "Call", co: "Chjamà", it: "Chiama" }[lang];
+  const whatsappLabel = "WhatsApp";
   const messagesRef = useRef<HTMLElement>(null);
 
   const messageText = (msg: MessageKind, msgLang: Lang) => buildMessage(msg, {
@@ -100,7 +101,7 @@ export function Team({ site, sites, fairName, fairStart, fairEnd, program, volun
               {sites.map((x) => <button key={x.id} className={x.id === site.id ? "on" : ""} onClick={() => onSite(x.id)}>{x.name}</button>)}
             </nav>
           )}
-          {planning.error ? <p className="error">{planning.error instanceof ApiError && planning.error.status === 401 ? t.pinWrong : t.planningOffline}</p> : planning.data && (
+          {planning.error ? <p className="error">{planning.error instanceof ApiError && planning.error.status === 401 ? PRO[lang].sessionExpired : t.planningOffline}</p> : planning.data && (
             <>
               <p className="summary">
                 <strong>{staff.filled}</strong>/{staff.total} {t.spotsFilled} · <strong>{staff.missing}</strong> {t.toFill}
@@ -121,7 +122,7 @@ export function Team({ site, sites, fairName, fairStart, fairEnd, program, volun
               <h3 id="volunteer-roster-title">{rosterTitle}{roster.data ? ` (${roster.data.volunteers.length})` : ""}</h3>
             </header>
             {roster.loading && <p className="muted small">{rosterLoading}</p>}
-            {hasRosterError && <p className="error">{roster.error instanceof ApiError && roster.error.status === 401 ? t.pinWrong : t.planningOffline}</p>}
+            {hasRosterError && <p className="error">{roster.error instanceof ApiError && roster.error.status === 401 ? PRO[lang].sessionExpired : t.planningOffline}</p>}
             {!roster.loading && !hasRosterError && roster.data?.volunteers.length === 0 && <p className="muted small">{rosterEmpty}</p>}
             {roster.data?.volunteers.map((volunteer) => (
               <article key={volunteer.id} className="card" style={{ margin: "0.5rem 0" }}>
@@ -150,7 +151,7 @@ export function Team({ site, sites, fairName, fairStart, fairEnd, program, volun
             options={MESSAGE_KINDS.map((k) => ({ value: k, text: { program: t.msgProgram, volunteers: t.msgVolunteers, exhibitors: t.msgExhibitors }[k] }))}
             onChange={(v) => compose(v, msgLang)} />
           <Choice label={t.msgLang} value={msgLang}
-            options={LANGS.map((l) => ({ value: l, text: l === "co" ? "Corsu" : l === "en" ? "English" : "Français" }))}
+            options={LANGS.map((l) => ({ value: l, text: { fr: "Français", co: "Corsu", en: "English", it: "Italiano" }[l] }))}
             onChange={(v) => compose(msg, v)} />
           <label className="field">
             <span className="muted small">✨ {s.generated}</span>

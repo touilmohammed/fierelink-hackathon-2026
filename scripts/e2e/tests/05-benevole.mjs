@@ -39,7 +39,7 @@ export default async function ({ base, newPage, clickText, shot, wait }) {
 
   // Remise à zéro de la démo depuis le mode organisateur (avec confirmation) : inscriptions effacées
   const roster = () => page.evaluate(async () => {
-    const res = await fetch("/api/volunteers/festa-legnu-demo", { headers: { "x-organizer-pin": "2027" } });
+    const res = await fetch("/api/volunteers/festa-legnu-demo"); // session admin du navigateur
     return (await res.json()).volunteers.length;
   });
   assert.equal(await roster(), 1);

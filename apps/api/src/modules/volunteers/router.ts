@@ -3,14 +3,13 @@
  * Monté sur /api/volunteers dans apps/api/src/app.ts.
  */
 import { VolunteerRegistrationInputSchema } from "@fierelink/shared";
-import { Router } from "express";
-import { requireOrganizer } from "../../lib/security";
+import { Router, type RequestHandler } from "express";
 import { createVolunteerStore, getOrInitFairShifts, resetVolunteerStore, type VolunteerStore } from "./mockData";
 import { getPlanning, listVolunteers, registerVolunteer } from "./service";
 
-export function volunteersRouter(store: VolunteerStore = createVolunteerStore(), organizerPin = "2027"): Router {
+/** organizer : garde des routes réservées à l'admin (liste des inscrits, planning, remise à zéro). */
+export function volunteersRouter(store: VolunteerStore = createVolunteerStore(), organizer: RequestHandler): Router {
   const r = Router();
-  const organizer = requireOrganizer(organizerPin);
 
   r.post("/register", (req, res) => {
     const input = VolunteerRegistrationInputSchema.parse(req.body);

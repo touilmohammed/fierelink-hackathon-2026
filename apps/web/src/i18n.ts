@@ -1,6 +1,6 @@
 /**
  * Textes de l'interface carte (M3). Provisoire : à fusionner dans l'i18n globale du bloc D.
- * Les textes corses (co) sont à faire relire par un locuteur avant la démo.
+ * Les textes corses (co) et italiens (it) sont à faire relire par un locuteur avant la démo.
  */
 import type { AccessKind, Lang, PoiCategory, ZoneType, ProgramKind } from "@fierelink/shared";
 
@@ -41,45 +41,57 @@ const co: Dict = {
   program: "Prugramma", happeningNow: "Avà", upNext: "Dopu", seeOnMap: "Vede nant'à u pianu", noProgram: "Ancu nisun prugramma per stu ghjornu.", addToCalendar: "Agenda", addAllToCalendar: "Tuttu u prugramma in a mo agenda", myPass: "A mo iscrizzione", volunteerCta: "Vuluntariu",
 };
 
-export const STRINGS: Record<Lang, Dict> = { fr, en, co };
+const it: Dict = {
+  plan: "Pianta", around: "Dintorni", weather: "Meteo", all: "Tutto",
+  offline: "Offline: stai consultando l'ultima versione salvata.",
+  slot: "Posto", demonstration: "Dimostrazione", call: "Chiama", directions: "Indicazioni", website: "Sito web",
+  loading: "Caricamento…", unavailable: "Informazioni non disponibili al momento.", noNearby: "Nessun indirizzo censito entro 10 km.",
+  forecast: "Previsioni", climate: "Ancora nessuna previsione: ecco il tempo nelle stesse date dell'anno scorso.",
+  close: "Chiudi", partner: "Partner", showOnMap: "Vedi sulla mappa", nearby: "Buoni indirizzi intorno alla fiera",
+  stands: "banchi", rules: "Buono a sapersi", measured: "rilevato", gettingThere: "Come arrivare alla fiera", plannedParking: "Parcheggio della fiera",
+  searchPh: "Cerca un banco (formaggio, 35…)", noResult: "Nessun banco trovato.",
+  program: "Programma", happeningNow: "In questo momento", upNext: "A seguire", seeOnMap: "Vedi sulla pianta", noProgram: "Ancora nessun programma per questo giorno.", addToCalendar: "Calendario", addAllToCalendar: "Tutto il programma nel mio calendario", myPass: "La mia iscrizione", volunteerCta: "Volontario",
+};
+
+export const STRINGS: Record<Lang, Dict> = { fr, en, co, it };
 
 export const POI_LABELS: Record<PoiCategory, Record<Lang, string>> = {
-  hebergement: { fr: "Hébergement", en: "Accommodation", co: "Alloghju" },
-  restauration: { fr: "Restauration", en: "Food & drinks", co: "Manghjà" },
-  activite: { fr: "À voir, à faire", en: "Things to do", co: "Da vede, da fà" },
-  producteur: { fr: "Producteurs", en: "Producers", co: "Pruduttori" },
-  service: { fr: "Services", en: "Services", co: "Servizii" },
+  hebergement: { fr: "Hébergement", en: "Accommodation", co: "Alloghju", it: "Alloggi" },
+  restauration: { fr: "Restauration", en: "Food & drinks", co: "Manghjà", it: "Ristorazione" },
+  activite: { fr: "À voir, à faire", en: "Things to do", co: "Da vede, da fà", it: "Da vedere, da fare" },
+  producteur: { fr: "Producteurs", en: "Producers", co: "Pruduttori", it: "Produttori" },
+  service: { fr: "Services", en: "Services", co: "Servizii", it: "Servizi" },
 };
 
 export const ACCESS_LABELS: Record<AccessKind, Record<Lang, string>> = {
-  parking: { fr: "Parking", en: "Car park", co: "Parcheghju" },
-  bus_stop: { fr: "Arrêt de bus", en: "Bus stop", co: "Fermata di bus" },
-  train_station: { fr: "Gare", en: "Train station", co: "Gara" },
-  toilets: { fr: "Toilettes", en: "Toilets", co: "Toilette" },
-  defibrillator: { fr: "Défibrillateur", en: "Defibrillator", co: "Defibrillatore" },
-  drinking_water: { fr: "Fontaine", en: "Drinking water", co: "Funtana" },
-  pharmacy: { fr: "Pharmacie", en: "Pharmacy", co: "Farmacia" },
-  fuel: { fr: "Carburant", en: "Fuel", co: "Carburante" },
+  parking: { fr: "Parking", en: "Car park", co: "Parcheghju", it: "Parcheggio" },
+  bus_stop: { fr: "Arrêt de bus", en: "Bus stop", co: "Fermata di bus", it: "Fermata del bus" },
+  train_station: { fr: "Gare", en: "Train station", co: "Gara", it: "Stazione" },
+  toilets: { fr: "Toilettes", en: "Toilets", co: "Toilette", it: "Bagni" },
+  defibrillator: { fr: "Défibrillateur", en: "Defibrillator", co: "Defibrillatore", it: "Defibrillatore" },
+  drinking_water: { fr: "Fontaine", en: "Drinking water", co: "Funtana", it: "Fontana" },
+  pharmacy: { fr: "Pharmacie", en: "Pharmacy", co: "Farmacia", it: "Farmacia" },
+  fuel: { fr: "Carburant", en: "Fuel", co: "Carburante", it: "Carburante" },
 };
 
 export const PROGRAM_KIND_LABELS: Record<ProgramKind, { icon: string } & Record<Lang, string>> = {
-  demonstration: { icon: "🪚", fr: "Démonstration", en: "Demonstration", co: "Dimustrazione" },
-  concert: { icon: "🎶", fr: "Concert", en: "Concert", co: "Cuncertu" },
-  animation: { icon: "🎈", fr: "Animation", en: "Activity", co: "Animazione" },
-  repas: { icon: "🍽️", fr: "Repas", en: "Meal", co: "Pastu" },
-  ceremonie: { icon: "🎉", fr: "Cérémonie", en: "Ceremony", co: "Ceremunia" },
+  demonstration: { icon: "🪚", fr: "Démonstration", en: "Demonstration", co: "Dimustrazione", it: "Dimostrazione" },
+  concert: { icon: "🎶", fr: "Concert", en: "Concert", co: "Cuncertu", it: "Concerto" },
+  animation: { icon: "🎈", fr: "Animation", en: "Activity", co: "Animazione", it: "Animazione" },
+  repas: { icon: "🍽️", fr: "Repas", en: "Meal", co: "Pastu", it: "Pasto" },
+  ceremonie: { icon: "🎉", fr: "Cérémonie", en: "Ceremony", co: "Ceremunia", it: "Cerimonia" },
 };
 
 export const ZONE_LABELS: Record<ZoneType, Record<Lang, string>> = {
-  cuisine: { fr: "Cuisine", en: "Kitchen", co: "Cucina" },
-  bar: { fr: "Buvette", en: "Bar", co: "Bar" },
-  concerts: { fr: "Concerts", en: "Concerts", co: "Cuncerti" },
-  accueil: { fr: "Accueil", en: "Welcome desk", co: "Accolta" },
-  parking: { fr: "Parking", en: "Parking", co: "Parcheghju" },
-  securite: { fr: "Sécurité", en: "Safety", co: "Sicurità" },
-  secours: { fr: "Secours", en: "First aid", co: "Succorsu" },
-  toilettes: { fr: "Toilettes", en: "Toilets", co: "Toilette" },
-  installation: { fr: "Installation", en: "Set-up area", co: "Stallazione" },
+  cuisine: { fr: "Cuisine", en: "Kitchen", co: "Cucina", it: "Cucina" },
+  bar: { fr: "Buvette", en: "Bar", co: "Bar", it: "Bar" },
+  concerts: { fr: "Concerts", en: "Concerts", co: "Cuncerti", it: "Concerti" },
+  accueil: { fr: "Accueil", en: "Welcome desk", co: "Accolta", it: "Accoglienza" },
+  parking: { fr: "Parking", en: "Parking", co: "Parcheghju", it: "Parcheggio" },
+  securite: { fr: "Sécurité", en: "Safety", co: "Sicurità", it: "Sicurezza" },
+  secours: { fr: "Secours", en: "First aid", co: "Succorsu", it: "Primo soccorso" },
+  toilettes: { fr: "Toilettes", en: "Toilets", co: "Toilette", it: "Bagni" },
+  installation: { fr: "Installation", en: "Set-up area", co: "Stallazione", it: "Allestimento" },
 };
 
 /** Textes du mode organisateur (mode simplifié : phrases courtes, sans jargon). */
@@ -111,7 +123,7 @@ const orgFr = {
   offApp: "inscrit(s) hors appli", shareJoin: "Partager le lien d'inscription", share: "Partager", linkCopied: "Lien copié ✓",
   shareJoinTitle: "Appel aux bénévoles", shareJoinText: "Devenez bénévole à la foire : choisissez votre mission en 1 minute.",
   refresh: "Actualiser", printPlanning: "Imprimer le planning", planningOffline: "Planning indisponible : il est tenu par le serveur, vérifiez la connexion.",
-  noShifts: "Aucun poste de bénévole sur ce site.", printVolunteers: "Bénévoles", printSlot: "Créneau", printPost: "Poste", freeSpot: "place libre", exportPlanning: "Planning (Excel)", pinTitle: "Espace organisateur", pinIntro: "Entrez le code à 4 chiffres du comité.", pinWrong: "Code incorrect.", pinLimited: "Trop d'essais : réessayez dans 10 minutes.", pinOffline: "Serveur injoignable : le plan reste modifiable, mais le planning des bénévoles ne sera pas disponible.", pinOk: "Valider", pinErase: "Effacer",
+  noShifts: "Aucun poste de bénévole sur ce site.", printVolunteers: "Bénévoles", printSlot: "Créneau", printPost: "Poste", freeSpot: "place libre", exportPlanning: "Planning (Excel)",
   communicate: "Communiquer", msgKind: "Quel message ?", msgProgram: "Programme", msgVolunteers: "Appel aux bénévoles", msgExhibitors: "Appel aux exposants",
   msgLang: "Langue du message", msgHint: "Vous pouvez modifier le texte avant de l'envoyer.", copy: "Copier", copied: "Copié ✓", copyFailed: "Copie impossible : sélectionnez le texte à la main.",
   poster: "Affiche A4", icsExport: "Agenda (.ics)", posterScan: "Scannez : programme, plan des stands et bonnes adresses sur votre téléphone, même sans réseau.", posterProgram: "Au programme",
@@ -146,7 +158,7 @@ const orgEn: OrgDict = {
   offApp: "signed up outside the app", shareJoin: "Share the sign-up link", share: "Share", linkCopied: "Link copied ✓",
   shareJoinTitle: "Volunteers wanted", shareJoinText: "Volunteer at the fair: pick your task in 1 minute.",
   refresh: "Refresh", printPlanning: "Print the schedule", planningOffline: "Schedule unavailable: it is kept on the server, check the connection.",
-  noShifts: "No volunteer posts on this site.", printVolunteers: "Volunteers", printSlot: "Time slot", printPost: "Post", freeSpot: "free spot", exportPlanning: "Schedule (Excel)", pinTitle: "Organiser area", pinIntro: "Enter the committee's 4-digit code.", pinWrong: "Wrong code.", pinLimited: "Too many attempts: try again in 10 minutes.", pinOffline: "Server unreachable: the map can still be edited, but the volunteer schedule will not be available.", pinOk: "Confirm", pinErase: "Delete",
+  noShifts: "No volunteer posts on this site.", printVolunteers: "Volunteers", printSlot: "Time slot", printPost: "Post", freeSpot: "free spot", exportPlanning: "Schedule (Excel)",
   communicate: "Communicate", msgKind: "Which message?", msgProgram: "Programme", msgVolunteers: "Call for volunteers", msgExhibitors: "Call for exhibitors",
   msgLang: "Message language", msgHint: "You can edit the text before sending it.", copy: "Copy", copied: "Copied ✓", copyFailed: "Copy failed: select the text by hand.",
   poster: "A4 poster", icsExport: "Calendar (.ics)", posterScan: "Scan: programme, stall map and local tips on your phone, even without signal.", posterProgram: "Programme",
@@ -180,10 +192,44 @@ const orgCo: OrgDict = {
   offApp: "iscrittu(i) fora di l'appli", shareJoin: "Sparte u ligame d'iscrizzione", share: "Sparte", linkCopied: "Ligame cupiatu ✓",
   shareJoinTitle: "Chjama à i vuluntarii", shareJoinText: "Diventate vuluntariu à a fiera : sceglite a vostra missione in 1 minutu.",
   refresh: "Rinfriscà", printPlanning: "Stampà a pianificazione", planningOffline: "Pianificazione indispunibule : hè tenuta da u servitore, verificate a cunnessione.",
-  noShifts: "Nisun postu di vuluntariu nant'à stu situ.", printVolunteers: "Vuluntarii", printSlot: "Fascia", printPost: "Postu", freeSpot: "piazza libera", exportPlanning: "Pianificazione (Excel)", pinTitle: "Spaziu urganizatore", pinIntro: "Scrivite u codice di 4 cifre di u cumitatu.", pinWrong: "Codice sbagliatu.", pinLimited: "Troppu prove : turnate à pruvà da quì à 10 minuti.", pinOffline: "Servitore inghjunghjibule : u pianu ferma mudificabile, ma a pianificazione di i vuluntarii ùn serà micca dispunibule.", pinOk: "Cunvalidà", pinErase: "Cancellà",
+  noShifts: "Nisun postu di vuluntariu nant'à stu situ.", printVolunteers: "Vuluntarii", printSlot: "Fascia", printPost: "Postu", freeSpot: "piazza libera", exportPlanning: "Pianificazione (Excel)",
   communicate: "Cumunicà", msgKind: "Chì messaghju ?", msgProgram: "Prugramma", msgVolunteers: "Chjama à i vuluntarii", msgExhibitors: "Chjama à l'espusitori",
   msgLang: "Lingua di u messaghju", msgHint: "Pudete mudificà u testu nanzu di mandallu.", copy: "Cupià", copied: "Cupiatu ✓", copyFailed: "Copia impussibule : selezziunate u testu à a manu.",
   poster: "Affissu A4", icsExport: "Agenda (.ics)", posterScan: "Scannate : prugramma, pianu di i banchi è boni indirizzi nant'à u telefuninu, ancu senza reta.", posterProgram: "À u prugramma",
 };
 
-export const ORG: Record<Lang, OrgDict> = { fr: orgFr, en: orgEn, co: orgCo };
+const orgIt: OrgDict = {
+  organizer: "Organizza", visitorView: "Vista visitatore", addStand: "Aggiungi un banco", addZone: "Aggiungi un'area", planPhoto: "Pianta cartacea",
+  stepWhat: "Che tipo di banco?", stepZoneType: "Che tipo di area?",
+  tapMap: "Tocca la mappa dove si trova il banco.", tapMapZone: "Tocca la mappa al centro dell'area.", tapAgain: "Tocca di nuovo per correggere.",
+  confirmPlace: "È il posto giusto", name: "Nome del banco", namePh: "Es.: Formaggi della valle", slot: "Numero sulla pianta cartacea (facoltativo)",
+  more: "Più dettagli", less: "Meno dettagli", meters: "Metri lineari", electricity: "Elettricità", none: "No",
+  barnum: "Gazebo", barnumOwn: "Ha il suo", barnumNeeded: "Da prestare", demo: "Dimostrazione (facoltativa)",
+  save: "Salva", cancel: "Annulla", back: "Indietro", saved: "Salvato ✓", deleted: "Eliminato",
+  edit: "Modifica", move: "Sposta", delete: "Elimina", confirmDelete: "Eliminare questo banco?", confirmDeleteZone: "Eliminare quest'area?",
+  yes: "Sì, elimina", no: "No, tieni", size: "Che dimensione?", small: "Piccola", medium: "Media", large: "Grande",
+  photoIntro: "Fotografa la tua pianta cartacea, poi posala sulla mappa.", takePhoto: "Scatta una foto", pickImage: "Scegli un'immagine",
+  adjust: "Trascina i 3 angoli ↖ ↗ ↙ per posare la pianta sulla mappa.", transparency: "Trasparenza", removePhoto: "Rimuovi la foto",
+  sumStands: "banchi", sumElec: "con elettricità", sumBarnum: "gazebo da prestare", sumMeters: "m lineari",
+  resetDemo: "Reimposta la demo", confirmResetDemo: "Rimettere tutto come all'inizio? Banchi, aree, foto della pianta e iscrizioni dei volontari saranno cancellati.", yesReset: "Sì, reimposta tutto", demoReset: "Demo reimpostata ✓", storageFull: "Memoria piena: la foto non sarà conservata dopo la chiusura.",
+  required: "Indica un nome.", zoneLabel: "Nome dell'area (facoltativo)", dragHint: "Suggerimento: trascina un banco per spostarlo.",
+  checkTitle: "Sicurezza, accesso e meteo", toCheck: "da verificare", add: "Aggiungi",
+  exportCsv: "Esporta (Excel)", print: "Stampa la pianta", exported: "File scaricato ✓",
+  audience: (n: number, km: number, month: string) => `Pubblico potenziale: circa ${n.toLocaleString("it-IT")} turisti alloggiati entro ${km} km a ${month}.`,
+  audienceDetail: (beds: number, pct: number, top: string) => `${beds.toLocaleString("it-IT")} posti letto turistici, occupati in media al ${pct}% quel mese (soprattutto ${top}). Fonte: data.corsica, INSEE 2015.`,
+  qr: "Codice QR della pianta", qrHint: "I visitatori scansionano questo codice per aprire la pianta del sito sul telefono.", qrPrint: "Scansiona per avere la pianta sul telefono. Una volta aperta, resta consultabile senza rete.",
+  programBtn: "Programma", addProgram: "Aggiungi al programma", stepProgramKind: "Che tipo di appuntamento?",
+  tapMapProgram: "Tocca la mappa dove si svolge (su un banco per collegarlo).", progTitle: "Titolo dell'appuntamento", progDay: "Giorno", progHour: "Ora",
+  progMinute: "Minuti", progDuration: "Durata", confirmDeleteProgram: "Togliere questo appuntamento dal programma?", noProgramSite: "Ancora nessun appuntamento su questo sito.",
+  progRequired: "Indica un titolo.", progAt: "Luogo", progFree: "Sulla mappa",
+  volunteersBtn: "Volontari", volunteersTitle: "Pianificazione dei volontari", spotsFilled: "posti coperti", toFill: "da coprire",
+  offApp: "iscritto/i fuori dall'app", shareJoin: "Condividi il link di iscrizione", share: "Condividi", linkCopied: "Link copiato ✓",
+  shareJoinTitle: "Cercasi volontari", shareJoinText: "Diventa volontario alla fiera: iscriviti in 1 minuto.",
+  refresh: "Aggiorna", printPlanning: "Stampa la pianificazione", planningOffline: "Pianificazione non disponibile: è conservata sul server, verifica la connessione.",
+  noShifts: "Nessun posto di volontario su questo sito.", printVolunteers: "Volontari", printSlot: "Fascia oraria", printPost: "Posto", freeSpot: "posto libero", exportPlanning: "Pianificazione (Excel)",
+  communicate: "Comunicare", msgKind: "Quale messaggio?", msgProgram: "Programma", msgVolunteers: "Cercasi volontari", msgExhibitors: "Cercasi espositori",
+  msgLang: "Lingua del messaggio", msgHint: "Puoi modificare il testo prima di inviarlo.", copy: "Copia", copied: "Copiato ✓", copyFailed: "Copia impossibile: seleziona il testo a mano.",
+  poster: "Locandina A4", icsExport: "Calendario (.ics)", posterScan: "Scansiona: programma, pianta dei banchi e buoni indirizzi sul telefono, anche senza rete.", posterProgram: "In programma",
+};
+
+export const ORG: Record<Lang, OrgDict> = { fr: orgFr, en: orgEn, co: orgCo, it: orgIt };

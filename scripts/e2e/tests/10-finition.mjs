@@ -1,30 +1,37 @@
-// Finition avant pitch : PIN organisateur, en-têtes de sécurité, parcours bénévole en anglais et en corse.
+// Finition avant pitch : connexion à l'espace pro, en-têtes de sécurité, parcours bénévole en anglais, corse et italien.
 import assert from "node:assert/strict";
 
-export default async function ({ base, newPage, clickText, shot, wait }) {
-  // --- PIN organisateur ---
-  const page = await newPage({ organizerPin: false });
+export default async function ({ base, newPage, clickText, shot, wait, fetchAs }) {
+  // --- Connexion admin (e-mail + mot de passe) ---
+  const page = await newPage({ login: false });
   const res = await page.goto(`${base}/#organiser/carte`, { waitUntil: "domcontentloaded" });
   const csp = res.headers()["content-security-policy"];
   assert.match(csp, /script-src 'self'(;|$)/, "CSP sur la page");
   assert.equal(res.headers()["x-frame-options"], "DENY");
   await page.reload({ waitUntil: "domcontentloaded" });
-  await page.waitForSelector(".pin-pad");
-  assert.equal(await page.$(".org-panel"), null, "organisateur verrouillé");
-  const type = async (code) => { for (const d of code) await clickText(page, d, ".pin-pad button"); };
-  await type("1234");
-  await page.waitForSelector(".pin-gate .error");
-  assert.match(await page.$eval(".pin-gate .error", (e) => e.textContent), /Code incorrect/);
-  await shot(page, "pin-faux");
-  await type("2027");
+  await page.waitForSelector(".pro-gate #pro-email");
+  assert.equal(await page.$(".org-panel"), null, "centre de contrôle verrouillé");
+  const typeIn = async (sel, v) => { await page.click(sel, { clickCount: 3 }); await page.type(sel, v); };
+  await typeIn("#pro-email", "admin@fierelink.demo");
+  await typeIn("#pro-password", "mauvais-mot-de-passe");
+  await page.click(".pro-form button[type=submit]");
+  await page.waitForSelector(".pro-gate .error-box");
+  assert.match(await page.$eval(".pro-gate .error-box", (e) => e.textContent), /E-mail ou mot de passe incorrect/);
+  await shot(page, "connexion-refusee");
+  await typeIn("#pro-password", "FiereLink2027");
+  await page.click(".pro-form button[type=submit]");
   await page.waitForSelector(".org-panel");
   await page.waitForFunction(() => [...document.querySelectorAll(".org-panel button")].some((b) => /Bénévoles \(\d+\/\d+\)/.test(b.textContent)));
-  // Le PIN tient le temps de l'onglet
+  assert.equal(await page.evaluate(() => document.cookie), "", "le jeton de session n'est pas lisible par la page (HttpOnly)");
+  // La session tient au rechargement
   await page.reload({ waitUntil: "domcontentloaded" });
   await page.waitForSelector(".org-panel");
+  // Déconnexion : retour à l'écran de connexion
+  await clickText(page, "Se déconnecter", ".org-top button");
+  await page.waitForSelector(".pro-gate #pro-email");
 
   // --- Parcours bénévole en anglais ---
-  const vol = await newPage({ organizerPin: false });
+  const vol = await newPage({ login: false });
   await vol.goto(`${base}/join/festa-legnu-demo`, { waitUntil: "domcontentloaded" });
   await vol.waitForSelector(".volunteer-form");
   await clickText(vol, "EN", ".langs button");
@@ -43,6 +50,10 @@ export default async function ({ base, newPage, clickText, shot, wait }) {
   await clickText(vol, "CO", ".langs button");
   assert.match(await vol.$eval(".pass-card", (e) => e.textContent), /Iscrizzione cunfirmata/);
   assert.match(await vol.$eval(".pass-card", (e) => e.textContent), /Sabbatu mane/);
+  await clickText(vol, "IT", ".langs button");
+  assert.match(await vol.$eval(".pass-card", (e) => e.textContent), /Iscrizione confermata/);
+  assert.match(await vol.$eval(".pass-card", (e) => e.textContent), /Sabato mattina/);
+  await shot(vol, "inscription-italien");
   await shot(vol, "inscription-corse");
 
   // --- Téléphone en HTTP sur le Wi-Fi local (http://IP-du-PC:3000) : pas de contexte sécurisé, donc
@@ -76,7 +87,7 @@ export default async function ({ base, newPage, clickText, shot, wait }) {
   await clickText(lan, "Oui, tout remettre");
 
   // Remise à l'état de départ pour les autres scénarios
-  const reset = await fetch(`${base}/api/volunteers/demo/reset`, { method: "POST", headers: { "x-organizer-pin": "2027" } });
+  const reset = await fetchAs(`${base}/api/volunteers/demo/reset`, { method: "POST" });
   assert.equal(reset.status, 204);
-  return "PIN, CSP, parcours bénévole EN/CO, HTTP sur Wi-Fi (sans contexte sécurisé)";
+  return "connexion admin, CSP, parcours bénévole EN/CO/IT, HTTP sur Wi-Fi (sans contexte sécurisé)";
 }

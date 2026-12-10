@@ -9,7 +9,7 @@ Plateforme web mobile-first (**PWA**) dédiée à l'organisation et à la vie te
 ### 1. Plan interactif, offre locale & météo (Module M3)
 - **Plan multi-sites (Leaflet / OpenStreetMap)** : affichage des stands numérotés, zones fonctionnelles (accueil, buvette, concerts, parking, secours…) et filtrage par catégorie avec fiche détaillée.
 - **Bonnes adresses autour de la foire** : agrégation et déduplication de points d'intérêt depuis OpenStreetMap (Overpass) et `data.corsica`, triés par distance.
-- **Météo & informations pratiques** : prévisions ou repère climatique sur les dates de la foire, consignes de l'organisateur et interface multilingue (`FR`, `CO`, `EN`).
+- **Météo & informations pratiques** : prévisions ou repère climatique sur les dates de la foire, consignes de l'organisateur et interface multilingue (`FR`, `CO`, `EN`, `IT`).
 - **Mode PWA** : mise en cache des ressources et des tuiles consultées pour une consultation allégée sur le terrain.
 
 ### 2. Inscription des bénévoles & dispatch WhatsApp (Module M2)
@@ -18,6 +18,18 @@ Parcours rapide accessible via le bouton **🤝 Bénévole** en haut de l'écran
 - **Formulaire d'inscription rapide** : nom, prénom, âge (**18 ans minimum — bénévoles majeurs uniquement**), numéro de téléphone et sélection tactile des horaires de disponibilité.
 - **Confirmation locale** : récapitulatif enregistré dans `localStorage` (`fierelink_volunteer_registration`).
 - **Espace organisateur** : liste des bénévoles inscrits avec leurs disponibilités et boutons directs pour les appeler (`tel:`) ou les contacter sur **WhatsApp** afin de les ajouter au groupe de dispatch de la foire.
+
+### 3. Niveaux d'accès & espace pro
+| Niveau | Compte | Ce qu'il fait |
+|---|---|---|
+| **Public** | aucun | plan, programme, bonnes adresses, météo |
+| **Bénévole** | aucun | s'inscrit sur `/join/:fairId` |
+| **Artisan** | e-mail + mot de passe, créé par l'artisan, **validé par l'admin** | reçoit les formulaires de l'organisateur (dans son espace et par e-mail) et y répond |
+| **Admin / organisateur** | e-mail + mot de passe | centre de contrôle : plan, programme, bénévoles, communication, section **Artisans** (validation des comptes, formulaires, réponses) |
+
+Bouton **🔐 Espace pro** en haut de l'écran (ou `/#pro`). Comptes de démonstration : `admin@fierelink.demo` / `FiereLink2027` et `artisan@fierelink.demo` / `Artisan2027`. Hors démo, définir `ADMIN_EMAIL` et `ADMIN_PASSWORD`.
+
+Sécurité : mots de passe hachés (scrypt salé) ; session dans un cookie `HttpOnly` `SameSite=Strict` (illisible par la page, jamais envoyé par un autre site) ; 10 essais de connexion par IP et par 10 minutes ; compte suspendu = sessions fermées. Les e-mails ne partent pas du serveur : l'admin clique sur « Envoyer par e-mail » et sa messagerie s'ouvre avec les artisans en copie cachée. Comptes et formulaires sont en mémoire (prototype) : ils repartent de zéro au redémarrage de l'API, en attendant Supabase.
 
 ---
 
@@ -104,7 +116,19 @@ npm run build -w @fierelink/web
 | Méthode | Route | Description |
 |---|---|---|
 | `POST` | `/api/volunteers/register` | Valide et enregistre l'inscription d'un bénévole (majeur ≥ 18 ans, téléphone, disponibilités) |
-| `GET` | `/api/volunteers/:fairId` | Liste les bénévoles inscrits de la foire pour les organisateurs |
+| `GET` | `/api/volunteers/:fairId` | Liste les bénévoles inscrits de la foire — admin connecté |
+| `GET` | `/api/volunteers/planning/:fairId` | Planning des postes — admin connecté |
+| `POST` | `/api/volunteers/demo/reset` | Remet la démo à zéro — admin connecté |
+
+### Comptes & artisans (`/api`)
+| Méthode | Route | Description |
+|---|---|---|
+| `POST` | `/api/auth/login` | Connexion (admin, artisan) : pose le cookie de session |
+| `POST` | `/api/auth/signup` | Création d'un compte artisan (en attente de validation) |
+| `GET` / `POST` | `/api/auth/me`, `/api/auth/logout` | Compte connecté, déconnexion |
+| `GET` / `PATCH` | `/api/admin/artisans`, `/api/admin/artisans/:id` | Liste des artisans, validation / suspension — admin |
+| `GET` / `POST` | `/api/admin/forms` | Formulaires envoyés et réponses, création — admin |
+| `GET` / `PUT` | `/api/artisan/forms`, `/api/artisan/forms/:id/response` | Formulaires reçus, réponse — artisan validé |
 
 ### Module Géo (`/api/geo`)
 Voir la documentation détaillée dans [`docs/api-m3.md`](docs/api-m3.md) et [`docs/datasets.md`](docs/datasets.md).

@@ -14,7 +14,7 @@ import { initialCorners, type Corners } from "../components/RotatedImage";
 import { ORG, PROGRAM_KIND_LABELS, ZONE_LABELS } from "../i18n";
 import { dayLabel, timeLabel } from "../components/ProgramView";
 import { PROGRAM_DURATIONS, PROGRAM_HOURS, PROGRAM_MINUTES, draftFromItem, draftToInput, fairDays, placeAt, type ProgramDraft } from "./programDraft";
-import { ZONE_COLORS, newId, shortSlot, visitorUrl } from "../lib";
+import { ZONE_COLORS, newId, shortSlot, localeOf, visitorUrl } from "../lib";
 import { QrCode } from "../components/QrCode";
 import { downloadText, exportFileName, standsCsv, compareSlots } from "../export";
 import { downscaleImage, type FairData, type useFairData } from "../store";
@@ -665,4 +665,4 @@ function PrintList({ site, stands, categories, lang }: { site: FairSite; stands:
 }
 
 const monthName = (m: number, lang: Lang) =>
-  new Date(2027, m - 1, 1).toLocaleDateString(lang === "en" ? "en-GB" : "fr-FR", { month: "long" });
+  new Date(2027, m - 1, 1).toLocaleDateString(localeOf(lang), { month: "long" });
