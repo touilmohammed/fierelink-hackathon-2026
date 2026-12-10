@@ -73,3 +73,15 @@ alter table public.artisan_forms           enable row level security;
 alter table public.artisan_form_responses  enable row level security;
 alter table public.volunteer_registrations enable row level security;
 alter table public.fair_plans              enable row level security;
+
+-- Droits explicites : les projets Supabase récents n'accordent plus rien par défaut aux tables
+-- créées dans le SQL Editor (sinon « permission denied for table … »). Seule l'API (service_role) y accède.
+grant usage on schema public to service_role;
+grant select, insert, update, delete on
+  public.app_accounts, public.app_sessions, public.artisan_forms,
+  public.artisan_form_responses, public.volunteer_registrations, public.fair_plans
+  to service_role;
+revoke all on
+  public.app_accounts, public.app_sessions, public.artisan_forms,
+  public.artisan_form_responses, public.volunteer_registrations, public.fair_plans
+  from anon, authenticated;
