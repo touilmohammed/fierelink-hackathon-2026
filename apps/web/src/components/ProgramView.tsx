@@ -4,6 +4,7 @@
  */
 import { nowAndNext, programDays, sortProgram, type FairSite, type Lang, type ProgramItem } from "@fierelink/shared";
 import { useState } from "react";
+import { appUrl } from "../demoFair";
 import { downloadText } from "../export";
 import { PROGRAM_KIND_LABELS, STRINGS } from "../i18n";
 import { icsFileName, programIcs } from "../ics";
@@ -32,7 +33,7 @@ export function ProgramView({ items, sites, fairName, lang: l, now, onShow }: Pr
   const siteName = (id: string) => sites.find((s) => s.id === id)?.name ?? "";
   /** Fichier .ics : le téléphone propose de l'ajouter à son agenda. */
   const toCalendar = (list: ProgramItem[], name: string) =>
-    downloadText(programIcs(list, { fairName, sites, url: window.location.href.split("?")[0] }), icsFileName(name), "text/calendar;charset=utf-8");
+    downloadText(programIcs(list, { fairName, sites, url: appUrl(window.location.href, "programme") }), icsFileName(name), "text/calendar;charset=utf-8");
 
   const card = (item: ProgramItem, live = false) => {
     const kind = PROGRAM_KIND_LABELS[item.kind];

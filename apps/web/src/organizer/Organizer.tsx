@@ -21,6 +21,7 @@ import { accessChecklist, eventConflicts, type CheckItem } from "../logistics";
 import { weatherAlerts } from "../weatherAlerts";
 import { downscaleImage, type FairData, type useFairData } from "../store";
 import { ApiError, api } from "../api";
+import { appUrl } from "../demoFair";
 import { useAsync } from "../hooks";
 import { MESSAGE_KINDS, buildMessage, fairDates, type MessageKind } from "../communication";
 import { icsFileName, programIcs } from "../ics";
@@ -108,14 +109,14 @@ export function Organizer({ site, categories, zoneTypes = ZONE_TYPES, data, stor
   /** Messages prêts à partager : programme, bénévoles, exposants (FR/CO/EN). */
   const messageText = (msg: MessageKind, msgLang: Lang) => buildMessage(msg, {
     fairName, startDate: fairStart, endDate: fairEnd, sites, program: data.program,
-    appUrl: new URL(msg === "program" ? "/#programme" : "/", window.location.href).href,
+    appUrl: appUrl(window.location.href, msg === "program" ? "programme" : ""),
     joinUrl: joinUrl(window.location.href, volunteerFairId),
     planning: planning.data?.rows ?? null,
   }, msgLang);
   const openCommunicate = (msg: MessageKind = "program", msgLang: Lang = lang) =>
     setFlow({ kind: "communicate", msg, msgLang, text: messageText(msg, msgLang) });
   const downloadIcs = () => {
-    downloadText(programIcs(data.program, { fairName, sites, url: new URL("/#programme", window.location.href).href }), icsFileName(`programme ${fairName}`), "text/calendar;charset=utf-8");
+    downloadText(programIcs(data.program, { fairName, sites, url: appUrl(window.location.href, "programme") }), icsFileName(`programme ${fairName}`), "text/calendar;charset=utf-8");
     setToast(t.exported);
   };
 
@@ -796,7 +797,7 @@ function PrintPoster({ fairName, fairStart, fairEnd, sites, program, lang }: {
         ))}
       </div>
       <div className="poster-qr">
-        <QrCode text={new URL("/#programme", window.location.href).href} size={150} title={STRINGS[lang].program} />
+        <QrCode text={appUrl(window.location.href, "programme")} size={150} title={STRINGS[lang].program} />
         <p>{t.posterScan}</p>
       </div>
     </div>

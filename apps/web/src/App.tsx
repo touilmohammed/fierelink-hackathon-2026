@@ -13,18 +13,17 @@ import { ProgramView } from "./components/ProgramView";
 import { StandSearch } from "./components/StandSearch";
 import { StandSheet } from "./components/StandSheet";
 import { WeatherCard } from "./components/WeatherCard";
-import { loadDemoFair } from "./demoFair";
+import { demoKeyFrom, loadDemoFair } from "./demoFair";
 import { VOLUNTEER_PASS_STORAGE_KEY, VolunteerJoinFlow } from "./features/volunteers/VolunteerJoinFlow";
 import { useAsync, useOnline } from "./hooks";
 import { ORG, STRINGS } from "./i18n";
 import { demoNow, siteFromUrl } from "./lib";
 import { Organizer } from "./organizer/Organizer";
 import { PinGate } from "./organizer/PinGate";
-import { useFairData } from "./store";
+import { storageKey, useFairData } from "./store";
 
 type Tab = "plan" | "program" | "around" | "weather" | "organize";
 const POI_RADIUS_M = 10_000;
-const DEMO_FAIR_ID = "festa-legnu-demo";
 
 /** Lien direct vers un onglet (ex. QR code « bonnes adresses » → /#autour). */
 const HASHES: Record<Tab, string> = { plan: "#plan", program: "#programme", around: "#autour", weather: "#meteo", organize: "#organiser" };
@@ -37,9 +36,11 @@ function joinFairIdFromPath(pathname: string): string | null {
 }
 
 export function App() {
-  const fair = useMemo(loadDemoFair, []);
+  // Foire de démo : ?demo=sagra (Sardaigne, fictive) ou, par défaut, la Festa di u Legnu (Corse).
+  const demo = useMemo(() => demoKeyFrom(window.location.search, window.location.pathname), []);
+  const fair = useMemo(() => loadDemoFair(demo), [demo]);
   const initialData = useCallback(() => ({ stands: fair.stands, zones: fair.zones, overlays: fair.overlays, program: fair.program }), [fair]);
-  const store = useFairData(initialData);
+  const store = useFairData(initialData, storageKey(demo));
   const data = store.data;
   const [pathname, setPathname] = useState(() => window.location.pathname);
   const [lang, setLang] = useState<Lang>("fr");
@@ -114,7 +115,7 @@ export function App() {
             switchSite(targetSiteId);
           }
           setTabState("plan");
-          navigate("/");
+          navigate(demo === "festa" ? "/" : `/?demo=${demo}`);
         }}
       />
     );
@@ -138,7 +139,7 @@ export function App() {
           <button
             type="button"
             className="join-cta"
-            onClick={() => navigate(`/join/${DEMO_FAIR_ID}`)}
+            onClick={() => navigate(`/join/${fair.volunteerFairId}`)}
           >
             {hasSavedPass ? `🎫 ${t.myPass}` : `🤝 ${t.volunteerCta}`}
           </button>
@@ -225,7 +226,7 @@ export function App() {
             fairEnd={fair.endDate}
             events={events.data ?? null}
             tourist={tourist.data ?? null}
-            volunteerFairId={DEMO_FAIR_ID}
+            volunteerFairId={fair.volunteerFairId}
             fairName={fair.name}
             sites={fair.sites}
             lang={lang}

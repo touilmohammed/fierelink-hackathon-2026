@@ -19,6 +19,7 @@ Puis ouvrir http://localhost:5173.
 | `/#programme` | Programme (`?now=2027-07-10T11:00` fixe l'heure pour la démo) |
 | `/#organiser` | Mode organisateur (code 2027) |
 | `/join/festa-legnu-demo` | Inscription bénévole |
+| `/?demo=sagra#plan` | Deuxième foire de démo : sagra en Sardaigne (fictive) |
 | `/?site=<id>#plan` | Plan d'un site précis (lien du QR code) |
 
 ### Sur téléphone (démo devant le jury)
@@ -70,10 +71,21 @@ Pour montrer la mise à jour en direct, garder un second onglet ouvert sur `/#pl
 4. **Météo** : prévision, ou relevé des mêmes dates l'an dernier si la foire est à plus de 16 jours. Puis les règles pratiques.
 5. **Hors ligne** : consulter une fois, passer en mode avion, recharger. Le plan, les adresses et la météo restent consultables, avec un bandeau qui signale l'absence de réseau.
 
+## Scénario international : la même application sur une sagra en Sardaigne
+
+`/?demo=sagra` ouvre une **deuxième foire de démonstration, fictive** : « Sagra dei Sapori di Barbagia », les 18 et 19 septembre 2027 dans le vrai village de Fonni (Sardaigne). Elle montre que FiereLink n'est pas écrit pour une seule foire :
+- **autre modèle de foire** (`sagra` : plats typiques, vins, produits locaux, musique, artisanat) et données en italien ;
+- 16 stands placés le long du Corso Vittorio Emanuele III, places et parkings réels (géométrie OpenStreetMap) ;
+- bonnes adresses, accès et météo viennent des mêmes sources ouvertes (OSM, Open-Meteo) ; les sources propres à la Corse (data.corsica : public potentiel, agenda) ne s'affichent pas, sans rien affirmer à tort ;
+- postes bénévoles propres (`/join/sagra-barbagia-demo`), programme, messages, affiche et `.ics` gardent `?demo=sagra` ;
+- stockage séparé : modifier la sagra ne touche pas la Festa.
+
+Idée de pitch : coopération Corse–Sardaigne (même langue de travail proche, mêmes foires rurales), ou une fédération qui équipe toutes ses foires avec le même outil.
+
 ## Fiabilité le jour du pitch
 
 - **Juste avant de passer devant le jury**, mode organisateur → « Réinitialiser la démo » → « Oui, tout remettre » : plan, inscriptions bénévoles (places restantes) et pass de l'appareil reviennent à l'état de départ, sans redémarrer l'API.
-- **Avant chaque démo**, `npm run e2e` rejoue en 1 minute les scénarios visiteur, organisateur, bénévole, programme, planning, communication, PIN et hors ligne dans un vrai navigateur (voir `docs/sprints-finaux.md`).
+- **Avant chaque démo**, `npm run e2e` rejoue en 1 minute les scénarios visiteur, organisateur, bénévole, programme, planning, communication, PIN, sagra et hors ligne dans un vrai navigateur (voir `docs/sprints-finaux.md`).
 
 - **La veille de la démo**, lancer `npm run snapshot:demo -w @fierelink/api`. La commande enregistre les réponses d'Overpass, data.corsica et Open-Meteo pour les deux sites dans `apps/api/data/demo-snapshot.json`. Si une API tombe pendant le pitch, l'API sert cet instantané au lieu d'une erreur. C'est la parade au risque « dépendance aux APIs externes » du PRD. Testé avec toutes les connexions sortantes de l'API coupées : le plan, les adresses et la météo de Vezzani restent servis.
 - **Hors ligne côté téléphone** : testé sur la version de production (`npm run build` puis `vite preview`). Après une visite en ligne, réseau coupé et rechargement, on retrouve les 26 stands, les tuiles déjà vues, 36 adresses, la météo et le bandeau « Hors ligne ». **Avant le pitch**, ouvrir une fois les trois onglets sur le téléphone de démo, avec du réseau.
