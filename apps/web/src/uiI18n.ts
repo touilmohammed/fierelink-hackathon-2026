@@ -57,7 +57,18 @@ export const UI = {
     "candidate": "Propositions",
     "registration": "Inscription",
     incompletePosts: (count: number) => count === 1 ? "poste incomplet" : "postes incomplets",
-    "mapKeyboard": "Dans la carte, utilisez les flèches pour vous déplacer, puis Entrée pour placer au centre."
+    "mapKeyboard": "Dans la carte, utilisez les flèches pour vous déplacer, puis Entrée pour placer au centre.",
+    "infoTab": "Infos",
+    "moreTab": "Plus",
+    "volunteerTitle": "Devenir bénévole",
+    "volunteerText": "Donnez un coup de main pendant la foire : inscription en 2 minutes, sans compte.",
+    "proText": "Organisateurs et artisans : connectez-vous à votre espace.",
+    "appearance": "Affichage",
+    "themeLight": "Clair",
+    "themeDark": "Sombre",
+    "fairLabel": "Foire",
+    "sources": "Sources : OpenStreetMap, Open-Meteo",
+    "myRegistration": "Mon inscription bénévole"
   },
   "en": {
     "general": "Workspace",
@@ -117,7 +128,18 @@ export const UI = {
     "candidate": "Suggested roles",
     "registration": "Registration",
     incompletePosts: (count: number) => count === 1 ? "role to fill" : "roles to fill",
-    "mapKeyboard": "On the map, use the arrow keys to move, then Enter to place at the centre."
+    "mapKeyboard": "On the map, use the arrow keys to move, then Enter to place at the centre.",
+    "infoTab": "Info",
+    "moreTab": "More",
+    "volunteerTitle": "Volunteer",
+    "volunteerText": "Lend a hand during the fair: sign up in 2 minutes, no account needed.",
+    "proText": "Organisers and craftspeople: sign in to your area.",
+    "appearance": "Display",
+    "themeLight": "Light",
+    "themeDark": "Dark",
+    "fairLabel": "Fair",
+    "sources": "Sources: OpenStreetMap, Open-Meteo",
+    "myRegistration": "My volunteer sign-up"
   },
   "co": {
     "general": "Spaziu di travagliu",
@@ -177,7 +199,18 @@ export const UI = {
     "candidate": "Pruposte",
     "registration": "Iscrizzione",
     incompletePosts: (count: number) => count === 1 ? "postu da empie" : "posti da empie",
-    "mapKeyboard": "Nant’à a carta, aduprate e frecce per move è Entrata per piazzà à u centru."
+    "mapKeyboard": "Nant’à a carta, aduprate e frecce per move è Entrata per piazzà à u centru.",
+    "infoTab": "Infurmazioni",
+    "moreTab": "Di più",
+    "volunteerTitle": "Esse vuluntariu",
+    "volunteerText": "Date una manu durante a fiera : iscrizzione in 2 minuti, senza contu.",
+    "proText": "Urganizatori è artigiani : cunnettitevi à u vostru spaziu.",
+    "appearance": "Aspettu",
+    "themeLight": "Chjaru",
+    "themeDark": "Scuru",
+    "fairLabel": "Fiera",
+    "sources": "Fonti : OpenStreetMap, Open-Meteo",
+    "myRegistration": "A mo iscrizzione"
   },
   "it": {
     "general": "Area di lavoro",
@@ -237,6 +270,17 @@ export const UI = {
     "candidate": "Proposte",
     "registration": "Iscrizione",
     incompletePosts: (count: number) => count === 1 ? "posto da coprire" : "posti da coprire",
-    "mapKeyboard": "Sulla mappa, usa le frecce per spostarti e Invio per posizionare al centro."
+    "mapKeyboard": "Sulla mappa, usa le frecce per spostarti e Invio per posizionare al centro.",
+    "infoTab": "Info",
+    "moreTab": "Altro",
+    "volunteerTitle": "Diventa volontario",
+    "volunteerText": "Dai una mano durante la fiera: iscrizione in 2 minuti, senza account.",
+    "proText": "Organizzatori e artigiani: accedete alla vostra area.",
+    "appearance": "Aspetto",
+    "themeLight": "Chiaro",
+    "themeDark": "Scuro",
+    "fairLabel": "Fiera",
+    "sources": "Fonti: OpenStreetMap, Open-Meteo",
+    "myRegistration": "La mia iscrizione"
   }
 };

@@ -26,7 +26,7 @@
 :where(.big-btn, .small-btn, .btn-primary, .join-cta):not(:where(.secondary, .danger)) {
   --control-bg: var(--gold-fill);
   --control-fg: var(--on-accent);
-  --control-border: var(--gold);
+  --control-border: var(--gold-fill);
   --control-hover: var(--gold-fill-hover);
   --control-hover-border: var(--gold-fill-hover);
   --control-active: var(--gold-fill-active);

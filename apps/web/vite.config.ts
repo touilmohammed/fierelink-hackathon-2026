@@ -13,8 +13,8 @@ export default defineConfig({
         short_name: "FiereLink",
         description: "Programme, plan des stands et points d'intérêt des foires de Corse",
         lang: "fr",
-        theme_color: "#0d0e10",
-        background_color: "#0d0e10",
+        theme_color: "#2f5d46",
+        background_color: "#f4f1ea",
         display: "standalone",
         start_url: "/",
         icons: [

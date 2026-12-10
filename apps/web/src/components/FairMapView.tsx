@@ -121,7 +121,7 @@ function MapReady({ onMapReady }: { onMapReady?: (map: L.Map) => void }) {
 
 function standIcon(color: string, text: string, selected: boolean, ghost = false) {
   const marker = document.createElement("span");
-  const w = text.length > 3 ? 48 : 34; // "51-53" a besoin de plus de place que "4"
+  const w = text.length > 3 ? 44 : text.length === 3 ? 34 : 28; // "51-53" a besoin de plus de place que "4"
   const cls = `stand-pin${selected ? " selected" : ""}${ghost ? " ghost" : ""}`;
   marker.className = cls;
   marker.style.backgroundColor = color;
@@ -130,8 +130,8 @@ function standIcon(color: string, text: string, selected: boolean, ghost = false
   return L.divIcon({
     className: "",
     html: marker,
-    iconSize: [w, 24],
-    iconAnchor: [w / 2, 12],
+    iconSize: [w, 22],
+    iconAnchor: [w / 2, 11],
   });
 }
 
@@ -147,6 +147,7 @@ export function FairMapView(props: Props) {
   return (
     <MapContainer center={[site.lat, site.lng]} zoom={site.zoom} className="map" zoomControl>
       <TileLayer
+        className="fl-tiles"
         url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">contributeurs OpenStreetMap</a>'
         maxZoom={19}
@@ -163,7 +164,7 @@ export function FairMapView(props: Props) {
 
       {zones.map((z) => {
         const color = ZONE_COLORS[z.type];
-        const style = { color, weight: 2, dashArray: "6 4", fillOpacity: 0.15 };
+        const style = { color, weight: 1.5, opacity: 0.75, fillColor: color, fillOpacity: 0.12 };
         const tip = <Tooltip direction="center">{z.label ?? ZONE_LABELS[z.type][lang]}</Tooltip>;
         const handlers = props.onZoneSelect && !placing ? { click: () => props.onZoneSelect!(z) } : {};
         return z.shape.kind === "circle" ? (
@@ -187,7 +188,8 @@ export function FairMapView(props: Props) {
           key={p.id}
           center={[p.lat, p.lng]}
           radius={p.partner ? 9 : 6}
-          pathOptions={{ color: "#fff", weight: 2, fillColor: POI_COLORS[p.category], fillOpacity: 0.95 }}
+          className="poi-dot"
+          pathOptions={{ weight: 2, fillColor: POI_COLORS[p.category], fillOpacity: 0.95 }}
         >
           <Tooltip>{p.name}</Tooltip>
         </CircleMarker>
@@ -216,7 +218,7 @@ export function FairMapView(props: Props) {
           center={[props.highlight.lat, props.highlight.lng]}
           radius={16}
           className="program-highlight"
-          pathOptions={{ color: "var(--cyan)", weight: 4, fillColor: "var(--cyan)", fillOpacity: 0.25 }}
+          pathOptions={{ weight: 3, fillOpacity: 0.2 }}
           interactive={false}
         >
           <Tooltip permanent direction="top" offset={[0, -14]}>{props.highlight.label}</Tooltip>

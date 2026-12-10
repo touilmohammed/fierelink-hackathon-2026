@@ -9,6 +9,7 @@ import { downloadText } from "../export";
 import { PROGRAM_KIND_LABELS, STRINGS } from "../i18n";
 import { icsFileName, programIcs } from "../ics";
 import { hourOf, localeOf } from "../lib";
+import { Icon } from "./Icon";
 
 interface Props {
   items: ProgramItem[];
@@ -52,9 +53,9 @@ export function ProgramView({ items, sites, fairName, lang: l, now, onShow }: Pr
             {item.description && <p>{item.description}</p>}
             <p className="muted small">{siteName(item.siteId)}{item.placeLabel ? ` · ${item.placeLabel}` : ""}</p>
           </div>
-          <div className="row-inline">
-            <button className="small-btn" onClick={() => onShow(item)}>{t.seeOnMap}</button>
-            <button className="small-btn secondary" onClick={() => toCalendar([item], item.title)}>{t.addToCalendar}</button>
+          <div className="row-inline program-actions">
+            <button type="button" className="quiet-btn" onClick={() => onShow(item)}><Icon name="pin" />{t.seeOnMap}</button>
+            <button type="button" className="quiet-btn" onClick={() => toCalendar([item], item.title)}><Icon name="calendarAdd" />{t.addToCalendar}</button>
           </div>
         </div>
       </article>
@@ -77,7 +78,7 @@ export function ProgramView({ items, sites, fairName, lang: l, now, onShow }: Pr
         ))}
       </div>
       {items.length > 0 && (
-        <button className="link program-ics" onClick={() => toCalendar(items, `programme ${fairName}`)}>{t.addAllToCalendar}</button>
+        <button type="button" className="link program-ics" onClick={() => toCalendar(items, `programme ${fairName}`)}><Icon name="calendarAdd" />{t.addAllToCalendar}</button>
       )}
       <section className="program-day">
         {sortProgram(items.filter((i) => i.start.startsWith(day ?? ""))).map((i) => card(i))}
