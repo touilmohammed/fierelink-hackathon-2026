@@ -35,4 +35,4 @@ npm run e2e              # build + 6 scénarios navigateur sur un serveur de tes
 npm run e2e -- benevole  # un seul scénario (filtre sur le nom)
 ```
 
-`npm run e2e` utilise Edge ou Chrome installés (ou `E2E_BROWSER=/chemin`). Par défaut, le service Python de matching est absent : c'est le repli TypeScript qui est testé. Pour tester le service Python : le lancer (`uvicorn main:app --port 8000` dans `services/matching`) puis `E2E_MATCHING_URL=http://localhost:8000 npm run e2e`.
+`npm run e2e` utilise Edge ou Chrome installés (ou `E2E_BROWSER=/chemin`).

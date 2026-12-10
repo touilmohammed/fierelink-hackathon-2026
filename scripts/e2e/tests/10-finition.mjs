@@ -28,25 +28,22 @@ export default async function ({ base, newPage, clickText, shot, wait }) {
   await vol.goto(`${base}/join/festa-legnu-demo`, { waitUntil: "domcontentloaded" });
   await vol.waitForSelector(".volunteer-form");
   await clickText(vol, "EN", ".langs button");
-  assert.equal(await vol.$eval(".volunteer-form h2", (e) => e.textContent), "Join the volunteer team");
-  await clickText(vol, "See my 3 recommended tasks");
-  assert.match(await vol.$eval(".error-box", (e) => e.textContent), /First name must be at least 2 characters/);
+  assert.equal(await vol.$eval(".volunteer-form h2", (e) => e.textContent), "Become a volunteer");
+  await clickText(vol, "Submit my registration");
+  assert.match(await vol.$eval(".error-box", (e) => e.textContent), /Check your details/);
+  await vol.type("#vol-lastname", "Santoni");
   await vol.type("#vol-firstname", "Maria");
   await vol.type("#vol-age", "31");
-  await clickText(vol, "Welcome desk & badges");
+  await vol.type("#vol-phone", "06 12 34 56 78");
   await clickText(vol, "Saturday morning");
-  await clickText(vol, "Italian");
   await shot(vol, "benevole-en");
-  await clickText(vol, "See my 3 recommended tasks");
-  await vol.waitForSelector(".match-card");
-  assert.equal(await vol.$eval(".volunteer-form h2", (e) => e.textContent), "Tasks for Maria");
-  assert.match(await vol.$eval(".match-card .score-badge", (e) => e.textContent), /^\d+% match$/);
-  await clickText(vol, "Accept this task");
+  await clickText(vol, "Submit my registration");
   await vol.waitForSelector(".pass-card");
-  assert.match(await vol.$eval(".pass-card", (e) => e.textContent), /Confirmed volunteer/);
+  assert.match(await vol.$eval(".pass-card", (e) => e.textContent), /Registration confirmed/);
   await clickText(vol, "CO", ".langs button");
-  assert.match(await vol.$eval(".pass-card", (e) => e.textContent), /Vuluntariu cunfirmatu/);
-  await shot(vol, "pass-corse");
+  assert.match(await vol.$eval(".pass-card", (e) => e.textContent), /Iscrizzione cunfirmata/);
+  assert.match(await vol.$eval(".pass-card", (e) => e.textContent), /Sabbatu mane/);
+  await shot(vol, "inscription-corse");
 
   // --- Téléphone en HTTP sur le Wi-Fi local (http://IP-du-PC:3000) : pas de contexte sécurisé, donc
   // ni crypto.randomUUID ni navigator.clipboard. Simulé ici ; ajouter un stand et copier doivent marcher.

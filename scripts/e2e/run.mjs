@@ -51,8 +51,6 @@ const server = spawn(process.execPath, [path.join(ROOT, "node_modules/tsx/dist/c
     ...process.env,
     PORT: String(PORT),
     HOST: "localhost",
-    // Par défaut, service Python absent : on teste le repli TypeScript, toujours disponible.
-    MATCHING_SERVICE_URL: process.env.E2E_MATCHING_URL ?? "http://127.0.0.1:9",
   },
   stdio: ["ignore", "pipe", "pipe"],
 });
