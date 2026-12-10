@@ -7,6 +7,7 @@ import type {
   ArtisanSignupInput,
   CreateFormInput,
   FormResponse,
+  FormEmailDelivery,
   LoginInput,
   AccessPoint,
   FairWeather,
@@ -111,7 +112,7 @@ export const api = {
   artisans: () => send<{ artisans: Account[] }>("GET", "/api/admin/artisans"),
   setArtisanStatus: (id: string, status: AccountStatus) => send<{ account: Account }>("PATCH", `/api/admin/artisans/${encodeURIComponent(id)}`, { status }),
   forms: () => send<{ forms: ArtisanFormWithResponses[] }>("GET", "/api/admin/forms"),
-  createForm: (input: CreateFormInput) => send<{ form: ArtisanFormWithResponses }>("POST", "/api/admin/forms", input),
+  createForm: (input: CreateFormInput) => send<{ form: ArtisanFormWithResponses; delivery: FormEmailDelivery }>("POST", "/api/admin/forms", input),
   // Artisan
   inbox: () => send<{ forms: ArtisanInboxItem[] }>("GET", "/api/artisan/forms"),
   answerForm: (formId: string, answers: Record<string, string>) =>

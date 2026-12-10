@@ -7,6 +7,7 @@ import { HttpError } from "./lib/http";
 import { rateLimit, securityHeaders } from "./lib/security";
 import { authRouter, requireRole } from "./modules/auth/router";
 import { createMemoryAuthStore, createSupabaseAuthStore, seedAccounts, type AuthStore } from "./modules/auth/store";
+import type { EmailSender } from "./lib/email";
 import { createMemoryPlanRepo, createSupabasePlanRepo, fairsRouter } from "./modules/fairs/router";
 import { createVolunteerStore } from "./modules/volunteers/mockData";
 import { supabaseFromEnv } from "./lib/supabase";
@@ -24,6 +25,10 @@ export interface AppOptions {
   auth?: AuthStore;
   /** Base Supabase (sinon lue dans SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY ; null = tout en mémoire). */
   db?: SupabaseClient | null;
+  /** Service d'e-mail (tests) ; par défaut Gmail SMTP via GMAIL_USER et GMAIL_APP_PASSWORD. */
+  emailSender?: EmailSender;
+  /** URL publique de l'application pour les liens d'invitation ; par défaut localhost:5173 hors production. */
+  publicAppUrl?: string;
   /** Plafonds de la limite de requêtes (tests). */
   limits?: { volunteerPosts?: number; logins?: number; signups?: number };
 }
@@ -52,7 +57,11 @@ export function createApp(cache: Cache = new MemoryCache(), opts: AppOptions = {
   app.use("/api/volunteers", volunteersRouter(createVolunteerStore(db), admin));
   // LOGIN_RATE_LIMIT : uniquement pour les tests de bout en bout (nombreuses connexions depuis la même machine).
   const logins = opts.limits?.logins ?? (Number(process.env.LOGIN_RATE_LIMIT) || undefined);
-  app.use("/api", authRouter(auth, { limits: { ...opts.limits, logins } }));
+  app.use("/api", authRouter(auth, {
+    limits: { ...opts.limits, logins },
+    emailSender: opts.emailSender,
+    publicAppUrl: opts.publicAppUrl,
+  }));
   app.use("/api", (_req, res) => void res.status(404).json({ error: "not_found" }));
 
   if (opts.webDist && existsSync(path.join(opts.webDist, "index.html"))) {

@@ -5,6 +5,7 @@
  * - admin (organisateur) : pilote les foires, valide les artisans, leur envoie des formulaires.
  */
 import { z } from "zod";
+import { LANGS } from "./geo";
 
 export const ROLES = ["admin", "artisan"] as const;
 export type Role = (typeof ROLES)[number];
@@ -67,6 +68,7 @@ export interface FormField {
 export const CreateFormInputSchema = z.object({
   title: z.string().trim().min(2, "Indiquez un titre").max(120),
   message: z.string().trim().max(2000).default(""),
+  lang: z.enum(LANGS).optional(),
   fields: z
     .array(z.object({ label: z.string().trim().min(1).max(200), type: FormFieldTypeSchema }))
     .min(1, "Ajoutez au moins une question")
@@ -105,4 +107,10 @@ export interface ArtisanFormWithResponses extends ArtisanForm {
 /** Vue artisan d'un formulaire : sa réponse s'il en a donné une. */
 export interface ArtisanInboxItem extends ArtisanForm {
   response?: FormResponse;
+}
+
+export interface FormEmailDelivery {
+  sentRecipientIds: string[];
+  failedRecipientIds: string[];
+  failureReason?: "not_configured" | "provider_error";
 }

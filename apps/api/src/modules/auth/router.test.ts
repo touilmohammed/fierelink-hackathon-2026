@@ -1,6 +1,7 @@
 import type { AddressInfo } from "node:net";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createApp } from "../../app";
+import type { OutgoingEmail } from "../../lib/email";
 import { DEMO_ADMIN, DEMO_ARTISAN, hashPassword, verifyPassword } from "./store";
 
 describe("mots de passe", () => {
@@ -16,8 +17,12 @@ describe("mots de passe", () => {
 describe("comptes et niveaux d'accès", () => {
   let base = "";
   let close = () => {};
+  const sentEmails: OutgoingEmail[] = [];
   beforeAll(async () => {
-    const server = createApp().listen(0);
+    const server = createApp(undefined, {
+      emailSender: { ready: true, send: async (email) => { sentEmails.push(email); } },
+      publicAppUrl: "https://fierelink.example",
+    }).listen(0);
     await new Promise((r) => server.once("listening", r));
     base = `http://127.0.0.1:${(server.address() as AddressInfo).port}/api`;
     close = () => server.close();
@@ -71,13 +76,18 @@ describe("comptes et niveaux d'accès", () => {
 
     // Formulaire envoyé à cet artisan seulement
     const other = list.find((a) => a.email === DEMO_ARTISAN.email)!;
+    sentEmails.length = 0;
     const created = await call("POST", "/admin/forms", {
       title: "Participation 2027", message: "Merci de répondre avant le 1er juin.",
       fields: [{ label: "Besoin d'électricité ?", type: "yesno" }, { label: "Mètres linéaires", type: "number" }],
-      recipientIds: [account.id],
+      recipientIds: [account.id], lang: "fr",
     }, admin);
     expect(created.status).toBe(201);
-    const { form } = await created.json();
+    const { form, delivery } = await created.json();
+    expect(delivery).toEqual({ sentRecipientIds: [account.id], failedRecipientIds: [] });
+    expect(sentEmails).toHaveLength(1);
+    expect(sentEmails[0]).toMatchObject({ to: "potiere@exemple.fr", subject: "FiereLink — Participation 2027" });
+    expect(sentEmails[0].text).toContain(`https://fierelink.example/?form=${form.id}#pro`);
     const [elec, meters] = form.fields;
     const otherCookie = await login(DEMO_ARTISAN);
     expect(other.status).toBe("active");
