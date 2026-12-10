@@ -33,6 +33,7 @@ Puis ouvrir http://localhost:5173.
 4. Toucher un stand pour le **Modifier**, le **Déplacer** ou le **Supprimer** (avec confirmation). On peut aussi le faire glisser.
 5. **Ajouter une zone** : choisir le type (parking, secours…), toucher la carte, puis choisir la taille.
 6. **Accès et sécurité** : sur le site de Padula, la liste affiche « 3 à vérifier » (pas de poste de secours, pas de défibrillateur recensé à moins de 6 km, pas de toilettes). Toucher **Ajouter** à côté de « poste de secours », placer la zone : le compteur passe à 2. Les données viennent d'OSM (route `/api/geo/access`).
+7. **Exporter (Excel)** : télécharge la liste des stands du site (`stands-vezzani-village.csv`), triée par numéro du plan papier, avec électricité, barnums et mètres linéaires. Elle s'ouvre directement dans Excel. **Imprimer le plan** : une page A4 avec le plan et la liste des stands, à afficher à l'accueil le jour J.
 
 Pour montrer la mise à jour en direct, garder un second onglet ouvert sur `/#plan` : il se met à jour à chaque modification. En production, ce rôle sera tenu par Supabase Realtime.
 
