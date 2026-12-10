@@ -1,5 +1,5 @@
 import { QrCode } from "../components/QrCode";
-import { shortSlot, visitorUrl } from "../lib";
+import { categoryColor, shortSlot, visitorUrl } from "../lib";
 import { label, type CategoryDef, type FairSite, type Lang, type Stand } from "@fierelink/shared";
 import { compareSlots } from "../export";
 import { ORG } from "../i18n";
@@ -25,7 +25,7 @@ export function PrintList({ site, stands, categories, lang }: { site: FairSite; 
             return (
               <tr key={s.id}>
                 <td>{s.slot ? shortSlot(s.slot) : "–"}</td>
-                <td><span className="dot" style={{ background: cat?.color }} /> {s.name}{cat ? ` · ${label(cat.labels, lang)}` : ""}</td>
+                <td><span className="dot" style={{ background: categoryColor(cat?.color) }} /> {s.name}{cat ? ` · ${label(cat.labels, lang)}` : ""}</td>
                 <td>{s.electricity === "none" ? "" : s.electricity.replace("v", " V")}</td>
                 <td>{s.barnum === "needed" ? t.barnumNeeded : s.barnum === "own" ? t.barnumOwn : ""}</td>
               </tr>

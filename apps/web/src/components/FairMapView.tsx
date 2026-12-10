@@ -9,7 +9,7 @@ import L from "leaflet";
 import { useEffect, useMemo } from "react";
 import { Circle, CircleMarker, MapContainer, Marker, Rectangle, TileLayer, Tooltip, useMap, useMapEvents } from "react-leaflet";
 import { ZONE_LABELS } from "../i18n";
-import { POI_COLORS, ZONE_COLORS, shortSlot } from "../lib";
+import { POI_COLORS, ZONE_COLORS, categoryColor, resolveColor, shortSlot } from "../lib";
 import { RotatedImage, type Corners } from "./RotatedImage";
 
 export interface Ghost { lat: number; lng: number; color: string; text: string }
@@ -121,7 +121,7 @@ function MapReady({ onMapReady }: { onMapReady?: (map: L.Map) => void }) {
 
 function standIcon(color: string, text: string, selected: boolean, ghost = false) {
   const marker = document.createElement("span");
-  const w = text.length > 3 ? 44 : text.length === 3 ? 34 : 28; // "51-53" a besoin de plus de place que "4"
+  const w = text.length > 3 ? 48 : text.length === 3 ? 38 : 30; // "51-53" a besoin de plus de place que "4"
   const cls = `stand-pin${selected ? " selected" : ""}${ghost ? " ghost" : ""}`;
   marker.className = cls;
   marker.style.backgroundColor = color;
@@ -130,8 +130,8 @@ function standIcon(color: string, text: string, selected: boolean, ghost = false
   return L.divIcon({
     className: "",
     html: marker,
-    iconSize: [w, 22],
-    iconAnchor: [w / 2, 11],
+    iconSize: [w, 26],
+    iconAnchor: [w / 2, 13],
   });
 }
 
@@ -140,7 +140,7 @@ const handleIcon = (text: string) =>
 
 export function FairMapView(props: Props) {
   const { site, siteStands, stands, zones, categories, pois, overlays = [], lang, selectedId, onSelect } = props;
-  const colorOf = useMemo(() => new Map(categories.map((c) => [c.key, c.color])), [categories]);
+  const colorOf = useMemo(() => new Map(categories.map((c) => [c.key, categoryColor(c.color)])), [categories]);
   const catLabel = useMemo(() => new Map(categories.map((c) => [c.key, label(c.labels, lang)])), [categories, lang]);
   const placing = !!props.onMapClick;
 
@@ -163,9 +163,10 @@ export function FairMapView(props: Props) {
       ))}
 
       {zones.map((z) => {
-        const color = ZONE_COLORS[z.type];
-        const style = { color, weight: 1.5, opacity: 0.75, fillColor: color, fillOpacity: 0.12 };
-        const tip = <Tooltip direction="center">{z.label ?? ZONE_LABELS[z.type][lang]}</Tooltip>;
+        // Contour en tirets sans remplissage (l'intérieur reste cliquable), libellé toujours visible.
+        const color = resolveColor(ZONE_COLORS[z.type]);
+        const style = { color, weight: 2, opacity: 1, dashArray: "6 5", fillColor: color, fillOpacity: 0 };
+        const tip = <Tooltip direction="center" permanent className="zone-label">{z.label ?? ZONE_LABELS[z.type][lang]}</Tooltip>;
         const handlers = props.onZoneSelect && !placing ? { click: () => props.onZoneSelect!(z) } : {};
         return z.shape.kind === "circle" ? (
           <Circle key={z.id} center={[z.shape.lat, z.shape.lng]} radius={z.shape.radiusM} pathOptions={style} eventHandlers={handlers} interactive={!placing}>{tip}</Circle>
@@ -178,7 +179,7 @@ export function FairMapView(props: Props) {
         <Circle
           center={[props.ghostZone.lat, props.ghostZone.lng]}
           radius={props.ghostZone.radiusM}
-          pathOptions={{ color: ZONE_COLORS[props.ghostZone.type], weight: 3, fillOpacity: 0.3 }}
+          pathOptions={{ color: resolveColor(ZONE_COLORS[props.ghostZone.type]), weight: 2, dashArray: "6 5", fillOpacity: 0 }}
           interactive={false}
         />
       )}
@@ -189,7 +190,7 @@ export function FairMapView(props: Props) {
           center={[p.lat, p.lng]}
           radius={p.partner ? 9 : 6}
           className="poi-dot"
-          pathOptions={{ weight: 2, fillColor: POI_COLORS[p.category], fillOpacity: 0.95 }}
+          pathOptions={{ weight: 2, fillColor: resolveColor(POI_COLORS[p.category]), fillOpacity: 1 }}
         >
           <Tooltip>{p.name}</Tooltip>
         </CircleMarker>
@@ -199,7 +200,7 @@ export function FairMapView(props: Props) {
         <Marker
           key={s.id}
           position={[s.lat, s.lng]}
-          icon={standIcon(colorOf.get(s.category) ?? "#555", shortSlot(s.slot) || "•", s.id === selectedId)}
+          icon={standIcon(colorOf.get(s.category) ?? "var(--cat-none)", shortSlot(s.slot) || "•", s.id === selectedId)}
           draggable={!!props.draggable && !placing}
           interactive={!placing}
           eventHandlers={{
@@ -218,7 +219,7 @@ export function FairMapView(props: Props) {
           center={[props.highlight.lat, props.highlight.lng]}
           radius={16}
           className="program-highlight"
-          pathOptions={{ weight: 3, fillOpacity: 0.2 }}
+          pathOptions={{ weight: 3, dashArray: "6 5", fillOpacity: 0 }}
           interactive={false}
         >
           <Tooltip permanent direction="top" offset={[0, -14]}>{props.highlight.label}</Tooltip>

@@ -13,7 +13,7 @@ import { ORG, PROGRAM_KIND_LABELS, ZONE_LABELS } from "../i18n";
 import { ProgramPanel, type ProgramFlow } from "./ProgramPanel";
 import { dayLabel, timeLabel } from "../components/ProgramView";
 import { PROGRAM_DURATIONS, PROGRAM_HOURS, PROGRAM_MINUTES, draftFromItem, draftToInput, fairDays, placeAt, type ProgramDraft } from "./programDraft";
-import { ZONE_COLORS, newId, shortSlot, localeOf, visitorUrl } from "../lib";
+import { ZONE_COLORS, categoryColor, newId, shortSlot, localeOf, visitorUrl } from "../lib";
 import { QrCode } from "../components/QrCode";
 import { downloadText, exportFileName, standsCsv } from "../export";
 import { downscaleImage, type FairData, type useFairData } from "../store";
@@ -226,7 +226,7 @@ export function Organizer({ site, categories, zoneTypes = ZONE_TYPES, data, stor
 
   const ghost =
     flow.kind === "stand" && flow.draft.lat !== undefined && flow.draft.lng !== undefined
-      ? { lat: flow.draft.lat, lng: flow.draft.lng, color: catOf(flow.draft.category)?.color ?? "#555", text: shortSlot(flow.draft.slot ?? null) }
+      ? { lat: flow.draft.lat, lng: flow.draft.lng, color: categoryColor(catOf(flow.draft.category)?.color), text: shortSlot(flow.draft.slot ?? null) }
       : flow.kind === "program" && flow.step === "place" && flow.draft.lat !== undefined && flow.draft.lng !== undefined
         ? { lat: flow.draft.lat, lng: flow.draft.lng, color: "var(--map-marker-preview)", text: "+" }
         : null;
@@ -438,7 +438,7 @@ export function Organizer({ site, categories, zoneTypes = ZONE_TYPES, data, stor
               <div className="tiles">
                 {categories.map((c) => (
                   <button key={c.key} className="tile" onClick={() => setFlow({ ...flow, step: "place", draft: { ...flow.draft, category: c.key } })}>
-                    <span className="dot big" style={{ background: c.color }} /> {label(c.labels, lang)}
+                    <span className="dot big" style={{ background: categoryColor(c.color) }} /> {label(c.labels, lang)}
                   </button>
                 ))}
               </div>

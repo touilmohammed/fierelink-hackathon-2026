@@ -13,8 +13,8 @@ export default defineConfig({
         short_name: "FiereLink",
         description: "Programme, plan des stands et points d'intérêt des foires de Corse",
         lang: "fr",
-        theme_color: "#2f5d46",
-        background_color: "#f4f1ea",
+        theme_color: "#231c14",
+        background_color: "#ede4d0",
         display: "standalone",
         start_url: "/",
         icons: [
@@ -24,6 +24,8 @@ export default defineConfig({
         ],
       },
       workbox: {
+        // Polices auto-hébergées (WOFF2) incluses dans le cache hors ligne.
+        globPatterns: ["**/*.{js,css,html,woff2}"],
         // Adresses du serveur ouvertes directement (/health, /api/…) : jamais remplacées par l'application.
         navigateFallbackDenylist: [/^\/api\//, /^\/health$/],
         // Cache borné des services publics consultés.

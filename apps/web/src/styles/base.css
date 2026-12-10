@@ -1,13 +1,14 @@
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); }
-h1, h2, .display { font-family: var(--display); letter-spacing: -0.01em; }
-.serif { font-family: var(--serif); font-weight: 600; letter-spacing: 0; }
-h1 { font-size: 1.25rem; margin: 0; line-height: 1.15; font-weight: 700; }
-h2 { font-size: 1.35rem; margin: 0.4rem 0; font-weight: 600; }
+h1, h2, .display { font-family: var(--slab); font-weight: 700; letter-spacing: 0; }
+.serif { font-family: var(--slab); font-weight: 700; letter-spacing: 0; }
+h1 { font-size: var(--size-page); margin: 0; line-height: 1.15; }
+h2 { font-size: var(--size-section); margin: 0.4rem 0; line-height: 1.25; }
 h3 { font-size: 1rem; margin: 1rem 0 0.4rem; }
-:where(a) { color: var(--cyan); }
-:where(:focus-visible) { outline: 2px solid var(--cyan); outline-offset: 2px; }
+:where(a) { color: var(--cyan); text-underline-offset: 3px; }
+:where(:focus) { outline: none; }
+:where(:focus-visible) { outline: var(--focus-ring); outline-offset: var(--focus-offset); }
 .muted { color: var(--muted); }
-.small { font-size: 0.8rem; }
+.small { font-size: var(--size-small); }
 .pad { padding: 0 1rem; }
-
+:where(*) { scrollbar-width: thin; scrollbar-color: var(--ink-soft) transparent; }
