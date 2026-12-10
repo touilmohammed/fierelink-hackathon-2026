@@ -10,6 +10,7 @@ import {
   VolunteerNotFoundError,
   acceptMission,
   getPassByAccessToken,
+  getPlanning,
   registerAndMatch,
 } from "./service";
 
@@ -55,6 +56,11 @@ export function volunteersRouter(store: VolunteerStore = createVolunteerStore())
   r.post("/demo/reset", (_req, res) => {
     resetVolunteerStore(store);
     res.status(204).end();
+  });
+
+  // Planning de l'organisateur (prénoms seulement). Prototype : pas encore d'authentification organisateur.
+  r.get("/planning/:fairId", (req, res) => {
+    res.json(getPlanning(store, req.params.fairId));
   });
 
   r.get("/shifts/:fairId", (req, res) => {

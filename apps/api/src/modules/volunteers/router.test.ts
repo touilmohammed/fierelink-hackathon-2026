@@ -38,8 +38,20 @@ describe("routes bénévoles : remise à zéro de la démo", () => {
     expect(accept.status).toBe(200);
     expect(await spots(shiftId)).toBe(before - 1);
 
+    // Planning organisateur : le prénom apparaît sur le poste, et rien d'autre du profil
+    const planning = await (await fetch(`${base}/planning/festa-legnu-demo`)).json();
+    const row = planning.rows.find((r: { shift: { id: string } }) => r.shift.id === shiftId);
+    expect(row.volunteers.map((v: { firstName: string }) => v.firstName)).toEqual(["Ghjulia"]);
+    expect(row.missing).toBe(before - 1);
+    expect(row.filled).toBe(row.shift.spotsTotal - row.missing);
+    const raw = JSON.stringify(planning);
+    expect(raw).not.toContain(reg.volunteer.accessToken);
+    expect(raw).not.toMatch(/"age"|"skills"/);
+
     expect((await post("/demo/reset")).status).toBe(204);
     expect(await spots(shiftId)).toBe(before);
     expect((await fetch(`${base}/pass/${reg.volunteer.accessToken}`)).status).toBe(404); // le pass n'existe plus côté serveur
+    const after = await (await fetch(`${base}/planning/festa-legnu-demo`)).json();
+    expect(after.rows.every((r: { volunteers: unknown[] }) => r.volunteers.length === 0)).toBe(true);
   });
 });

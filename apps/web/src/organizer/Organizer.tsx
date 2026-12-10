@@ -4,8 +4,8 @@
  * possibilité de corriger à chaque étape, confirmation avant suppression.
  */
 import {
-  BARNUM, ELECTRICITY, PROGRAM_KINDS, ProgramItemInputSchema, StandInputSchema, ZONE_TYPES, label, sortProgram,
-  type AccessPoint, type CategoryDef, type FairWeather, type LocalEvent, type TouristIndex, type FairSite, type LatLng, type Lang, type PlanOverlay, type Stand, type StandInput, type Zone, type ZoneType,
+  BARNUM, ELECTRICITY, PROGRAM_KINDS, ProgramItemInputSchema, StandInputSchema, VOLUNTEER_TIME_SLOTS, ZONE_TYPES, label, planningTotals, sortProgram,
+  type AccessPoint, type CategoryDef, type FairWeather, type PlanningRow, type LocalEvent, type TouristIndex, type FairSite, type LatLng, type Lang, type PlanOverlay, type Stand, type StandInput, type Zone, type ZoneType,
 } from "@fierelink/shared";
 import type L from "leaflet";
 import { useCallback, useEffect, useState } from "react";
@@ -21,6 +21,8 @@ import { accessChecklist, eventConflicts, type CheckItem } from "../logistics";
 import { weatherAlerts } from "../weatherAlerts";
 import { downscaleImage, type FairData, type useFairData } from "../store";
 import { api } from "../api";
+import { useAsync } from "../hooks";
+import { SLOT_LABELS, joinUrl, planningCsv, siteRows, volunteerChecks } from "../planning";
 import { VOLUNTEER_PASS_STORAGE_KEY } from "../features/volunteers/VolunteerJoinFlow";
 
 type Store = ReturnType<typeof useFairData>;
@@ -34,6 +36,7 @@ type Flow =
   | { kind: "photo"; step: "pick" | "adjust"; draft?: PhotoDraft }
   | { kind: "standMenu"; stand: Stand; confirmDelete?: boolean }
   | { kind: "zoneMenu"; zone: Zone; confirmDelete?: boolean }
+  | { kind: "volunteers" }
   | { kind: "program"; step: "list" | "kind" | "place" | "details" | "item"; draft: ProgramDraft; moveOnly?: boolean; confirmDelete?: boolean };
 
 const LEVEL_ORDER: Record<CheckItem["level"], number> = { warn: 0, info: 1, ok: 2 };
@@ -58,10 +61,12 @@ interface Props {
   events?: LocalEvent[] | null;
   /** Public potentiel : touristes hébergés autour du site ce mois-là (null : indisponible ou hors Corse). */
   tourist?: TouristIndex | null;
+  /** Foire côté API bénévoles (planning, lien d'inscription). */
+  volunteerFairId: string;
   lang: Lang;
 }
 
-export function Organizer({ site, categories, zoneTypes = ZONE_TYPES, data, store, access, accessFailed = false, weather, fairStart, fairEnd, events = null, tourist = null, lang }: Props) {
+export function Organizer({ site, categories, zoneTypes = ZONE_TYPES, data, store, access, accessFailed = false, weather, fairStart, fairEnd, events = null, tourist = null, volunteerFairId, lang }: Props) {
   const t = ORG[lang];
   const [flow, setFlow] = useState<Flow>({ kind: "idle" });
   const [toast, setToast] = useState<string | null>(null);
@@ -71,15 +76,41 @@ export function Organizer({ site, categories, zoneTypes = ZONE_TYPES, data, stor
   const [showChecks, setShowChecks] = useState(false);
   const [showQr, setShowQr] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
+  // Planning des bénévoles : tenu par l'API (inscriptions depuis les téléphones), rechargé à l'ouverture.
+  const [planningKey, setPlanningKey] = useState(0);
+  const planning = useAsync(() => api.volunteerPlanning(volunteerFairId), `planning:${volunteerFairId}:${planningKey}`);
+  const refreshPlanning = () => setPlanningKey((k) => k + 1);
 
   /** Remet toute la démo dans son état de départ : plan, inscriptions bénévoles (API) et pass de cet appareil. */
   const resetDemo = () => {
     store.reset();
     localStorage.removeItem(VOLUNTEER_PASS_STORAGE_KEY);
-    api.resetVolunteersDemo().catch(() => { /* hors ligne : le plan est tout de même remis à zéro */ });
+    api.resetVolunteersDemo().then(refreshPlanning, () => { /* hors ligne : le plan est tout de même remis à zéro */ });
     setConfirmReset(false);
     setToast(t.demoReset);
   };
+  /** Lien d'inscription : partage natif sur téléphone, sinon copie dans le presse-papiers. */
+  async function shareJoinLink() {
+    const url = joinUrl(window.location.href, volunteerFairId);
+    if (navigator.share) {
+      try { await navigator.share({ title: t.shareJoinTitle, text: t.shareJoinText, url }); return; }
+      catch (e) { if ((e as Error).name === "AbortError") return; }
+    }
+    try { await navigator.clipboard.writeText(`${t.shareJoinText} ${url}`); setToast(t.linkCopied); }
+    catch { setToast(url); }
+  }
+
+  /** Impression du planning seul (la feuille du plan reste l'impression par défaut). */
+  function printPlanning() {
+    document.body.classList.add("printing-planning");
+    window.print();
+  }
+  useEffect(() => {
+    const after = () => document.body.classList.remove("printing-planning");
+    window.addEventListener("afterprint", after);
+    return () => window.removeEventListener("afterprint", after);
+  }, []);
+
   const onMapReady = useCallback((m: L.Map) => setMap(m), []);
 
   const siteStands = data.stands.filter((s) => s.siteId === site.id);
@@ -205,10 +236,13 @@ export function Organizer({ site, categories, zoneTypes = ZONE_TYPES, data, stor
     ...weatherAlerts(weather, site, fairStart, lang),
     ...accessChecklist(access, siteZones, lang, accessFailed ? "failed" : "loading"),
     ...eventConflicts(events, fairStart, fairEnd, lang),
+    ...volunteerChecks(planning.data?.rows ?? null, site.id, lang),
   ]
     .sort((a, b) => LEVEL_ORDER[a.level] - LEVEL_ORDER[b.level]);
   const toCheck = checks.filter((c) => c.level === "warn").length;
   const meters = siteStands.reduce((sum, s) => sum + (s.linearMeters ?? 0), 0);
+  const planningRows = planning.data ? siteRows(planning.data.rows, site.id) : [];
+  const staff = planningTotals(planningRows);
 
   const big = (onClick: () => void, text: string, cls = "") => <button className={`big-btn ${cls}`} onClick={onClick}>{text}</button>;
 
@@ -240,6 +274,7 @@ export function Organizer({ site, categories, zoneTypes = ZONE_TYPES, data, stor
       />
 
       <PrintList site={site} stands={siteStands} categories={categories} lang={lang} />
+      {planning.data && <PrintPlanning rows={planning.data.rows} lang={lang} />}
 
       {toast && <div className="toast" role="status">{toast}</div>}
       {store.saveFailed && <div className="offline">{t.storageFull}</div>}
@@ -310,6 +345,7 @@ export function Organizer({ site, categories, zoneTypes = ZONE_TYPES, data, stor
                   {checks.map((c) => (
                     <li key={c.id} className={c.level}>
                       <span>{c.level === "warn" ? "⚠️" : c.level === "ok" ? "✅" : "ℹ️"} {c.text}</span>
+                      {c.share && <button className="small-btn" onClick={shareJoinLink}>📤 {t.share}</button>}
                       {c.action && (
                         <button className="small-btn" onClick={() => setFlow({ kind: "zone", step: "place", draft: { type: c.action } })}>
                           ➕ {t.add}
@@ -325,6 +361,8 @@ export function Organizer({ site, categories, zoneTypes = ZONE_TYPES, data, stor
               </div>
               <div className="row">
                 {big(() => setFlow({ kind: "program", step: "list", draft: {} }), `🗓️ ${t.programBtn} (${siteProgram.length})`, "secondary")}
+                {big(() => { refreshPlanning(); setFlow({ kind: "volunteers" }); },
+                  `🤝 ${t.volunteersBtn}${planning.data ? ` (${staff.filled}/${staff.total})` : ""}`, "secondary")}
               </div>
               <div className="row">
                 {big(
@@ -357,6 +395,32 @@ export function Organizer({ site, categories, zoneTypes = ZONE_TYPES, data, stor
                   </div>
                 </div>
               )}
+            </>
+          )}
+
+          {flow.kind === "volunteers" && (
+            <>
+              <h2>🤝 {t.volunteersTitle}</h2>
+              {planning.error ? <p className="error">{t.planningOffline}</p> : planning.data && (
+                <>
+                  <p className="summary">
+                    <strong>{staff.filled}</strong>/{staff.total} {t.spotsFilled} · <strong>{staff.missing}</strong> {t.toFill}
+                  </p>
+                  {planningRows.length === 0 && <p className="muted">{t.noShifts}</p>}
+                  <PlanningList rows={planningRows} lang={lang} />
+                </>
+              )}
+              <div className="row">
+                {big(shareJoinLink, `📤 ${t.shareJoin}`)}
+              </div>
+              <div className="row">
+                {big(() => { if (planning.data) { downloadText(planningCsv(planning.data.rows, lang), "planning-benevoles.csv"); setToast(t.exported); } }, `📊 ${t.exportPlanning}`, "secondary")}
+                {big(printPlanning, `🖨️ ${t.printPlanning}`, "secondary")}
+              </div>
+              <div className="row">
+                {big(refreshPlanning, `🔄 ${t.refresh}`, "secondary")}
+                {big(() => setFlow({ kind: "idle" }), t.back, "secondary")}
+              </div>
             </>
           )}
 
@@ -601,6 +665,62 @@ export function Organizer({ site, categories, zoneTypes = ZONE_TYPES, data, stor
         <button className="remove-photo" onClick={() => { store.setOverlay(site.id, null); done(t.deleted); }}>{t.removePhoto}</button>
       )}
     </>
+  );
+}
+
+/** Postes d'un site, regroupés par créneau : places pourvues, prénoms, manques. */
+function PlanningList({ rows, lang }: { rows: PlanningRow[]; lang: Lang }) {
+  const t = ORG[lang];
+  return (
+    <div className="planning">
+      {VOLUNTEER_TIME_SLOTS.filter((slot) => rows.some((r) => r.shift.timeSlot === slot)).map((slot) => (
+        <section key={slot}>
+          <h3>{SLOT_LABELS[slot][lang]}</h3>
+          {rows.filter((r) => r.shift.timeSlot === slot).map((r) => (
+            <article key={r.shift.id} className={`planning-row${r.missing > 0 ? " missing" : ""}`} data-shift={r.shift.id}>
+              <div className="planning-head">
+                <strong>{r.shift.title}</strong>
+                <span className="planning-count">{r.filled}/{r.shift.spotsTotal}</span>
+              </div>
+              <span className="muted small">{r.shift.zone}</span>
+              <div className="bar" aria-hidden><span style={{ width: `${(100 * r.filled) / r.shift.spotsTotal}%` }} /></div>
+              <p className="names">
+                {r.volunteers.map((v) => <span key={v.acceptedAt + v.firstName} className="name-chip">{v.firstName}</span>)}
+                {r.offApp > 0 && <span className="muted small">+{r.offApp} {t.offApp}</span>}
+              </p>
+              {r.missing > 0 && <p className="planning-missing">{r.missing} {t.toFill}</p>}
+            </article>
+          ))}
+        </section>
+      ))}
+    </div>
+  );
+}
+
+/** Feuille A4 du planning (toute la foire), imprimée seulement via « Imprimer le planning ». Cases vides à remplir à la main. */
+function PrintPlanning({ rows, lang }: { rows: PlanningRow[]; lang: Lang }) {
+  const t = ORG[lang];
+  return (
+    <div className="print-planning">
+      <h2>{t.volunteersTitle}</h2>
+      <table>
+        <thead><tr><th>{t.printSlot}</th><th>{t.printPost}</th><th>{t.progAt}</th><th>{t.printVolunteers}</th></tr></thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr key={r.shift.id}>
+              <td>{SLOT_LABELS[r.shift.timeSlot][lang]}</td>
+              <td><strong>{r.shift.title}</strong><br />{r.filled}/{r.shift.spotsTotal}</td>
+              <td>{r.shift.zone}</td>
+              <td>
+                {r.volunteers.map((v) => v.firstName).join(", ")}
+                {r.offApp > 0 && ` (+${r.offApp} ${t.offApp})`}
+                {Array.from({ length: r.missing }, (_, i) => <span key={i} className="blank">☐ {t.freeSpot} ________</span>)}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }
 
