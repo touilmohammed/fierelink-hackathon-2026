@@ -59,14 +59,16 @@ Pour montrer la mise à jour en direct, garder un second onglet ouvert sur `/#pl
 
 1. Basculer entre les sites **Vezzani** et **Forêt de Padula**, filtrer par catégorie, toucher un stand pour voir sa fiche (démonstrations).
    **Rechercher** : taper « fromage », « sciage » ou un numéro du plan (« 35 »). Les accents et le pluriel sont ignorés. Un résultat situé sur l'autre site est signalé par 📍 : le toucher bascule sur ce site et centre le plan sur le stand, au-dessus de sa fiche.
-2. **Autour** : la section « Venir à la foire » (parkings prévus, gares, carburant, pharmacies), puis hébergements, restauration et activités à proximité (OSM et data.corsica), avec les boutons Appeler et Itinéraire.
-3. **Météo** : prévision, ou relevé des mêmes dates l'an dernier si la foire est à plus de 16 jours. Puis les règles pratiques.
-4. **Hors ligne** : consulter une fois, passer en mode avion, recharger. Le plan, les adresses et la météo restent consultables, avec un bandeau qui signale l'absence de réseau.
+2. **Programme** : ouvrir `/?now=2027-07-10T11:00#programme` pour se placer le samedi à 11 h : « En ce moment » (3 rendez-vous) puis « À suivre ». « Voir sur le plan » bascule sur le bon site et ouvre la fiche du stand, ou fait clignoter la zone (concert sur la place du village). Côté organisateur : « 🗓️ Programme » → « Ajouter au programme » → type → toucher la carte (sur un stand, il est rattaché) → titre, jour, heure, durée. Le programme de démo est fictif.
+   Sans `?now=`, l'heure du téléphone est utilisée (en décembre, seul le programme jour par jour s'affiche).
+3. **Autour** : la section « Venir à la foire » (parkings prévus, gares, carburant, pharmacies), puis hébergements, restauration et activités à proximité (OSM et data.corsica), avec les boutons Appeler et Itinéraire.
+4. **Météo** : prévision, ou relevé des mêmes dates l'an dernier si la foire est à plus de 16 jours. Puis les règles pratiques.
+5. **Hors ligne** : consulter une fois, passer en mode avion, recharger. Le plan, les adresses et la météo restent consultables, avec un bandeau qui signale l'absence de réseau.
 
 ## Fiabilité le jour du pitch
 
 - **Juste avant de passer devant le jury**, mode organisateur → « Réinitialiser la démo » → « Oui, tout remettre » : plan, inscriptions bénévoles (places restantes) et pass de l'appareil reviennent à l'état de départ, sans redémarrer l'API.
-- **Avant chaque démo**, `npm run e2e` rejoue en 1 minute les scénarios visiteur, organisateur, bénévole et hors ligne dans un vrai navigateur (voir `docs/sprints-finaux.md`).
+- **Avant chaque démo**, `npm run e2e` rejoue en 1 minute les scénarios visiteur, organisateur, bénévole, programme et hors ligne dans un vrai navigateur (voir `docs/sprints-finaux.md`).
 
 - **La veille de la démo**, lancer `npm run snapshot:demo -w @fierelink/api`. La commande enregistre les réponses d'Overpass, data.corsica et Open-Meteo pour les deux sites dans `apps/api/data/demo-snapshot.json`. Si une API tombe pendant le pitch, l'API sert cet instantané au lieu d'une erreur. C'est la parade au risque « dépendance aux APIs externes » du PRD. Testé avec toutes les connexions sortantes de l'API coupées : le plan, les adresses et la météo de Vezzani restent servis.
 - **Hors ligne côté téléphone** : testé sur la version de production (`npm run build` puis `vite preview`). Après une visite en ligne, réseau coupé et rechargement, on retrouve les 26 stands, les tuiles déjà vues, 36 adresses, la météo et le bandeau « Hors ligne ». **Avant le pitch**, ouvrir une fois les trois onglets sur le téléphone de démo, avec du réseau.

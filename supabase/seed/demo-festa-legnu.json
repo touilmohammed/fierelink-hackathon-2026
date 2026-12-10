@@ -732,5 +732,136 @@
         "radiusM": 25
       }
     }
+  ],
+  "programNote": "Programme fictif construit pour la démo à partir des démonstrations prévues sur les stands : à remplacer par le programme réel de l'association.",
+  "program": [
+    {
+      "siteId": "00000000-0000-4000-8000-000000000001",
+      "kind": "ceremonie",
+      "start": "2027-07-10T09:30",
+      "end": "2027-07-10T10:00",
+      "title": "Ouverture de la foire",
+      "zoneType": "accueil"
+    },
+    {
+      "siteId": "00000000-0000-4000-8000-000000000002",
+      "kind": "demonstration",
+      "start": "2027-07-10T10:00",
+      "end": "2027-07-10T12:00",
+      "title": "Sciage à la gruminette",
+      "standSlot": "P1"
+    },
+    {
+      "siteId": "00000000-0000-4000-8000-000000000001",
+      "kind": "demonstration",
+      "start": "2027-07-10T10:30",
+      "end": "2027-07-10T11:30",
+      "title": "Forge de lames",
+      "standSlot": "20/21"
+    },
+    {
+      "siteId": "00000000-0000-4000-8000-000000000002",
+      "kind": "animation",
+      "start": "2027-07-10T11:00",
+      "end": "2027-07-10T12:00",
+      "title": "Sortie nature en forêt de Padula",
+      "standSlot": "P10"
+    },
+    {
+      "siteId": "00000000-0000-4000-8000-000000000002",
+      "kind": "repas",
+      "start": "2027-07-10T12:30",
+      "end": "2027-07-10T14:30",
+      "title": "Repas en forêt",
+      "zoneType": "cuisine"
+    },
+    {
+      "siteId": "00000000-0000-4000-8000-000000000001",
+      "kind": "demonstration",
+      "start": "2027-07-10T14:30",
+      "end": "2027-07-10T15:30",
+      "title": "Sculpture à la tronçonneuse",
+      "standSlot": "51/52/53"
+    },
+    {
+      "siteId": "00000000-0000-4000-8000-000000000002",
+      "kind": "demonstration",
+      "start": "2027-07-10T15:00",
+      "end": "2027-07-10T16:00",
+      "title": "Prévention des incendies avec les forestiers-sapeurs",
+      "standSlot": "P12"
+    },
+    {
+      "siteId": "00000000-0000-4000-8000-000000000001",
+      "kind": "demonstration",
+      "start": "2027-07-10T16:00",
+      "end": "2027-07-10T17:00",
+      "title": "Tournage de poterie",
+      "standSlot": "47"
+    },
+    {
+      "siteId": "00000000-0000-4000-8000-000000000001",
+      "kind": "concert",
+      "start": "2027-07-10T18:30",
+      "end": "2027-07-10T20:00",
+      "title": "Chants polyphoniques",
+      "zoneType": "concerts"
+    },
+    {
+      "siteId": "00000000-0000-4000-8000-000000000002",
+      "kind": "demonstration",
+      "start": "2027-07-11T10:00",
+      "end": "2027-07-11T12:00",
+      "title": "Coupe et débardage",
+      "standSlot": "P3"
+    },
+    {
+      "siteId": "00000000-0000-4000-8000-000000000002",
+      "kind": "demonstration",
+      "start": "2027-07-11T10:30",
+      "end": "2027-07-11T11:30",
+      "title": "Forge d'outils",
+      "standSlot": "P8"
+    },
+    {
+      "siteId": "00000000-0000-4000-8000-000000000001",
+      "kind": "animation",
+      "start": "2027-07-11T11:00",
+      "end": "2027-07-11T12:00",
+      "title": "Dégustation commentée",
+      "standSlot": "41"
+    },
+    {
+      "siteId": "00000000-0000-4000-8000-000000000001",
+      "kind": "repas",
+      "start": "2027-07-11T12:30",
+      "end": "2027-07-11T14:00",
+      "title": "Repas sur la place",
+      "zoneType": "bar"
+    },
+    {
+      "siteId": "00000000-0000-4000-8000-000000000002",
+      "kind": "demonstration",
+      "start": "2027-07-11T15:00",
+      "end": "2027-07-11T16:00",
+      "title": "Fabrication de ganivelles",
+      "standSlot": "P4"
+    },
+    {
+      "siteId": "00000000-0000-4000-8000-000000000001",
+      "kind": "concert",
+      "start": "2027-07-11T17:00",
+      "end": "2027-07-11T18:00",
+      "title": "Musique traditionnelle",
+      "zoneType": "concerts"
+    },
+    {
+      "siteId": "00000000-0000-4000-8000-000000000001",
+      "kind": "ceremonie",
+      "start": "2027-07-11T18:00",
+      "end": "2027-07-11T18:30",
+      "title": "Clôture de la foire",
+      "zoneType": "accueil"
+    }
   ]
 }

@@ -198,3 +198,22 @@ button { font: inherit; cursor: pointer; }
 .pass-map-preview { height: 210px; border-radius: 10px; overflow: hidden; border: 1px solid #e4dccb; }
 .pass-map-preview .map { height: 100%; width: 100%; }
 .offline-pill { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.3rem 0.6rem; border-radius: 8px; background: var(--cream); border: 1px solid #cfc6b3; font-size: 0.82rem; font-weight: 600; color: var(--green); }
+
+/* Programme (visiteur) */
+.program { padding-bottom: 1rem; }
+.program h2 { margin: 1rem 1rem 0.3rem; font-size: 1.05rem; }
+.program-item { flex-direction: row; align-items: flex-start; gap: 0.8rem; }
+.program-item.live { border: 2px solid #c0392b; }
+.program-time { display: flex; flex-direction: column; align-items: center; min-width: 3.4rem; font-size: 1.1rem; }
+.program-body { display: flex; flex-direction: column; gap: 0.25rem; min-width: 0; }
+.program-body h3 { margin: 0; font-size: 1.05rem; }
+.program-body p { margin: 0; }
+.program-body .small-btn { align-self: flex-start; margin-top: 0.3rem; }
+.program-day .muted { margin: 1rem; }
+.program-highlight { animation: pulse 1.4s ease-in-out infinite; }
+@keyframes pulse { 50% { stroke-opacity: 0.35; fill-opacity: 0.08; } }
+
+/* Programme (organisateur) */
+.program-list { list-style: none; margin: 0 0 0.5rem; padding: 0; display: flex; flex-direction: column; gap: 0.4rem; max-height: 40vh; overflow-y: auto; }
+.program-list button { width: 100%; min-height: 52px; display: flex; flex-direction: column; align-items: flex-start; gap: 0.1rem; padding: 0.5rem 0.7rem; border: 1px solid #e4dccb; border-radius: 10px; background: #fff; text-align: left; font-size: 1rem; }
+.tile-icon { font-size: 1.5rem; }
