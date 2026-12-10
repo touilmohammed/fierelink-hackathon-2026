@@ -6,11 +6,12 @@
  */
 import { label, type CategoryDef, type FairSite, type LatLng, type Lang, type PlanOverlay, type Poi, type Stand, type Zone, type ZoneType } from "@fierelink/shared";
 import L from "leaflet";
-import { useEffect, useMemo } from "react";
+import { useCallback, useEffect, useMemo } from "react";
 import { Circle, CircleMarker, MapContainer, Marker, Rectangle, TileLayer, Tooltip, useMap, useMapEvents } from "react-leaflet";
 import { ZONE_LABELS } from "../i18n";
 import { POI_COLORS, ZONE_COLORS, categoryColor, resolveColor, shortSlot } from "../lib";
 import { RotatedImage, type Corners } from "./RotatedImage";
+import { PIN_HEIGHT, ZoneLabels, pinWidth } from "./ZoneLabels";
 
 export interface Ghost { lat: number; lng: number; color: string; text: string }
 export interface GhostZone { lat: number; lng: number; radiusM: number; type: ZoneType }
@@ -121,7 +122,7 @@ function MapReady({ onMapReady }: { onMapReady?: (map: L.Map) => void }) {
 
 function standIcon(color: string, text: string, selected: boolean, ghost = false) {
   const marker = document.createElement("span");
-  const w = text.length > 3 ? 48 : text.length === 3 ? 38 : 30; // "51-53" a besoin de plus de place que "4"
+  const w = pinWidth(text);
   const cls = `stand-pin${selected ? " selected" : ""}${ghost ? " ghost" : ""}`;
   marker.className = cls;
   marker.style.backgroundColor = color;
@@ -130,8 +131,8 @@ function standIcon(color: string, text: string, selected: boolean, ghost = false
   return L.divIcon({
     className: "",
     html: marker,
-    iconSize: [w, 26],
-    iconAnchor: [w / 2, 13],
+    iconSize: [w, PIN_HEIGHT],
+    iconAnchor: [w / 2, PIN_HEIGHT / 2],
   });
 }
 
@@ -143,6 +144,7 @@ export function FairMapView(props: Props) {
   const colorOf = useMemo(() => new Map(categories.map((c) => [c.key, categoryColor(c.color)])), [categories]);
   const catLabel = useMemo(() => new Map(categories.map((c) => [c.key, label(c.labels, lang)])), [categories, lang]);
   const placing = !!props.onMapClick;
+  const zoneLabel = useCallback((z: Zone) => z.label ?? ZONE_LABELS[z.type][lang], [lang]);
 
   return (
     <MapContainer center={[site.lat, site.lng]} zoom={site.zoom} className="map" zoomControl>
@@ -163,17 +165,18 @@ export function FairMapView(props: Props) {
       ))}
 
       {zones.map((z) => {
-        // Contour en tirets sans remplissage (l'intérieur reste cliquable), libellé toujours visible.
+        // Contour en tirets sans remplissage (l'intérieur reste cliquable) ; le nom est posé par ZoneLabels.
         const color = resolveColor(ZONE_COLORS[z.type]);
         const style = { color, weight: 2, opacity: 1, dashArray: "6 5", fillColor: color, fillOpacity: 0 };
-        const tip = <Tooltip direction="center" permanent className="zone-label">{z.label ?? ZONE_LABELS[z.type][lang]}</Tooltip>;
         const handlers = props.onZoneSelect && !placing ? { click: () => props.onZoneSelect!(z) } : {};
         return z.shape.kind === "circle" ? (
-          <Circle key={z.id} center={[z.shape.lat, z.shape.lng]} radius={z.shape.radiusM} pathOptions={style} eventHandlers={handlers} interactive={!placing}>{tip}</Circle>
+          <Circle key={z.id} center={[z.shape.lat, z.shape.lng]} radius={z.shape.radiusM} pathOptions={style} eventHandlers={handlers} interactive={!placing} />
         ) : (
-          <Rectangle key={z.id} bounds={[[z.shape.south, z.shape.west], [z.shape.north, z.shape.east]]} pathOptions={style} eventHandlers={handlers} interactive={!placing}>{tip}</Rectangle>
+          <Rectangle key={z.id} bounds={[[z.shape.south, z.shape.west], [z.shape.north, z.shape.east]]} pathOptions={style} eventHandlers={handlers} interactive={!placing} />
         );
       })}
+
+      <ZoneLabels zones={zones} stands={stands} labelOf={zoneLabel} lang={lang} />
 
       {props.ghostZone && (
         <Circle

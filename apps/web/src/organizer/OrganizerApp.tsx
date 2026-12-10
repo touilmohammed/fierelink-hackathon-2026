@@ -102,7 +102,7 @@ export function OrganizerApp({ fair, data, store, siteId, onSite, access, access
       fairName={fair.name} siteName={site.name} alerts={checks} warnings={warnCount}
       onVisitorView={onVisitorView} onSignOut={onSignOut} accountName={account.name}>
         {!online && <div className="offline" role="status">{STRINGS[lang].offline}</div>}
-        {unverified && <div className="offline" role="status">📴 {PRO[lang].offlineSession}</div>}
+        {unverified && <div className="offline" role="status">{PRO[lang].offlineSession}</div>}
         {toast && <div className="toast shell-toast" role="status">{toast}</div>}
 
         {section === "dashboard" && (

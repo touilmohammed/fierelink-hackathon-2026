@@ -40,7 +40,7 @@ export function MorePage({ lang, onLang, fair, hasSavedRegistration, onJoin, onP
         <div>
           <h2>{PRO[lang].proTitle}</h2>
           <p className="muted">{d.proText}</p>
-          <button type="button" className="btn-secondary" onClick={onPro}>{PRO[lang].loginBtn}</button>
+          <button type="button" className="text-link" onClick={onPro}>{PRO[lang].loginBtn}</button>
         </div>
       </section>
 

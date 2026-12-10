@@ -110,7 +110,9 @@
 .visitor-tabs button.on:focus-visible { outline: none; }
 .visitor-tabs .mobile-only { display: none; }
 
-.visitor-section-title { width: min(100% - 32px, 928px); margin: var(--space-5) auto 0; font-size: var(--size-page); }
+.visitor-band { padding: var(--space-5) max(var(--space-4), (100% - 928px) / 2) var(--space-4); background: var(--band-bg); color: var(--band-fg); }
+.visitor-band .visitor-section-title { margin: 0; color: inherit; font: 800 var(--size-band)/1.1 var(--slab); }
+.visitor-band-dates { margin: var(--space-1) 0 0; font: 700 1.1rem/1.3 var(--slab); }
 
 /* Onglets soulignés réutilisés (sites, jours du programme). */
 .visitor-map-tools .sites,
@@ -177,7 +179,7 @@
   position: relative;
   padding-inline-end: 1.6em;
   font-weight: 700;
-  text-decoration: underline;
+  text-decoration: underline 2px;
   text-underline-offset: 4px;
 }
 /* Flèche hors du soulignement : un élément positionné n'hérite pas de la décoration du texte. */
@@ -205,8 +207,9 @@
   background: var(--surface);
 }
 .visitor-map-tools { display: grid; gap: var(--space-4); padding: var(--space-5) var(--space-4) var(--space-4); }
-.visitor-fair-title h1 { font: 700 clamp(1.4rem, 1.9vw, 1.75rem)/1.15 var(--slab); }
-.visitor-fair-title p { margin: var(--space-1) 0 0; color: var(--muted); font-size: var(--size-small); }
+.visitor-fair-title { margin: calc(-1 * var(--space-5)) calc(-1 * var(--space-4)) 0; padding: var(--space-5) var(--space-4) var(--space-4); background: var(--band-bg); color: var(--band-fg); }
+.visitor-fair-title h1 { font: 800 clamp(1.6rem, 2.2vw, 2rem)/1.1 var(--slab); }
+.visitor-fair-title p { margin: var(--space-1) 0 0; font: 700 1.05rem/1.3 var(--slab); }
 .visitor-fair-picker { display: grid; gap: var(--space-1); min-width: 0; color: var(--muted); font-size: var(--size-small); font-weight: 700; }
 
 .visitor-map-searchline { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-3); align-items: center; }
@@ -217,29 +220,36 @@
 .visitor-poi-toggle[aria-pressed="true"] { color: var(--cyan); text-decoration-thickness: 3px; }
 .visitor-poi-toggle[aria-pressed="true"]::after { content: "✓"; }
 
-/* Catégories : boutons rectangulaires, carré de couleur identique au repère ; ils servent de légende. */
-.visitor-map-tools .chips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); padding: 0; overflow: visible; background: transparent; }
+/* Catégories : liste verticale servant de légende (carré de couleur, nom, nombre de stands). */
+.visitor-map-tools .chips { display: grid; gap: 0; padding: 0; border-top: var(--rule); overflow: visible; background: transparent; }
 .visitor-map-tools .chips button {
-  --control-bg: var(--surface);
-  --control-border: var(--ink);
+  --control-bg: transparent;
+  --control-border: transparent;
   --control-fg: var(--text);
   --control-hover: var(--paper-deep);
-  --control-hover-border: var(--ink);
-  justify-content: flex-start;
+  --control-hover-border: transparent;
+  --control-active: var(--paper-deep);
+  --control-active-fg: var(--text);
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr) auto;
+  gap: var(--space-3);
+  justify-content: stretch;
   min-height: var(--control);
-  padding: var(--space-1) var(--space-2);
-  font-size: var(--size-small);
+  padding: 0 var(--space-2);
+  border: 0;
+  border-bottom: var(--rule);
+  border-radius: 0;
+  font-size: var(--size-label);
+  font-weight: 700;
   line-height: 1.2;
   text-align: left;
+  white-space: normal;
 }
-.visitor-map-tools .chips button.on {
-  --control-bg: var(--ink);
-  --control-fg: var(--paper);
-  --control-hover: var(--ink);
-}
-.visitor-map-tools .chips button { white-space: normal; }
-.visitor-map-tools .chips .dot { flex: none; width: 14px; height: 14px; border-radius: var(--radius); outline: 2px solid var(--paper); outline-offset: 0; box-shadow: 0 0 0 3px var(--ink); margin-inline: 3px; }
-.visitor-map-tools .chips button:not(.on) .dot { outline: 0; box-shadow: none; border: 1px solid var(--ink); }
+.visitor-map-tools .chips button:first-child { grid-template-columns: minmax(0, 1fr) auto; padding-inline-start: calc(18px + var(--space-3) + var(--space-2)); }
+.visitor-map-tools .chips button.on { --control-bg: var(--ink); --control-fg: var(--paper); --control-hover: var(--ink); --control-active: var(--ink); --control-active-fg: var(--paper); }
+.visitor-map-tools .chips .dot { flex: none; width: 18px; height: 18px; border: var(--border) solid var(--ink); border-radius: var(--radius); }
+.visitor-map-tools .chips button.on .dot { border-color: var(--paper); }
+.chip-count { font-variant-numeric: tabular-nums; }
 .visitor-map-tools .visitor-pois, .visitor-map-tools .visitor-poi-status { padding: 0; background: transparent; }
 
 /* Répertoire des stands (ordinateur) : lignes à filets, numéro dans un carré plein. */
@@ -322,11 +332,13 @@
 .leaflet-control-attribution a { color: var(--muted); }
 .leaflet-tooltip { padding: var(--space-1) var(--space-2); background: var(--surface); color: var(--text); border: var(--frame); border-radius: var(--radius); box-shadow: none; font: 700 var(--size-small)/1.3 var(--sans); }
 .leaflet-tooltip-top::before { border-top-color: var(--ink); }
-.leaflet-tooltip.zone-label { padding: 0 var(--space-1); background: var(--surface); border: 0; color: var(--text); font: 700 var(--size-small)/1.3 var(--sans); }
-.leaflet-tooltip.zone-label::before { display: none; }
+/* Noms de zones : fond papier, placés hors des repères (ZoneLabels). */
+.zone-label { display: flex; align-items: center; justify-content: center; background: var(--paper); color: var(--text); font: 700 var(--size-small)/1 var(--sans); white-space: nowrap; pointer-events: none; }
+.zone-label.zone-key, .zone-legend .zone-key { background: var(--ink); color: var(--paper); }
+.zone-legend { position: absolute; z-index: 800; left: var(--space-3); bottom: var(--space-5); display: grid; gap: var(--space-1); margin: 0; padding: var(--space-2) var(--space-3); list-style: none; background: var(--paper); border: var(--frame); font: 700 var(--size-small)/1.3 var(--sans); pointer-events: none; }
+.zone-legend li { display: flex; align-items: center; gap: var(--space-2); }
+.zone-legend .zone-key { display: inline-grid; place-items: center; width: 22px; height: 22px; }
 .poi-dot { stroke: var(--ink); }
-/* Libellés de zones sous les repères numérotés (le volet des info-bulles passe sous celui des marqueurs). */
-.leaflet-tooltip-pane { z-index: 550; }
 .program-highlight { stroke: var(--cyan); fill: none; }
 
 /* Repères numérotés : seuls éléments à coins de 2 px, bordure d'encre de 2 px. */
@@ -354,8 +366,8 @@
   padding: var(--space-4) var(--space-5) var(--space-5);
 }
 .sheet h2 { margin: var(--space-2) 0 var(--space-1); font: 700 1.4rem/1.2 var(--slab); }
-.sheet .badge { background: var(--ink); color: var(--paper); font-weight: 700; font-size: var(--size-small); }
-.sheet .icon-btn { --control-bg: transparent; --control-hover: var(--paper-deep); color: var(--text); }
+.sheet .badge { padding: 2px var(--space-2); background: transparent; color: var(--text); border: var(--border) solid currentColor; font: 700 var(--size-stamp)/1.3 var(--sans); letter-spacing: var(--stamp-tracking); text-transform: uppercase; }
+.sheet .icon-btn { --control-bg: transparent; --control-border: transparent; --control-hover: var(--paper-deep); --control-hover-border: transparent; color: var(--text); }
 .sheet .demo { border-left-color: var(--gold); background: var(--paper-deep); }
 .visitor-map-canvas .sheet {
   left: auto;
@@ -376,8 +388,8 @@
 .visitor .list .card { margin: 0; border-radius: 0; border: 0; border-bottom: var(--rule); background: transparent; padding: var(--space-4) 0; }
 .visitor .program-day, .visitor .program-now { border-top: var(--frame); }
 .visitor .program-item { gap: var(--space-5); }
-.visitor .program-time { align-items: flex-start; flex: none; width: 4.6rem; font-variant-numeric: tabular-nums; font-feature-settings: "tnum"; color: var(--muted); font-size: var(--size-small); }
-.visitor .program-time strong { color: var(--text); font: 700 var(--size-time)/1.1 var(--sans); font-variant-numeric: tabular-nums; }
+.visitor .program-time { align-items: flex-start; flex: none; width: 6rem; font-variant-numeric: tabular-nums; font-feature-settings: "tnum"; color: var(--muted); font-size: var(--size-small); }
+.visitor .program-time strong { color: var(--text); font: 800 var(--size-time)/1 var(--numbers); font-variant-numeric: tabular-nums; }
 .visitor .program-body { gap: var(--space-1); }
 .visitor .program-body h3 { margin: 2px 0; font: 700 1.2rem/1.3 var(--slab); }
 .visitor .program-body p { color: var(--muted); }
@@ -392,7 +404,7 @@
 .visitor .list .card.weather + .card.weather { border-left: var(--rule); }
 .visitor .weather .big-icon .icon { width: 28px; height: 28px; color: var(--text); }
 .weather-label { color: var(--muted); }
-.weather-temp { margin-top: var(--space-2); font: 700 2.2rem/1 var(--slab); font-variant-numeric: tabular-nums; }
+.weather-temp { margin-top: var(--space-2); font: 800 2.4rem/1 var(--numbers); font-variant-numeric: tabular-nums; }
 .visitor-weather h3 { color: var(--section-title); font: 700 var(--size-section)/1.25 var(--slab); }
 .visitor-weather ul { padding-left: 1.4rem; list-style: square; }
 .visitor-weather li { margin-block: var(--space-2); }
@@ -412,8 +424,22 @@
 .more-row + .more-row { border-top: var(--rule); }
 .more-row select { width: auto; max-width: 60%; }
 .more-row .seg { flex-wrap: nowrap; gap: 0; }
-.more-row .seg button { min-width: var(--control); padding-inline: var(--space-2); }
-.more-row .seg button + button { margin-inline-start: calc(-1 * var(--border)); }
+.more-row .seg button {
+  --control-bg: transparent;
+  --control-border: transparent;
+  --control-fg: var(--muted);
+  --control-hover: transparent;
+  --control-hover-border: transparent;
+  --control-active: transparent;
+  --control-active-fg: var(--text);
+  min-width: var(--control);
+  padding-inline: var(--space-2);
+  border: 0;
+  border-radius: 0;
+}
+.more-row .seg button + button { border-left: var(--rule); }
+.more-row .seg button.on { --control-bg: transparent; --control-fg: var(--text); --control-hover: transparent; box-shadow: inset 0 calc(-1 * var(--tab-mark)) 0 var(--cyan); }
+.more-card .text-link { min-height: var(--control); }
 .more-sources { margin-top: var(--space-4); }
 
 /* ---------- Tablette ---------- */
@@ -451,17 +477,20 @@
   .visitor-tabs button.on { box-shadow: inset 0 var(--tab-mark) 0 var(--cyan); }
   .visitor-tabs .mobile-only { display: inline-flex; }
 
-  /* Le nom de la foire est déjà dans l'en-tête. */
-  .visitor-section-title, .visitor-fair-title { display: none; }
+  /* Plan : le nom de la foire est dans l'en-tête ; Programme et Infos : il est dans le bandeau. */
+  .visitor-fair-title { display: none; }
+  .visitor-header.has-band .visitor-fairname { display: none; }
+  .visitor-band { padding: var(--space-4) var(--space-4) var(--space-3); }
   .visitor .list { padding: var(--space-2) var(--space-4) var(--space-5); }
 
   .visitor-map { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
   .visitor-map-sidebar { overflow: visible; position: relative; z-index: 2; border-right: 0; border-bottom: var(--frame); }
   .visitor-map-tools { gap: var(--space-2); padding: var(--space-2) var(--space-3) var(--space-3); }
   .visitor-fair-picker, .visitor-map-label, .visitor-stand-directory { display: none; }
-  .visitor-map-tools .chips { display: flex; flex-wrap: nowrap; overflow-x: auto; margin: 0 calc(-1 * var(--space-3)); padding: 3px var(--space-3); scrollbar-width: none; }
+  .visitor-map-tools .chips { display: flex; gap: var(--space-2); border-top: 0; flex-wrap: nowrap; overflow-x: auto; margin: 0 calc(-1 * var(--space-3)); padding: 3px var(--space-3); scrollbar-width: none; }
   .visitor-map-tools .chips::-webkit-scrollbar { display: none; }
-  .visitor-map-tools .chips button { flex: none; }
+  .visitor-map-tools .chips button, .visitor-map-tools .chips button:first-child { flex: none; display: inline-flex; gap: var(--space-2); padding: 0 var(--space-3); border: var(--rule); font-size: var(--size-small); }
+  .visitor-map-tools .chips .dot { width: 14px; height: 14px; }
   .visitor-map-tools .sites button { flex: 1 1 0; font-size: var(--size-small); }
   .visitor-map-canvas .sheet { right: 0; bottom: 0; width: 100%; max-height: 60%; border-width: var(--border) 0 0; box-shadow: none; }
   .visitor .program .chips button { flex: 1 1 0; }

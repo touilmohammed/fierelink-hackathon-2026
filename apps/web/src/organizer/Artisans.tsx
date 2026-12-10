@@ -83,12 +83,12 @@ export function Artisans({ lang, toast }: Props) {
 
   return (
     <div className="section-scroll artisans">
-      {error && <div className="error-box" role="alert">⚠️ {error}</div>}
+      {error && <div className="error-box" role="alert">{error}</div>}
       <div className="section-grid">
 
       <section className="panel-card" id="artisan-accounts">
         <header className="panel-head">
-          <h2>🧰 {t.accountsTitle}</h2>
+          <h2>{t.accountsTitle}</h2>
           {pending.length > 0 && <span className="score-badge">{t.pendingCount(pending.length)}</span>}
         </header>
         {artisans?.length === 0 && <p className="muted">{t.noArtisans}</p>}
@@ -110,7 +110,7 @@ export function Artisans({ lang, toast }: Props) {
 
       <section className="panel-card" id="artisan-forms">
         <header className="panel-head">
-          <h2>📨 {t.formsTitle}</h2>
+          <h2>{t.formsTitle}</h2>
         </header>
 
         {lastMail && (
@@ -163,7 +163,7 @@ export function Artisans({ lang, toast }: Props) {
                 <button type="button" key={a.id} className={draft.recipientIds.includes(a.id) ? "on" : ""} onClick={() => toggleRecipient(a.id)}>{a.business ?? a.name}</button>
               ))}
             </fieldset>
-            {draftError && <div className="error-box" role="alert">⚠️ {draftError}</div>}
+            {draftError && <div className="error-box" role="alert">{draftError}</div>}
             <button type="button" className="btn-primary" onClick={() => void createForm()}>{t.createForm}</button>
             <button type="button" className="btn-ghost" onClick={() => { setDraft(null); setDraftError(null); }}>{t.close}</button>
           </div>

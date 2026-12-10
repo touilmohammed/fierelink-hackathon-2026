@@ -88,8 +88,8 @@ export function VolunteerJoinFlow({ fairId, onBackToFair, lang, onLang }: Props)
               </div>
 
               <div className="pass-meta">
-                <div>🎂 <strong>{saved.age} {{ fr: "ans", en: "years", co: "anni", it: "anni" }[lang]}</strong></div>
-                <div>📱 <strong>{saved.phone}</strong></div>
+                <div><span className="muted">{t.age}</span> <strong>{saved.age} {{ fr: "ans", en: "years", co: "anni", it: "anni" }[lang]}</strong></div>
+                <div><span className="muted">{t.phone}</span> <strong>{saved.phone}</strong></div>
               </div>
 
               <div className="field">

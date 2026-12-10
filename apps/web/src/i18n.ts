@@ -55,12 +55,12 @@ const it: Dict = {
 
 export const STRINGS: Record<Lang, Dict> = { fr, en, co, it };
 
-export const PROGRAM_KIND_LABELS: Record<ProgramKind, { icon: string } & Record<Lang, string>> = {
-  demonstration: { icon: "🪚", fr: "Démonstration", en: "Demonstration", co: "Dimustrazione", it: "Dimostrazione" },
-  concert: { icon: "🎶", fr: "Concert", en: "Concert", co: "Cuncertu", it: "Concerto" },
-  animation: { icon: "🎈", fr: "Animation", en: "Activity", co: "Animazione", it: "Animazione" },
-  repas: { icon: "🍽️", fr: "Repas", en: "Meal", co: "Pastu", it: "Pasto" },
-  ceremonie: { icon: "🎉", fr: "Cérémonie", en: "Ceremony", co: "Ceremunia", it: "Cerimonia" },
+export const PROGRAM_KIND_LABELS: Record<ProgramKind, Record<Lang, string>> = {
+  demonstration: { fr: "Démonstration", en: "Demonstration", co: "Dimustrazione", it: "Dimostrazione" },
+  concert: { fr: "Concert", en: "Concert", co: "Cuncertu", it: "Concerto" },
+  animation: { fr: "Animation", en: "Activity", co: "Animazione", it: "Animazione" },
+  repas: { fr: "Repas", en: "Meal", co: "Pastu", it: "Pasto" },
+  ceremonie: { fr: "Cérémonie", en: "Ceremony", co: "Ceremunia", it: "Cerimonia" },
 };
 
 export const ZONE_LABELS: Record<ZoneType, Record<Lang, string>> = {
