@@ -1,10 +1,13 @@
 # FiereLink
 
-Plateforme web mobile-first (**PWA**) dédiée à l'organisation et à la vie terrain des foires rurales (démonstration basée sur la **Festa di u Legnu è di a Furesta** à Vezzani et en forêt de Padula).
+Application web de gestion et de consultation pour les foires rurales. Le bureau organisateur est conçu pour ordinateur, avec une PWA pour la consultation sur le terrain. Les démonstrations couvrent la **Festa di u Legnu è di a Furesta** à Vezzani et Padula, et la **Sagra dei Sapori di Barbagia** à Fonni.
 
 ---
 
 ## Fonctionnalités principales
+
+### Espace organisateur
+Le tableau de bord présente l’avancement de la foire. Le bureau ouvre directement les foires, le programme, les zones et stands, les postes, le planning et l’équipe. Les actions disponibles, les liens historiques et les limites sont décrits dans [la documentation de la refonte](docs/refonte-desktop.md).
 
 ### 1. Plan interactif, offre locale & météo (Module M3)
 - **Plan multi-sites (Leaflet / OpenStreetMap)** : affichage des stands numérotés, zones fonctionnelles (accueil, buvette, concerts, parking, secours…) et filtrage par catégorie avec fiche détaillée.
@@ -13,9 +16,9 @@ Plateforme web mobile-first (**PWA**) dédiée à l'organisation et à la vie te
 - **Mode PWA** : mise en cache des ressources et des tuiles consultées pour une consultation allégée sur le terrain.
 
 ### 2. Inscription des bénévoles & dispatch WhatsApp (Module M2)
-Parcours rapide accessible via le bouton **🤝 Bénévole** en haut de l'écran ou directement sur `/join/:fairId` (ex. `/join/festa-legnu-demo`) :
+Parcours rapide accessible via le bouton **Bénévole** en haut de l'écran ou directement sur `/join/:fairId` (ex. `/join/festa-legnu-demo`) :
 
-- **Formulaire d'inscription rapide** : nom, prénom, âge (**18 ans minimum — bénévoles majeurs uniquement**), numéro de téléphone et sélection tactile des horaires de disponibilité.
+- **Formulaire d'inscription rapide** : nom, prénom, âge (**18 ans minimum — bénévoles majeurs uniquement**), numéro de téléphone et sélection des créneaux de disponibilité.
 - **Confirmation locale** : récapitulatif enregistré dans `localStorage` (`fierelink_volunteer_registration`).
 - **Espace organisateur** : liste des bénévoles inscrits avec leurs disponibilités et boutons directs pour les appeler (`tel:`) ou les contacter sur **WhatsApp** afin de les ajouter au groupe de dispatch de la foire.
 
@@ -74,7 +77,9 @@ npm run dev -w @fierelink/web
 ```
 
 Accéder ensuite à :
-- **Application visiteur (plan, autour, météo) :** http://localhost:5173/
+- **Application visiteur (plan, programme, alentours, météo)** http://localhost:5173/
+- **Bureau organisateur** http://localhost:5173/#organiser
+- **Seconde démonstration** http://localhost:5173/?demo=sagra
 - **Formulaire d'inscription bénévole (démo) :** http://localhost:5173/join/festa-legnu-demo
 
 ---
@@ -95,6 +100,8 @@ npm test
 ```bash
 npm run build -w @fierelink/web
 ```
+
+`npm run check` enchaîne le typage, les tests unitaires et le build. `npm run e2e` lance les scénarios avec Edge ou Chrome. Les captures sont enregistrées dans `.e2e-out/`.
 
 ---
 

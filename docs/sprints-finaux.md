@@ -1,5 +1,7 @@
 # Sprints finaux (10 et 11 décembre 2026)
 
+Ce document conserve le plan historique du hackathon. Pour le périmètre et les vérifications courants, voir [la refonte desktop](refonte-desktop.md).
+
 Objectif : un prototype complet pour le pitch, qui déroule le scénario du cahier des charges :
 **préparer la foire → planning des bénévoles → communiquer le programme**, avec une ouverture internationale.
 

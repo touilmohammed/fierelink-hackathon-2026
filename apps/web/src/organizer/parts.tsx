@@ -1,40 +1,11 @@
 /** Éléments partagés par les sections du centre de contrôle : planning, impressions, choix par gros boutons. */
-import { programDays, sortProgram, VOLUNTEER_TIME_SLOTS, type FairSite, type Lang, type PlanningRow, type ProgramItem } from "@fierelink/shared";
+import { programDays, sortProgram, type FairSite, type Lang, type PlanningRow, type ProgramItem } from "@fierelink/shared";
 import { dayLabel, timeLabel } from "../components/ProgramView";
 import { QrCode } from "../components/QrCode";
 import { fairDates } from "../communication";
 import { appUrl } from "../demoFair";
-import { ORG, PROGRAM_KIND_LABELS, STRINGS } from "../i18n";
+import { ORG, STRINGS } from "../i18n";
 import { SLOT_LABELS } from "../planning";
-
-/** Postes d'un site, regroupés par créneau : places pourvues, prénoms, manques. */
-export function PlanningList({ rows, lang }: { rows: PlanningRow[]; lang: Lang }) {
-  const t = ORG[lang];
-  return (
-    <div className="planning">
-      {VOLUNTEER_TIME_SLOTS.filter((slot) => rows.some((r) => r.shift.timeSlot === slot)).map((slot) => (
-        <section key={slot}>
-          <h3>{SLOT_LABELS[slot][lang]}</h3>
-          {rows.filter((r) => r.shift.timeSlot === slot).map((r) => (
-            <article key={r.shift.id} className={`planning-row${r.missing > 0 ? " missing" : ""}`} data-shift={r.shift.id}>
-              <div className="planning-head">
-                <strong>{r.shift.title}</strong>
-                <span className="planning-count">{r.filled}/{r.shift.spotsTotal}</span>
-              </div>
-              <span className="muted small">{r.shift.zone}</span>
-              <div className="bar" aria-hidden><span style={{ width: `${(100 * r.filled) / r.shift.spotsTotal}%` }} /></div>
-              <p className="names">
-                {r.volunteers.map((v) => <span key={v.acceptedAt + v.firstName} className="name-chip">{v.firstName}</span>)}
-                {r.offApp > 0 && <span className="muted small">+{r.offApp} {t.offApp}</span>}
-              </p>
-              {r.missing > 0 && <p className="planning-missing">{r.missing} {t.toFill}</p>}
-            </article>
-          ))}
-        </section>
-      ))}
-    </div>
-  );
-}
 
 /** Feuille A4 du planning (toute la foire), imprimée seulement via « Imprimer le planning ». Cases vides à remplir à la main. */
 export function PrintPlanning({ rows, lang }: { rows: PlanningRow[]; lang: Lang }) {
@@ -80,7 +51,7 @@ export function PrintPoster({ fairName, fairStart, fairEnd, sites, program, lang
             <h3>{dayLabel(d, lang)}</h3>
             <ul>
               {sortProgram(program.filter((p) => p.start.startsWith(d))).map((p) => (
-                <li key={p.id}><strong>{timeLabel(p.start, lang)}</strong> {PROGRAM_KIND_LABELS[p.kind].icon} {p.title} <span>· {siteName(p.siteId)}</span></li>
+                <li key={p.id}><strong>{timeLabel(p.start, lang)}</strong> {p.title} <span>· {siteName(p.siteId)}</span></li>
               ))}
             </ul>
           </section>

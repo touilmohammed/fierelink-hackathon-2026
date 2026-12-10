@@ -1,6 +1,8 @@
 /** Météo aux dates de la foire (Open-Meteo), avec repère « l'an dernier » si trop tôt. */
 import type { FairWeather, Lang } from "@fierelink/shared";
 import { STRINGS } from "../i18n";
+import { Icon } from "./Icon";
+import { UI } from "../uiI18n";
 import { weatherInfo } from "../lib";
 
 interface Props { weather?: FairWeather; startDate: string; lang: Lang; loading: boolean; failed: boolean; rules: string[] }
@@ -16,7 +18,7 @@ export function WeatherCard({ weather, startDate, lang, loading, failed, rules }
   const t = STRINGS[lang];
   const fmt = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString(lang === "en" ? "en-GB" : "fr-FR", { weekday: "long", day: "numeric", month: "long" });
   return (
-    <div className="list">
+    <div className="list visitor-weather">
       <h2 className="pad">{t.weather}</h2>
       {loading && <p className="pad">{t.loading}</p>}
       {failed && <p className="pad">{t.unavailable}</p>}
@@ -27,12 +29,12 @@ export function WeatherCard({ weather, startDate, lang, loading, failed, rules }
             const w = weatherInfo(d.weatherCode, lang);
             return (
               <article key={d.date} className="card weather">
-                <span className="big-icon" aria-hidden>{w.icon}</span>
+                <span className="big-icon" aria-hidden><Icon name={w.icon} /></span>
                 <div>
                   <strong>{fmt(weather.kind === "climate" ? fairDay(startDate, i) : d.date)}</strong>
                   {weather.kind === "climate" && <span className="muted small"> ({t.measured} {d.date.slice(0, 4)})</span>}
                   <div>{w.text} · {d.tMin !== null ? Math.round(d.tMin) : "–"}° / {d.tMax !== null ? Math.round(d.tMax) : "–"}°</div>
-                  {d.precipProbability !== null && <div className="muted">💧 {d.precipProbability} %</div>}
+                  {d.precipProbability !== null && <div className="muted">{UI[lang].rainChance} · {d.precipProbability} %</div>}
                 </div>
               </article>
             );

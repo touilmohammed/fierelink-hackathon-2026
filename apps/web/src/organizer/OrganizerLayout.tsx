@@ -1,0 +1,91 @@
+import type { Lang } from "@fierelink/shared";
+import type { ReactNode } from "react";
+import { Icon } from "../components/Icon";
+import { LanguageSelector } from "../components/LanguageSelector";
+import { ORG } from "../i18n";
+import { UI } from "../uiI18n";
+import { SHELL } from "./shellI18n";
+import type { OrganizerSection } from "./navigation";
+
+interface Props {
+  lang: Lang;
+  onLang: (lang: Lang) => void;
+  section: OrganizerSection;
+  onSection: (section: OrganizerSection) => void;
+  fairName: string;
+  warnings: number;
+  onVisitorView: () => void;
+  onLock: () => void;
+  children: ReactNode;
+}
+
+export function OrganizerLayout({ lang, onLang, section, onSection, fairName, warnings, onVisitorView, onLock, children }: Props) {
+  const d = UI[lang];
+  const s = SHELL[lang];
+  const labels = {
+    dashboard: [s.navDashboard, s.navDashboardShort],
+    fairs: [s.navFairs, s.navFairsShort],
+    program: [d.program, d.shortProgram],
+    map: [d.locations, s.navMapShort],
+    staffing: [d.staffing, d.shortStaffing],
+    planning: [d.planning, d.shortPlanning],
+    team: [d.team, s.navTeamShort],
+  };
+  function link(key: OrganizerSection) {
+    return (
+      <button key={key} className={section === key ? "on" : ""} aria-current={section === key ? "page" : undefined}
+        onClick={() => onSection(key)}>
+        <span className="nav-icon"><Icon name={key} /></span>
+        <span className="nav-label">{labels[key][0]}</span>
+        <span className="nav-short">{labels[key][1]}</span>
+      </button>
+    );
+  }
+  return (
+    <div className="org-shell">
+      <a className="skip-link" href="#organizer-content" onClick={(event) => {
+        event.preventDefault();
+        const main = document.querySelector<HTMLElement>("#organizer-content main");
+        if (main) { main.tabIndex = -1; main.focus(); }
+      }}>{d.skip}</a>
+      <aside className="org-side">
+        <div className="side-brand">
+          <div className="wordmark"><img src="/emblem.png" alt="" width={42} height={42} />FiereLink</div>
+          <span>{s.control}</span>
+        </div>
+        <nav className="side-nav" aria-label={s.control}>
+          <div className="side-nav-heading">{d.general}</div>
+          {link("dashboard")}
+          {link("fairs")}
+          <div className="side-nav-heading">{d.fairGroup}</div>
+          {(["program", "map", "staffing", "planning", "team"] as const).map(link)}
+        </nav>
+      </aside>
+
+      <div className="org-main" id="organizer-content">
+        <header className="org-top">
+          <div className="org-top-title">
+            <h1>{labels[section][0]}</h1>
+            {section !== "dashboard" && <p className="muted small">{fairName}</p>}
+          </div>
+          <div className="org-top-actions">
+            <button type="button" className="bell" onClick={() => {
+              onSection("dashboard");
+              requestAnimationFrame(() => document.getElementById("organizer-alerts")?.focus());
+            }}
+              aria-label={`${s.alerts} (${warnings})`} title={s.alerts}>
+              <Icon name="bell" />
+              {warnings > 0 && <span className="bell-count">{warnings}</span>}
+            </button>
+            <LanguageSelector lang={lang} onLang={onLang} />
+            <button type="button" className="org-toggle" onClick={onVisitorView} aria-label={ORG[lang].visitorView}>
+              <Icon name="eye" /> <span className="toggle-label">{ORG[lang].visitorView}</span>
+            </button>
+            <button type="button" className="org-toggle session-lock" onClick={onLock} title={d.session}>{d.logout}</button>
+          </div>
+        </header>
+        {children}
+      </div>
+    </div>
+  );
+}

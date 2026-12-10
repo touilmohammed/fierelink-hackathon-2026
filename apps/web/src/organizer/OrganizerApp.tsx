@@ -1,28 +1,21 @@
-/**
- * Centre de contrôle organisateur : barre latérale (4 sections), barre du haut (alertes, profil, langue),
- * et la section ouverte. Sur téléphone, la barre latérale devient une barre d'onglets en bas d'écran.
- * Liens directs : #organiser (tableau de bord), #organiser/carte, #organiser/foires, #organiser/equipe.
- */
-import { LANGS, type AccessPoint, type FairWeather, type Lang, type LocalEvent, type TouristIndex } from "@fierelink/shared";
-import { getTemplate } from "@fierelink/shared";
+import { getTemplate, type AccessPoint, type FairWeather, type Lang, type LocalEvent, type TouristIndex } from "@fierelink/shared";
 import { useEffect, useMemo, useState } from "react";
 import { api } from "../api";
 import { DEMOS, loadDemoFair, type DemoFair, type DemoKey } from "../demoFair";
 import { useAsync } from "../hooks";
+import { UI } from "../uiI18n";
 import { ORG, STRINGS } from "../i18n";
 import type { FairData, useFairData } from "../store";
 import { siteChecks } from "./checks";
-import { Dashboard, type Section } from "./Dashboard";
+import { Dashboard } from "./Dashboard";
+import { ORGANIZER_SECTIONS, type OrganizerSection } from "./navigation";
+import { OrganizerLayout } from "./OrganizerLayout";
+import { ProgramWorkspace } from "./ProgramWorkspace";
 import { Fairs } from "./Fairs";
 import { Organizer } from "./Organizer";
 import { PrintPlanning, PrintPoster } from "./parts";
-import { SHELL } from "./shellI18n";
+import { VolunteerPlanningView } from "./VolunteerPlanningView";
 import { Team } from "./Team";
-
-const SECTION_HASH: Record<Section, string> = { dashboard: "#organiser", map: "#organiser/carte", fairs: "#organiser/foires", team: "#organiser/equipe" };
-export const isOrganizerHash = (hash: string) => hash === "#organiser" || hash.startsWith("#organiser/");
-const sectionFromHash = (hash: string): Section =>
-  (Object.entries(SECTION_HASH).find(([k, h]) => k !== "dashboard" && h === hash)?.[0] as Section | undefined) ?? "dashboard";
 
 interface Props {
   fair: DemoFair;
@@ -41,30 +34,26 @@ interface Props {
   offlineUnlock: boolean;
   lang: Lang;
   onLang: (l: Lang) => void;
+  section: OrganizerSection;
+  onSection: (section: OrganizerSection) => void;
+  onLock: () => void;
   onVisitorView: () => void;
 }
 
-export function OrganizerApp({ fair, data, store, siteId, onSite, access, accessFailed, weather, events, tourist, now, online, offlineUnlock, lang, onLang, onVisitorView }: Props) {
-  const s = SHELL[lang];
+export function OrganizerApp({ fair, data, store, siteId, onSite, access, accessFailed, weather, events, tourist, now, online, offlineUnlock, lang, onLang, section, onSection, onLock, onVisitorView }: Props) {
   const t = ORG[lang];
-  const [section, setSectionState] = useState<Section>(() => sectionFromHash(window.location.hash));
-  const [mapProgram, setMapProgram] = useState(0);
   const [teamFocus, setTeamFocus] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
-  const setSection = (next: Section) => {
-    setSectionState(next);
-    history.replaceState(null, "", `${window.location.pathname}${window.location.search}${SECTION_HASH[next]}`);
+  const setSection = (next: OrganizerSection) => {
+    setTeamFocus(false);
+    onSection(next);
   };
 
-  // Planning des bénévoles : tenu par l'API (inscriptions depuis les téléphones), partagé par les sections.
-  const [planningKey, setPlanningKey] = useState(0);
-  const [rosterKey, setRosterKey] = useState(0);
-  const planning = useAsync(() => api.volunteerPlanning(fair.volunteerFairId), `planning:${fair.volunteerFairId}:${planningKey}`);
-  const roster = useAsync(() => api.listVolunteers(fair.volunteerFairId), `roster:${fair.volunteerFairId}:${rosterKey}`);
-  const refreshPlanning = () => {
-    setPlanningKey((k) => k + 1);
-    setRosterKey((k) => k + 1);
-  };
+  // Le registre et le planning proviennent de deux routes protégées de l’API.
+  const [refreshKey, setRefreshKey] = useState(0);
+  const planning = useAsync(() => api.volunteerPlanning(fair.volunteerFairId), `planning:${fair.volunteerFairId}:${refreshKey}`);
+  const roster = useAsync(() => api.listVolunteers(fair.volunteerFairId), `roster:${fair.volunteerFairId}:${refreshKey}`);
+  const refreshPlanning = () => setRefreshKey((key) => key + 1);
 
   const fairs = useMemo(() => (Object.keys(DEMOS) as DemoKey[]).map((k) => (k === fair.key ? fair : loadDemoFair(k))), [fair]);
   const site = fair.sites.find((x) => x.id === siteId)!;
@@ -93,78 +82,32 @@ export function OrganizerApp({ fair, data, store, siteId, onSite, access, access
   const openFair = (f: DemoFair) => {
     const u = new URL("/", window.location.href);
     if (f.key !== "festa") u.searchParams.set("demo", f.key);
-    u.hash = SECTION_HASH.fairs;
+    u.hash = ORGANIZER_SECTIONS.fairs;
+    if (f.key === fair.key) return;
     window.location.assign(u.href);
   };
 
-  const NAV: { key: Section; icon: string; label: string; short: string }[] = [
-    { key: "dashboard", icon: "📊", label: s.navDashboard, short: s.navDashboardShort },
-    { key: "map", icon: "🗺️", label: s.navMap, short: s.navMapShort },
-    { key: "fairs", icon: "🎪", label: s.navFairs, short: s.navFairsShort },
-    { key: "team", icon: "🤝", label: s.navTeam, short: s.navTeamShort },
-  ];
-  const title = NAV.find((n) => n.key === section)!.label;
-
   return (
-    <div className="org-shell">
-      <aside className="org-side" aria-label={s.control}>
-        <div className="side-brand">
-          <img src="/logo-full.png" alt="FiereLink" width={150} height={116} />
-          <span>{s.control}</span>
-        </div>
-        <nav className="side-nav">
-          {NAV.map((n) => (
-            <button key={n.key} className={section === n.key ? "on" : ""} aria-current={section === n.key ? "page" : undefined}
-              onClick={() => { setTeamFocus(false); setSection(n.key); }}>
-              <span className="nav-icon" aria-hidden>{n.icon}</span>
-              <span className="nav-label">{n.label}</span>
-              <span className="nav-short">{n.short}</span>
-            </button>
-          ))}
-        </nav>
-        <div className="side-foot">
-          <span className="muted small">{fair.name}</span>
-        </div>
-      </aside>
-
-      <div className="org-main">
-        <header className="org-top">
-          <img className="top-emblem" src="/emblem.png" alt="" width={34} height={34} />
-          <div className="org-top-title">
-            <h1>{title}</h1>
-            <p className="muted small">{fair.name}</p>
-          </div>
-          <div className="org-top-actions">
-            <button className={`bell${warnCount ? " has" : ""}`} onClick={() => setSection("dashboard")} aria-label={`${s.alerts} : ${warnCount}`} title={s.alerts}>
-              🔔{warnCount > 0 && <span className="bell-count">{warnCount}</span>}
-            </button>
-            <div className="langs" role="group" aria-label="Langue">
-              {LANGS.map((l) => <button key={l} className={l === lang ? "on" : ""} onClick={() => onLang(l)}>{l.toUpperCase()}</button>)}
-            </div>
-            <button className="org-toggle" onClick={onVisitorView} aria-label={t.visitorView}>👁️ <span className="toggle-label">{t.visitorView}</span></button>
-            <span className="profile" title={s.committee}><span className="avatar" aria-hidden>C</span><span className="profile-name">{s.committee}</span></span>
-          </div>
-        </header>
-
-        {!online && <div className="offline" role="status">📴 {STRINGS[lang].offline}</div>}
-        {offlineUnlock && <div className="offline" role="status">📴 {t.pinOffline}</div>}
+    <OrganizerLayout lang={lang} onLang={onLang} section={section} onSection={setSection}
+      fairName={fair.name} warnings={warnCount} onVisitorView={onVisitorView} onLock={onLock}>
+        {!online && <div className="offline" role="status">{STRINGS[lang].offline}</div>}
+        {offlineUnlock && <div className="offline" role="status">{t.pinOffline}</div>}
         {toast && <div className="toast shell-toast" role="status">{toast}</div>}
 
         {section === "dashboard" && (
-          <Dashboard fair={fair} fairs={fairs} site={site} planning={planning} checks={checks} tourist={tourist} now={now} lang={lang}
+          <Dashboard fair={fair} fairs={fairs} site={site} data={data} roster={roster} planning={planning} checks={checks} tourist={tourist} now={now} lang={lang}
             onSection={setSection} onOpenFair={openFair} />
         )}
 
         {section === "map" && (
           <>
             {fair.sites.length > 1 && (
-              <nav className="sites" aria-label="Sites">
-                {fair.sites.map((x) => <button key={x.id} className={x.id === siteId ? "on" : ""} onClick={() => onSite(x.id)}>{x.name}</button>)}
+              <nav className="sites" aria-label={UI[lang].site}>
+                {fair.sites.map((x) => <button key={x.id} className={x.id === siteId ? "on" : ""} aria-pressed={x.id === siteId} onClick={() => onSite(x.id)}>{x.name}</button>)}
               </nav>
             )}
             <main className="content org-map">
-              <Organizer
-                key={mapProgram}
+              <Organizer key={site.id}
                 site={site}
                 categories={fair.categories}
                 zoneTypes={getTemplate(fair.templateId)?.zoneTypes}
@@ -180,8 +123,7 @@ export function OrganizerApp({ fair, data, store, siteId, onSite, access, access
                 volunteerFairId={fair.volunteerFairId}
                 planning={planning}
                 onPlanningChanged={refreshPlanning}
-                onOpenTeam={(focus) => { refreshPlanning(); setTeamFocus(focus === "communicate"); setSection("team"); }}
-                startWithProgram={mapProgram > 0}
+                onOpenTeam={(focus) => { refreshPlanning(); setTeamFocus(focus === "communicate"); onSection(focus === "communicate" ? "team" : "planning"); }}
                 lang={lang}
               />
             </main>
@@ -193,21 +135,29 @@ export function OrganizerApp({ fair, data, store, siteId, onSite, access, access
             standCount={(f) => (f.key === fair.key ? data.stands.length : f.stands.length)}
             onOpenFair={openFair}
             onShowSite={(id) => { onSite(id); setSection("map"); }}
-            onManageProgram={() => { setMapProgram((n) => n + 1); setSection("map"); }}
+            onManageProgram={() => setSection("program")}
             onPrintPoster={() => printAs("printing-poster")}
             toast={setToast} />
         )}
 
+        {section === "program" && (
+          <ProgramWorkspace fair={fair} data={data} store={store} site={site} onSite={onSite} lang={lang} toast={setToast} />
+        )}
+
+        {(section === "staffing" || section === "planning") && (
+          <VolunteerPlanningView mode={section} site={site} sites={fair.sites} lang={lang} planning={planning}
+            onSite={onSite} onRefresh={refreshPlanning} onPrint={() => printAs("printing-planning")} toast={setToast} />
+        )}
+
         {section === "team" && (
-          <Team site={site} sites={fair.sites} fairName={fair.name} fairStart={fair.startDate} fairEnd={fair.endDate} program={data.program}
+          <Team sites={fair.sites} fairName={fair.name} fairStart={fair.startDate} fairEnd={fair.endDate} program={data.program}
             volunteerFairId={fair.volunteerFairId} planning={planning} roster={roster}
-            onRefresh={refreshPlanning} onPrint={printAs} onSite={onSite}
+            onRefresh={refreshPlanning} onPrint={printAs}
             focusMessages={teamFocus} toast={setToast} lang={lang} />
         )}
 
         {planning.data && <PrintPlanning rows={planning.data.rows} lang={lang} />}
         <PrintPoster fairName={fair.name} fairStart={fair.startDate} fairEnd={fair.endDate} sites={fair.sites} program={data.program} lang={lang} />
-      </div>
-    </div>
+    </OrganizerLayout>
   );
 }

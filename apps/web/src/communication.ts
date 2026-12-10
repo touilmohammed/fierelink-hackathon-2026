@@ -72,11 +72,11 @@ export function buildMessage(kind: MessageKind, c: CommContext, lang: Lang): str
     const lines = highlights(c.program).map((i) => `• ${weekday(i.start, lang)} ${hour(i.start, lang)} — ${i.title} · ${siteName(i.siteId)}`);
     const head = { fr: "Au programme :", en: "On the programme:", co: "À u prugramma :" }[lang];
     const tail = {
-      fr: "Et bien plus : programme complet, plan des stands et bonnes adresses sur votre téléphone, même sans réseau 👉",
-      en: "And much more: full programme, stall map and local tips on your phone, even without signal 👉",
-      co: "È assai di più : prugramma sanu, pianu di i banchi è boni indirizzi nant'à u telefuninu, ancu senza reta 👉",
+      fr: "Et bien plus : programme complet, plan des stands et bonnes adresses sur votre téléphone, même sans réseau",
+      en: "And much more: full programme, stall map and local tips on your phone, even without signal",
+      co: "È assai di più : prugramma sanu, pianu di i banchi è boni indirizzi nant'à u telefuninu, ancu senza reta",
     }[lang];
-    return [`🌲 ${c.fairName}`, `📅 ${dates} · 📍 ${where}`, "", ...(lines.length ? [head, ...lines, ""] : []), `${tail} ${c.appUrl}`].join("\n");
+    return [`${c.fairName}`, `${dates} · ${where}`, "", ...(lines.length ? [head, ...lines, ""] : []), `${tail} ${c.appUrl}`].join("\n");
   }
 
   if (kind === "volunteers") {
@@ -84,9 +84,9 @@ export function buildMessage(kind: MessageKind, c: CommContext, lang: Lang): str
     const missing = open.reduce((n, r) => n + r.missing, 0);
     const posts = list([...new Set(open.map((r) => r.shift.title.split(/[&—,]/)[0].trim().toLowerCase()))].slice(0, 3), lang);
     const intro = {
-      fr: `🤝 ${c.fairName} (${dates}) cherche des bénévoles !`,
-      en: `🤝 ${c.fairName} (${dates}) is looking for volunteers!`,
-      co: `🤝 ${c.fairName} (${dates}) cerca vuluntarii !`,
+      fr: `${c.fairName} (${dates}) cherche des bénévoles !`,
+      en: `${c.fairName} (${dates}) is looking for volunteers!`,
+      co: `${c.fairName} (${dates}) cerca vuluntarii !`,
     }[lang];
     const need = missing > 0 ? {
       fr: `${missing} places à pourvoir : ${posts}…`,
@@ -94,16 +94,16 @@ export function buildMessage(kind: MessageKind, c: CommContext, lang: Lang): str
       co: `${missing} piazze da empie : ${posts}…`,
     }[lang] : null;
     const cta = {
-      fr: "Choisissez votre mission en 1 minute, sans créer de compte 👉",
-      en: "Pick your task in 1 minute, no account needed 👉",
-      co: "Sceglite a vostra missione in 1 minutu, senza creà contu 👉",
+      fr: "Choisissez votre mission en 1 minute, sans créer de compte",
+      en: "Pick your task in 1 minute, no account needed",
+      co: "Sceglite a vostra missione in 1 minutu, senza creà contu",
     }[lang];
     return [intro, ...(need ? [need] : []), `${cta} ${c.joinUrl}`].join("\n");
   }
 
   return {
-    fr: `🧰 Artisans, producteurs, associations : ${c.fairName} accueille des exposants (${dates}), à ${where}.\nDémonstrations de savoir-faire bienvenues.\nInscriptions auprès du comité d'organisation : [contact à compléter]\nPlan et infos pratiques 👉 ${c.appUrl}`,
-    en: `🧰 Craftspeople, producers, associations: ${c.fairName} welcomes exhibitors (${dates}) in ${where}.\nCraft demonstrations welcome.\nSign up with the organising committee: [contact to add]\nMap and practical info 👉 ${c.appUrl}`,
-    co: `🧰 Artigiani, pruduttori, associ : ${c.fairName} accoglie espusitori (${dates}), in ${where}.\nDimustrazioni di sapè fà benvenute.\nIscrizzioni à u cumitatu d'urganizazione : [cuntattu da cumplettà]\nPianu è infurmazioni pratiche 👉 ${c.appUrl}`,
+    fr: `Artisans, producteurs, associations : ${c.fairName} accueille des exposants (${dates}), à ${where}.\nDémonstrations de savoir-faire bienvenues.\nInscriptions auprès du comité d'organisation : [contact à compléter]\nPlan et infos pratiques ${c.appUrl}`,
+    en: `Craftspeople, producers, associations: ${c.fairName} welcomes exhibitors (${dates}) in ${where}.\nCraft demonstrations welcome.\nSign up with the organising committee: [contact to add]\nMap and practical info ${c.appUrl}`,
+    co: `Artigiani, pruduttori, associ : ${c.fairName} accoglie espusitori (${dates}), in ${where}.\nDimustrazioni di sapè fà benvenute.\nIscrizzioni à u cumitatu d'urganizazione : [cuntattu da cumplettà]\nPianu è infurmazioni pratiche ${c.appUrl}`,
   }[lang];
 }

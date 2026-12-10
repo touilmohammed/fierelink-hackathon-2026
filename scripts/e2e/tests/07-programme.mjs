@@ -30,7 +30,7 @@ export default async function ({ base, newPage, clickText, shot, wait }) {
   assert.equal(await page.$$eval(".stand-pin.selected", (e) => e.length), 1, "stand sélectionné");
   await shot(page, "programme-vers-stand");
 
-  // Concert dans une zone (pas de stand) → repère pulsant sur le plan du village
+  // Concert dans une zone (pas de stand) → repère sur le plan du village
   await clickText(page, "Programme");
   await page.waitForSelector(".program-item");
   await showOn("Chants polyphoniques");
@@ -54,10 +54,10 @@ export default async function ({ base, newPage, clickText, shot, wait }) {
   await org.waitForSelector(".org-panel form");
   await org.click(".field input", { clickCount: 3 });
   await org.type(".field input", "Bal de clôture");
-  await clickText(org, "11 juillet");
-  await clickText(org, "21 h");
-  await clickText(org, ":30");
-  await clickText(org, "1 h 30");
+  await org.select("select[name=day]", "2027-07-11");
+  await org.select("select[name=hour]", "21");
+  await org.select("select[name=minute]", "30");
+  await org.select("select[name=duration]", "90");
   await shot(org, "programme-formulaire");
   await clickText(org, "Enregistrer");
   await wait(400);

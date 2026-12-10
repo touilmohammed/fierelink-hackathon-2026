@@ -13,6 +13,7 @@ export interface ProgramDraft {
   standId?: string | null;
   placeLabel?: string | null;
   title?: string;
+  description?: string | null;
   day?: string;
   hour?: number;
   minute?: number;
@@ -51,7 +52,7 @@ export function placeAt(p: { lat: number; lng: number }, stands: Stand[], zones:
 
 export function draftFromItem(i: ProgramItem): ProgramDraft {
   return {
-    id: i.id, kind: i.kind, lat: i.lat, lng: i.lng, standId: i.standId, placeLabel: i.placeLabel, title: i.title,
+    id: i.id, kind: i.kind, lat: i.lat, lng: i.lng, standId: i.standId, placeLabel: i.placeLabel, title: i.title, description: i.description,
     day: i.start.slice(0, 10), hour: Number(i.start.slice(11, 13)), minute: Number(i.start.slice(14, 16)),
     duration: durationMinutes(i.start, i.end),
   };
@@ -64,6 +65,6 @@ export function draftToInput(d: ProgramDraft, siteId: string) {
   const start = `${d.day}T${p(d.hour)}:${p(d.minute ?? 0)}`;
   return {
     siteId, kind: d.kind, title: d.title ?? "", start, end: addMinutes(start, d.duration ?? 60),
-    lat: d.lat, lng: d.lng, standId: d.standId ?? null, placeLabel: d.placeLabel ?? null, description: null,
+    lat: d.lat, lng: d.lng, standId: d.standId ?? null, placeLabel: d.placeLabel ?? null, description: d.description?.trim() || null,
   };
 }

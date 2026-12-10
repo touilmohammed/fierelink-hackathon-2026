@@ -16,7 +16,7 @@ export default async function ({ base, newPage, clickText, shot, wait }) {
   await page.waitForSelector(".pin-gate .error");
   assert.match(await page.$eval(".pin-gate .error", (e) => e.textContent), /Code incorrect/);
   await shot(page, "pin-faux");
-  await type("2027");
+  await page.type(".pin-field input", "2027");
   await page.waitForSelector(".org-panel");
   await page.waitForFunction(() => [...document.querySelectorAll(".org-panel button")].some((b) => /Bénévoles \(\d+\/\d+\)/.test(b.textContent)));
   // Le PIN tient le temps de l'onglet
@@ -28,24 +28,21 @@ export default async function ({ base, newPage, clickText, shot, wait }) {
   await vol.goto(`${base}/join/festa-legnu-demo`, { waitUntil: "domcontentloaded" });
   await vol.waitForSelector(".volunteer-form");
   await clickText(vol, "EN", ".langs button");
-  assert.equal(await vol.$eval(".volunteer-form h2", (e) => e.textContent), "Join the volunteer team");
-  await clickText(vol, "See my 3 recommended tasks");
-  assert.match(await vol.$eval(".error-box", (e) => e.textContent), /First name must be at least 2 characters/);
+  assert.equal(await vol.$eval(".volunteer-form h2", (e) => e.textContent), "Become a volunteer");
+  await clickText(vol, "Submit my registration");
+  assert.match(await vol.$eval("#error-firstName", (e) => e.textContent), /2 and 80 characters/);
+  assert.equal(await vol.$eval("#vol-lastname", (e) => e === document.activeElement), true);
+  await vol.type("#vol-lastname", "Rossi");
   await vol.type("#vol-firstname", "Maria");
   await vol.type("#vol-age", "31");
-  await clickText(vol, "Welcome desk & badges");
+  await vol.type("#vol-phone", "+33 6 22 33 44 55");
   await clickText(vol, "Saturday morning");
-  await clickText(vol, "Italian");
   await shot(vol, "benevole-en");
-  await clickText(vol, "See my 3 recommended tasks");
-  await vol.waitForSelector(".match-card");
-  assert.equal(await vol.$eval(".volunteer-form h2", (e) => e.textContent), "Tasks for Maria");
-  assert.match(await vol.$eval(".match-card .score-badge", (e) => e.textContent), /^\d+% match$/);
-  await clickText(vol, "Accept this task");
+  await clickText(vol, "Submit my registration");
   await vol.waitForSelector(".pass-card");
-  assert.match(await vol.$eval(".pass-card", (e) => e.textContent), /Confirmed volunteer/);
+  assert.match(await vol.$eval(".pass-card", (e) => e.textContent), /Registration confirmed.*Maria Rossi|Maria Rossi.*Registration confirmed/);
   await clickText(vol, "CO", ".langs button");
-  assert.match(await vol.$eval(".pass-card", (e) => e.textContent), /Vuluntariu cunfirmatu/);
+  assert.match(await vol.$eval(".pass-card", (e) => e.textContent), /Iscrizzione cunfirmata/);
   await shot(vol, "pass-corse");
 
   // --- Téléphone en HTTP sur le Wi-Fi local (http://IP-du-PC:3000) : pas de contexte sécurisé, donc
@@ -73,7 +70,7 @@ export default async function ({ base, newPage, clickText, shot, wait }) {
   await clickText(lan, "Copier");
   await lan.waitForSelector(".toast");
   assert.equal(await lan.$eval(".toast", (e) => e.textContent), "Copié ✓");
-  assert.match(await lan.evaluate(() => window.__execCopy), /^🌲 Festa di u Legnu/);
+  assert.match(await lan.evaluate(() => window.__execCopy), /^Festa di u Legnu/);
   await clickText(lan, "Carte", ".side-nav button");
   await clickText(lan, "Réinitialiser la démo");
   await clickText(lan, "Oui, tout remettre");

@@ -1,0 +1,30 @@
+const paths = {
+  dashboard: "M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z",
+  fairs: "M4 10l8-6 8 6v10H4z M9 20v-6h6v6",
+  program: "M3 6h18v15H3z M7 3v6 M17 3v6 M3 11h18 M7 15h4",
+  map: "M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z M9 3v15 M15 6v15",
+  staffing: "M8 5H5v16h14V5h-3 M8 3h8v5H8z M8 12h8 M8 16h8",
+  planning: "M3 4h18v16H3z M3 10h18 M9 10v10 M15 10v10",
+  team: "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8 M22 21v-2a4 4 0 0 0-3-4 M16 3a4 4 0 0 1 0 8",
+  bell: "M18 8a6 6 0 1 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9 M10 21h4",
+  eye: "M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7z M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6",
+  sun: "M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8 M12 2v2 M12 20v2 M2 12h2 M20 12h2 M5 5l1 1 M18 18l1 1 M5 19l1-1 M18 6l1-1",
+  cloud: "M7 17h11a4 4 0 0 0 0-8h-1A5 5 0 0 0 7 8a4.5 4.5 0 0 0 0 9Z",
+  rain: "M7 15h11a3 3 0 0 0 0-6h-1A5 5 0 0 0 7 8a3.5 3.5 0 0 0 0 7Z M9 18l-1 3 M13 18l-1 3 M17 18l-1 3",
+  storm: "M7 15h11a3 3 0 0 0 0-6h-1A5 5 0 0 0 7 8a3.5 3.5 0 0 0 0 7Z M13 14l-3 5h4l-3 4",
+  snow: "M12 3v18 M4 8l16 8 M4 16l16-8",
+  fog: "M5 8h14 M3 12h18 M5 16h14",
+  unknown: "M9 8a3 3 0 1 1 4 3c-1 .5-1 1-1 2 M12 17h.01",
+  close: "M6 6l12 12 M18 6L6 18",
+};
+
+export type IconName = keyof typeof paths;
+
+export function Icon({ name }: { name: IconName }) {
+  return (
+    <svg className="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+      <path d={paths[name]} />
+    </svg>
+  );
+}

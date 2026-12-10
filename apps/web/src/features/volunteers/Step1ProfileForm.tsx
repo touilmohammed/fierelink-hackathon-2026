@@ -9,13 +9,14 @@ import {
   type VolunteerRegistrationInput,
   type VolunteerTimeSlot,
 } from "@fierelink/shared";
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { VOL, slotLabel } from "./i18n";
 
 interface Props {
   fairId: string;
   lang: Lang;
   submitting: boolean;
+  online: boolean;
   serverError?: string | null;
   onSubmit: (input: VolunteerRegistrationInput) => void;
 }
@@ -24,13 +25,14 @@ function toggleItem<T>(list: T[], item: T): T[] {
   return list.includes(item) ? list.filter((x) => x !== item) : [...list, item];
 }
 
-export function Step1ProfileForm({ fairId, lang, submitting, serverError, onSubmit }: Props) {
+export function Step1ProfileForm({ fairId, lang, submitting, online, serverError, onSubmit }: Props) {
   const [lastName, setLastName] = useState("");
   const [firstName, setFirstName] = useState("");
   const [ageStr, setAgeStr] = useState("");
   const [phone, setPhone] = useState("");
   const [availabilities, setAvailabilities] = useState<VolunteerTimeSlot[]>([]);
-  const [validationError, setValidationError] = useState<string | null>(null);
+  const [invalidFields, setInvalidFields] = useState<string[]>([]);
+  const form = useRef<HTMLFormElement>(null);
   const t = VOL[lang];
 
   const parsedAge = ageStr.trim() === "" ? NaN : Number(ageStr);
@@ -38,7 +40,7 @@ export function Step1ProfileForm({ fairId, lang, submitting, serverError, onSubm
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
-    setValidationError(null);
+    setInvalidFields([]);
 
     const candidate = {
       fairId,
@@ -51,17 +53,21 @@ export function Step1ProfileForm({ fairId, lang, submitting, serverError, onSubm
 
     const result = VolunteerRegistrationInputSchema.safeParse(candidate);
     if (!result.success) {
-      setValidationError(t.errGeneric);
+      const invalid = result.error.issues.map((issue) => String(issue.path[0]));
+      setInvalidFields(invalid);
+      const firstInvalid = form.current?.querySelector<HTMLElement>(`[data-volunteer-field="${invalid[0]}"]`);
+      firstInvalid?.focus();
       return;
     }
 
     onSubmit(result.data);
   };
 
-  const errorMessage = validationError ?? serverError;
+  const errorFor = (field: string, message: string) => invalidFields.includes(field) &&
+    <span id={`error-${field}`} className="error small">{message}</span>;
 
   return (
-    <form className="volunteer-form" onSubmit={handleSubmit} noValidate>
+    <form ref={form} className="volunteer-form" onSubmit={handleSubmit} noValidate>
       <div>
         <h2>{t.joinTitle}</h2>
         <p className="muted small">
@@ -73,33 +79,37 @@ export function Step1ProfileForm({ fairId, lang, submitting, serverError, onSubm
         <div className="field">
           <label htmlFor="vol-lastname">{t.lastName}</label>
           <input
-            id="vol-lastname"
+            id="vol-lastname" data-volunteer-field="lastName"
+            aria-invalid={invalidFields.includes("lastName")} aria-describedby={invalidFields.includes("lastName") ? "error-lastName" : undefined}
             type="text"
             autoComplete="family-name"
-            placeholder="Ex : Albertini"
+            maxLength={80}
             value={lastName}
             onChange={(e) => {
               setLastName(e.target.value);
-              setValidationError(null);
+              setInvalidFields([]);
             }}
             required
           />
+          {errorFor("lastName", t.errName)}
         </div>
 
         <div className="field">
           <label htmlFor="vol-firstname">{t.firstName}</label>
           <input
-            id="vol-firstname"
+            id="vol-firstname" data-volunteer-field="firstName"
+            aria-invalid={invalidFields.includes("firstName")} aria-describedby={invalidFields.includes("firstName") ? "error-firstName" : undefined}
             type="text"
             autoComplete="given-name"
-            placeholder={t.firstNamePh}
+            placeholder={t.firstNamePh} maxLength={80}
             value={firstName}
             onChange={(e) => {
               setFirstName(e.target.value);
-              setValidationError(null);
+              setInvalidFields([]);
             }}
             required
           />
+          {errorFor("firstName", t.errName)}
         </div>
       </div>
 
@@ -107,7 +117,8 @@ export function Step1ProfileForm({ fairId, lang, submitting, serverError, onSubm
         <div className="field">
           <label htmlFor="vol-age">{t.age}</label>
           <input
-            id="vol-age"
+            id="vol-age" data-volunteer-field="age"
+            aria-invalid={invalidFields.includes("age")} aria-describedby={invalidFields.includes("age") ? "error-age" : undefined}
             type="number"
             inputMode="numeric"
             min={18}
@@ -116,16 +127,18 @@ export function Step1ProfileForm({ fairId, lang, submitting, serverError, onSubm
             value={ageStr}
             onChange={(e) => {
               setAgeStr(e.target.value);
-              setValidationError(null);
+              setInvalidFields([]);
             }}
             required
           />
+          {errorFor("age", t.errAge)}
         </div>
 
         <div className="field">
           <label htmlFor="vol-phone">{t.phone}</label>
           <input
-            id="vol-phone"
+            id="vol-phone" data-volunteer-field="phone"
+            aria-invalid={invalidFields.includes("phone")} aria-describedby={invalidFields.includes("phone") ? "error-phone" : undefined}
             type="tel"
             inputMode="tel"
             autoComplete="tel"
@@ -133,10 +146,11 @@ export function Step1ProfileForm({ fairId, lang, submitting, serverError, onSubm
             value={phone}
             onChange={(e) => {
               setPhone(e.target.value);
-              setValidationError(null);
+              setInvalidFields([]);
             }}
             required
           />
+          {errorFor("phone", t.errPhone)}
         </div>
       </div>
 
@@ -149,18 +163,19 @@ export function Step1ProfileForm({ fairId, lang, submitting, serverError, onSubm
 
       <div className="field">
         <span className="field-label">{t.availabilities}</span>
-        <div className="chips chips-grid" role="group" aria-label={t.availabilities}>
+        <div className="chips chips-grid" role="group" aria-label={t.availabilities}
+          aria-describedby={invalidFields.includes("availabilities") ? "error-availabilities" : undefined}>
           {VOLUNTEER_TIME_SLOTS.map((slot) => {
             const active = availabilities.includes(slot);
             return (
               <button
-                key={slot}
+                key={slot} data-volunteer-field="availabilities"
                 type="button"
                 className={active ? "on" : ""}
                 aria-pressed={active}
                 onClick={() => {
                   setAvailabilities((prev) => toggleItem(prev, slot));
-                  setValidationError(null);
+                  setInvalidFields([]);
                 }}
               >
                 {slotLabel(slot, lang)}
@@ -168,15 +183,16 @@ export function Step1ProfileForm({ fairId, lang, submitting, serverError, onSubm
             );
           })}
         </div>
+        {errorFor("availabilities", t.errAvailability)}
       </div>
 
-      {errorMessage && (
+      {serverError && (
         <div className="error-box" role="alert">
-          ⚠️ {errorMessage}
+          {serverError}
         </div>
       )}
 
-      <button type="submit" className="btn-primary" disabled={submitting || isUnderage}>
+      <button type="submit" className="btn-primary" disabled={submitting || !online || isUnderage}>
         {submitting ? t.submitting : t.submit}
       </button>
     </form>

@@ -17,7 +17,7 @@ describe("lib", () => {
     expect(weatherInfo(0, "fr").text).toBe("Ensoleillé");
     expect(weatherInfo(61, "en").text).toBe("Rain");
     expect(weatherInfo(51, "fr").text).toBe("Bruine");
-    expect(weatherInfo(95, "co").icon).toBe("⛈️");
+    expect(weatherInfo(95, "co").icon).toBe("storm");
   });
 });
 

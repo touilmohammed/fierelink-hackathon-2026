@@ -1,17 +1,18 @@
+import type { IconName } from "./components/Icon";
 /** Petites fonctions pures de l'interface (testées dans lib.test.ts). */
 import type { Lang, PoiCategory, ZoneType } from "@fierelink/shared";
 
 /** Code météo WMO (Open-Meteo) → pictogramme et libellé. */
-export function weatherInfo(code: number | null, lang: Lang): { icon: string; text: string } {
+export function weatherInfo(code: number | null, lang: Lang): { icon: IconName; text: string } {
   const t = (fr: string, en: string, co: string) => (lang === "en" ? en : lang === "co" ? co : fr);
-  if (code === null) return { icon: "❔", text: "—" };
-  if (code === 0) return { icon: "☀️", text: t("Ensoleillé", "Sunny", "Sulana") };
-  if (code <= 3) return { icon: "⛅", text: t("Éclaircies", "Partly cloudy", "Nuvulosu à parte") };
-  if (code <= 48) return { icon: "🌫️", text: t("Brouillard", "Fog", "Nebbia") };
-  if (code <= 57) return { icon: "🌦️", text: t("Bruine", "Drizzle", "Stizzicaghja") };
-  if (code <= 67 || (code >= 80 && code <= 82)) return { icon: "🌧️", text: t("Pluie", "Rain", "Acqua") };
-  if (code <= 77 || code === 85 || code === 86) return { icon: "❄️", text: t("Neige", "Snow", "Neve") };
-  return { icon: "⛈️", text: t("Orage", "Storm", "Timpesta") };
+  if (code === null) return { icon: "unknown", text: "—" };
+  if (code === 0) return { icon: "sun", text: t("Ensoleillé", "Sunny", "Sulana") };
+  if (code <= 3) return { icon: "cloud", text: t("Éclaircies", "Partly cloudy", "Nuvulosu à parte") };
+  if (code <= 48) return { icon: "fog", text: t("Brouillard", "Fog", "Nebbia") };
+  if (code <= 57) return { icon: "rain", text: t("Bruine", "Drizzle", "Stizzicaghja") };
+  if (code <= 67 || (code >= 80 && code <= 82)) return { icon: "rain", text: t("Pluie", "Rain", "Acqua") };
+  if (code <= 77 || code === 85 || code === 86) return { icon: "snow", text: t("Neige", "Snow", "Neve") };
+  return { icon: "storm", text: t("Orage", "Storm", "Timpesta") };
 }
 
 /** 850 → "850 m", 2345 → "2,3 km" */

@@ -28,7 +28,8 @@ export function ProgramView({ items, sites, fairName, lang: l, now, onShow }: Pr
   const t = STRINGS[l];
   const days = programDays(items);
   const today = now.slice(0, 10);
-  const [day, setDay] = useState(() => (days.includes(today) ? today : days[0]));
+  const [selectedDay, setDay] = useState<string>();
+  const day = selectedDay && days.includes(selectedDay) ? selectedDay : days.includes(today) ? today : days[0];
   const { now: current, next } = nowAndNext(items, now);
   const siteName = (id: string) => sites.find((s) => s.id === id)?.name ?? "";
   /** Fichier .ics : le téléphone propose de l'ajouter à son agenda. */
@@ -44,12 +45,15 @@ export function ProgramView({ items, sites, fairName, lang: l, now, onShow }: Pr
           <span className="muted small">{timeLabel(item.end, l)}</span>
         </div>
         <div className="program-body">
-          <span className="muted small">{kind.icon} {kind[l]}</span>
-          <h3>{item.title}</h3>
-          <p className="muted small">📍 {siteName(item.siteId)}{item.placeLabel ? ` · ${item.placeLabel}` : ""}</p>
+          <div className="program-description">
+            <span className="muted small">{kind[l]}</span>
+            <h3>{item.title}</h3>
+            {item.description && <p>{item.description}</p>}
+            <p className="muted small">{siteName(item.siteId)}{item.placeLabel ? ` · ${item.placeLabel}` : ""}</p>
+          </div>
           <div className="row-inline">
-            <button className="small-btn" onClick={() => onShow(item)}>🗺️ {t.seeOnMap}</button>
-            <button className="small-btn secondary" onClick={() => toCalendar([item], item.title)}>📅 {t.addToCalendar}</button>
+            <button className="small-btn" onClick={() => onShow(item)}>{t.seeOnMap}</button>
+            <button className="small-btn secondary" onClick={() => toCalendar([item], item.title)}>{t.addToCalendar}</button>
           </div>
         </div>
       </article>
@@ -57,10 +61,10 @@ export function ProgramView({ items, sites, fairName, lang: l, now, onShow }: Pr
   };
 
   return (
-    <div className="program">
+    <div className="list program">
       {(current.length > 0 || next.length > 0) && (
         <section className="program-now">
-          {current.length > 0 && <h2>🔴 {t.happeningNow}</h2>}
+          {current.length > 0 && <h2>{t.happeningNow}</h2>}
           {current.map((i) => card(i, true))}
           {next.length > 0 && <h2>{t.upNext}</h2>}
           {next.map((i) => card(i))}
@@ -68,11 +72,11 @@ export function ProgramView({ items, sites, fairName, lang: l, now, onShow }: Pr
       )}
       <div className="chips" role="group" aria-label={t.program}>
         {days.map((d) => (
-          <button key={d} className={d === day ? "on" : ""} onClick={() => setDay(d)}>{dayLabel(d, l)}</button>
+          <button key={d} className={d === day ? "on" : ""} aria-pressed={d === day} onClick={() => setDay(d)}>{dayLabel(d, l)}</button>
         ))}
       </div>
       {items.length > 0 && (
-        <button className="link program-ics" onClick={() => toCalendar(items, `programme ${fairName}`)}>📅 {t.addAllToCalendar}</button>
+        <button className="link program-ics" onClick={() => toCalendar(items, `programme ${fairName}`)}>{t.addAllToCalendar}</button>
       )}
       <section className="program-day">
         {sortProgram(items.filter((i) => i.start.startsWith(day ?? ""))).map((i) => card(i))}

@@ -2,7 +2,7 @@
 import type { Lang } from "@fierelink/shared";
 
 const fr = {
-  control: "Centre de contrôle", committee: "Comité", navDashboard: "Tableau de bord", navMap: "Carte", navFairs: "Foires", navTeam: "Équipe & communication",
+  control: "Centre de contrôle", committee: "Comité", navDashboard: "Tableau de bord", navMap: "Carte", navFairs: "Mes foires", navTeam: "Équipe & communication",
   navDashboardShort: "Accueil", navMapShort: "Carte", navFairsShort: "Foires", navTeamShort: "Équipe",
   alerts: "Alertes", noAlerts: "Rien d'urgent : tout est prêt sur ce site.", seeAll: "Tout voir sur la carte",
   hello: "Bonghjornu", daysLeft: (n: number) => n > 1 ? `J-${n}` : n === 1 ? "Demain" : n === 0 ? "Aujourd'hui" : "Terminée",
@@ -15,7 +15,7 @@ const fr = {
   statusUpcoming: "À venir", statusLive: "En cours", statusPast: "Terminée", current: "Foire ouverte", open: "Gérer cette foire",
   stands: "stands", events: "rendez-vous", sites: "sites",
   fairsTitle: "Foires", fairsIntro: "Chaque foire a son plan, son programme, ses bénévoles et ses messages.",
-  practical: "Infos pratiques", program: "Programme", manageProgram: "Gérer le programme sur la carte", noProgram: "Aucun rendez-vous pour l'instant.",
+  practical: "Infos pratiques", program: "Programme", manageProgram: "Gérer le programme", noProgram: "Aucun rendez-vous pour l'instant.",
   showOnMap: "Voir sur la carte", supports: "Supports à diffuser", supportsHint: "QR code du plan visiteur, affiche et agenda pour les réseaux et la mairie.",
   team: "Équipe", teamPrivacy: "Prénoms seulement : les coordonnées des bénévoles ne sont pas affichées ici.",
   communication: "Communication", generated: "Texte généré à partir de vos données (programme, planning). Modifiez-le avant l'envoi.",
@@ -24,7 +24,7 @@ const fr = {
 type ShellDict = typeof fr;
 
 const en: ShellDict = {
-  control: "Control centre", committee: "Committee", navDashboard: "Dashboard", navMap: "Map", navFairs: "Fairs", navTeam: "Team & communication",
+  control: "Control centre", committee: "Committee", navDashboard: "Dashboard", navMap: "Map", navFairs: "My fairs", navTeam: "Team & communication",
   navDashboardShort: "Home", navMapShort: "Map", navFairsShort: "Fairs", navTeamShort: "Team",
   alerts: "Alerts", noAlerts: "Nothing urgent: this site is ready.", seeAll: "See everything on the map",
   hello: "Hello", daysLeft: (n: number) => n > 1 ? `D-${n}` : n === 1 ? "Tomorrow" : n === 0 ? "Today" : "Over",
@@ -37,7 +37,7 @@ const en: ShellDict = {
   statusUpcoming: "Upcoming", statusLive: "On now", statusPast: "Over", current: "Open fair", open: "Manage this fair",
   stands: "stalls", events: "events", sites: "sites",
   fairsTitle: "Fairs", fairsIntro: "Each fair has its own map, programme, volunteers and messages.",
-  practical: "Practical info", program: "Programme", manageProgram: "Manage the programme on the map", noProgram: "No events yet.",
+  practical: "Practical info", program: "Programme", manageProgram: "Manage the programme", noProgram: "No events yet.",
   showOnMap: "Show on the map", supports: "Materials to share", supportsHint: "Visitor map QR code, poster and calendar for social media and the town hall.",
   team: "Team", teamPrivacy: "First names only: volunteers' contact details are not shown here.",
   communication: "Communication", generated: "Text generated from your data (programme, schedule). Edit it before sending.",
@@ -45,7 +45,7 @@ const en: ShellDict = {
 };
 
 const co: ShellDict = {
-  control: "Centru di cuntrollu", committee: "Cumitatu", navDashboard: "Tavulinu di bordu", navMap: "Carta", navFairs: "Fiere", navTeam: "Squadra è cumunicazione",
+  control: "Centru di cuntrollu", committee: "Cumitatu", navDashboard: "Tavulinu di bordu", navMap: "Carta", navFairs: "E mo fiere", navTeam: "Squadra è cumunicazione",
   navDashboardShort: "Accolta", navMapShort: "Carta", navFairsShort: "Fiere", navTeamShort: "Squadra",
   alerts: "Alerte", noAlerts: "Nunda d'urgente : tuttu hè prontu nant'à stu situ.", seeAll: "Vede tuttu nant'à a carta",
   hello: "Bonghjornu", daysLeft: (n: number) => n > 1 ? `J-${n}` : n === 1 ? "Dumane" : n === 0 ? "Oghje" : "Finita",
@@ -58,7 +58,7 @@ const co: ShellDict = {
   statusUpcoming: "À vene", statusLive: "In corsu", statusPast: "Finita", current: "Fiera aperta", open: "Gestisce sta fiera",
   stands: "banchi", events: "appuntamenti", sites: "siti",
   fairsTitle: "Fiere", fairsIntro: "Ogni fiera hà u so pianu, u so prugramma, i so vuluntarii è i so messaghji.",
-  practical: "Infurmazioni pratiche", program: "Prugramma", manageProgram: "Gestisce u prugramma nant'à a carta", noProgram: "Nisun appuntamentu per avà.",
+  practical: "Infurmazioni pratiche", program: "Prugramma", manageProgram: "Gestisce u prugramma", noProgram: "Nisun appuntamentu per avà.",
   showOnMap: "Vede nant'à a carta", supports: "Supporti à sparghje", supportsHint: "Codice QR di u pianu, affissu è agenda per e rete è a merria.",
   team: "Squadra", teamPrivacy: "Nomi solu : i cuntatti di i vuluntarii ùn sò micca affissati quì.",
   communication: "Cumunicazione", generated: "Testu generatu da i vostri dati (prugramma, pianificazione). Mudificatelu nanzu à mandallu.",

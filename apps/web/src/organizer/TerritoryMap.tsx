@@ -1,4 +1,4 @@
-/** Petite carte du territoire : un repère cyan par site de chaque foire de l'espace organisateur. */
+/** Petite carte du territoire : un repère par site de chaque foire de l'espace organisateur. */
 import L from "leaflet";
 import { useEffect } from "react";
 import { CircleMarker, MapContainer, TileLayer, Tooltip, useMap } from "react-leaflet";
@@ -25,7 +25,7 @@ export function TerritoryMap({ fairs, currentKey, onPick }: { fairs: DemoFair[];
       {fairs.flatMap((f) => f.sites.map((s) => (
         <CircleMarker
           key={`${f.key}-${s.id}`} center={[s.lat, s.lng]} radius={f.key === currentKey ? 10 : 8}
-          pathOptions={{ color: "#ffffff", weight: 2, fillColor: f.key === currentKey ? "#00c8e8" : "#d9a441", fillOpacity: 0.95 }}
+          pathOptions={{ color: "#ffffff", weight: 2, fillColor: f.key === currentKey ? "#47634f" : "#a17c49", fillOpacity: 0.95 }}
           eventHandlers={{ click: () => onPick(f) }}
         >
           <Tooltip direction="top">{f.name} · {s.name}</Tooltip>

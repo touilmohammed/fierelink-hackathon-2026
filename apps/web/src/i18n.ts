@@ -62,12 +62,12 @@ export const ACCESS_LABELS: Record<AccessKind, Record<Lang, string>> = {
   fuel: { fr: "Carburant", en: "Fuel", co: "Carburante" },
 };
 
-export const PROGRAM_KIND_LABELS: Record<ProgramKind, { icon: string } & Record<Lang, string>> = {
-  demonstration: { icon: "🪚", fr: "Démonstration", en: "Demonstration", co: "Dimustrazione" },
-  concert: { icon: "🎶", fr: "Concert", en: "Concert", co: "Cuncertu" },
-  animation: { icon: "🎈", fr: "Animation", en: "Activity", co: "Animazione" },
-  repas: { icon: "🍽️", fr: "Repas", en: "Meal", co: "Pastu" },
-  ceremonie: { icon: "🎉", fr: "Cérémonie", en: "Ceremony", co: "Ceremunia" },
+export const PROGRAM_KIND_LABELS: Record<ProgramKind, Record<Lang, string>> = {
+  demonstration: { fr: "Démonstration", en: "Demonstration", co: "Dimustrazione" },
+  concert: { fr: "Concert", en: "Concert", co: "Cuncertu" },
+  animation: { fr: "Animation", en: "Activity", co: "Animazione" },
+  repas: { fr: "Repas", en: "Meal", co: "Pastu" },
+  ceremonie: { fr: "Cérémonie", en: "Ceremony", co: "Ceremunia" },
 };
 
 export const ZONE_LABELS: Record<ZoneType, Record<Lang, string>> = {
@@ -94,7 +94,7 @@ const orgFr = {
   edit: "Modifier", move: "Déplacer", delete: "Supprimer", confirmDelete: "Supprimer ce stand ?", confirmDeleteZone: "Supprimer cette zone ?",
   yes: "Oui, supprimer", no: "Non, garder", size: "Quelle taille ?", small: "Petite", medium: "Moyenne", large: "Grande",
   photoIntro: "Prenez en photo votre plan papier, puis posez-le sur la carte.", takePhoto: "Prendre une photo", pickImage: "Choisir une image",
-  adjust: "Faites glisser les 3 coins ↖ ↗ ↙ pour poser le plan sur la carte.", transparency: "Transparence", removePhoto: "Retirer la photo",
+  adjust: "Faites glisser les 3 coins pour poser le plan sur la carte.", transparency: "Transparence", removePhoto: "Retirer la photo",
   sumStands: "stands", sumElec: "avec électricité", sumBarnum: "barnums à prêter", sumMeters: "m linéaires",
   resetDemo: "Réinitialiser la démo", confirmResetDemo: "Tout remettre comme au départ ? Stands, zones, photo du plan et inscriptions bénévoles seront effacés.", yesReset: "Oui, tout remettre", demoReset: "Démo remise à zéro ✓", storageFull: "Mémoire pleine : la photo ne sera pas gardée après fermeture.",
   required: "Indiquez un nom.", zoneLabel: "Nom de la zone (facultatif)", dragHint: "Astuce : faites glisser un stand pour le déplacer.",
@@ -129,7 +129,7 @@ const orgEn: OrgDict = {
   edit: "Edit", move: "Move", delete: "Delete", confirmDelete: "Delete this stall?", confirmDeleteZone: "Delete this area?",
   yes: "Yes, delete", no: "No, keep", size: "What size?", small: "Small", medium: "Medium", large: "Large",
   photoIntro: "Take a photo of your paper map, then lay it on the map.", takePhoto: "Take a photo", pickImage: "Choose an image",
-  adjust: "Drag the 3 corners ↖ ↗ ↙ to lay the paper map on the map.", transparency: "Transparency", removePhoto: "Remove photo",
+  adjust: "Drag the 3 corners to lay the paper map on the map.", transparency: "Transparency", removePhoto: "Remove photo",
   sumStands: "stalls", sumElec: "with electricity", sumBarnum: "gazebos to lend", sumMeters: "m frontage",
   resetDemo: "Reset demo", confirmResetDemo: "Reset everything? Stalls, areas, map photo and volunteer sign-ups will be erased.", yesReset: "Yes, reset", demoReset: "Demo reset ✓", storageFull: "Storage full: the photo will not be kept after closing.",
   required: "Please enter a name.", zoneLabel: "Area name (optional)", dragHint: "Tip: drag a stall to move it.",
@@ -163,7 +163,7 @@ const orgCo: OrgDict = {
   edit: "Mudificà", move: "Move", delete: "Caccià", confirmDelete: "Caccià stu bancu ?", confirmDeleteZone: "Caccià sta zona ?",
   yes: "Iè, caccià", no: "Innò, tene", size: "Chì grandezza ?", small: "Chjuca", medium: "Media", large: "Grande",
   photoIntro: "Fate una fotografia di u vostru pianu di carta, è pusatela nant'à a carta.", takePhoto: "Fà una foto", pickImage: "Sceglie una maghjina",
-  adjust: "Fate sculiscià i 3 cantoni ↖ ↗ ↙ per pusà u pianu nant'à a carta.", transparency: "Trasparenza", removePhoto: "Caccià a foto",
+  adjust: "Fate sculiscià i 3 cantoni per pusà u pianu nant'à a carta.", transparency: "Trasparenza", removePhoto: "Caccià a foto",
   sumStands: "banchi", sumElec: "cù elettricità", sumBarnum: "tende da prestà", sumMeters: "m lineari",
   resetDemo: "Rimette a dimustrazione", confirmResetDemo: "Rimette tuttu cum'è à u principiu ? Banchi, zone, foto di u pianu è iscrizzioni di i vuluntarii seranu cancellati.", yesReset: "Iè, rimette tuttu", demoReset: "Dimustrazione rimessa à zeru ✓", storageFull: "Memoria piena : a foto ùn serà micca guardata.",
   required: "Indicate un nome.", zoneLabel: "Nome di a zona (facultativu)", dragHint: "Cunsigliu : fate sculiscià un bancu per movelu.",

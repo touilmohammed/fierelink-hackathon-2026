@@ -36,7 +36,7 @@ describe("messages à partager", () => {
   it("programme : temps forts sans repas ni cérémonies, lien vers l'application", () => {
     expect(highlights(program).map((i) => i.id)).toEqual(["b", "d"]);
     const fr = buildMessage("program", ctx, "fr");
-    expect(fr).toContain("📅 10 et 11 juillet 2027 · 📍 Vezzani et Padula");
+    expect(fr).toContain("10 et 11 juillet 2027 · Vezzani et Padula");
     expect(fr).toContain("• sam. 10h00 — Sciage · Padula");
     expect(fr.endsWith("https://ex.org/#programme")).toBe(true);
     expect(buildMessage("program", ctx, "co")).toContain("• sab. 18h30 — Chants, polyphonies; veillée · Vezzani");

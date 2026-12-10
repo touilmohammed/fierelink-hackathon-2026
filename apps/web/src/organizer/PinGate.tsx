@@ -22,28 +22,31 @@ export function PinGate({ lang, onUnlock }: { lang: Lang; onUnlock: (offline: bo
     setPin("");
     setStatus(r);
   }
-  const press = (d: string) => {
-    if (status === "checking" || pin.length >= LENGTH) return;
-    const next = pin + d;
+  const changePin = (input: string) => {
+    if (status === "checking") return;
+    const next = input.replace(/\D/g, "").slice(0, LENGTH);
+    if (next === pin) return;
     setPin(next);
     setStatus("idle");
     if (next.length === LENGTH) void submit(next);
   };
 
   return (
-    <div className="pin-gate topo">
+    <div className="pin-gate">
       <img className="pin-logo" src="/logo-full.png" alt="FiereLink" width={260} height={201} />
-      <h2>🔒 {t.pinTitle}</h2>
+      <h2>{t.pinTitle}</h2>
       <p>{t.pinIntro}</p>
-      <div className="pin-dots" aria-label={`${pin.length}/${LENGTH}`}>
-        {Array.from({ length: LENGTH }, (_, i) => <span key={i} className={i < pin.length ? "on" : ""} />)}
-      </div>
+      <label className="field pin-field">{t.pinTitle}
+        <input type="password" inputMode="numeric" autoComplete="off" maxLength={LENGTH} value={pin}
+          disabled={status === "checking"} aria-invalid={status === "wrong"}
+          onChange={(event) => changePin(event.target.value)} />
+      </label>
       {status === "wrong" && <p className="error" role="alert">{t.pinWrong}</p>}
       {status === "limited" && <p className="error" role="alert">{t.pinLimited}</p>}
       <div className="pin-pad">
-        {["1", "2", "3", "4", "5", "6", "7", "8", "9"].map((d) => <button key={d} type="button" onClick={() => press(d)}>{d}</button>)}
-        <button type="button" className="pin-erase" aria-label={t.pinErase} onClick={() => setPin((p) => p.slice(0, -1))}>⌫</button>
-        <button type="button" onClick={() => press("0")}>0</button>
+        {["1", "2", "3", "4", "5", "6", "7", "8", "9"].map((d) => <button key={d} type="button" disabled={status === "checking"} onClick={() => changePin(pin + d)}>{d}</button>)}
+        <button type="button" className="pin-erase" aria-label={t.pinErase} disabled={status === "checking"} onClick={() => changePin(pin.slice(0, -1))}>⌫</button>
+        <button type="button" disabled={status === "checking"} onClick={() => changePin(pin + "0")}>0</button>
         <span />
       </div>
     </div>
