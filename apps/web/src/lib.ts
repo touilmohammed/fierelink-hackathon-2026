@@ -1,3 +1,4 @@
+import type { IconName } from "./components/Icon";
 /** Petites fonctions pures de l'interface (testées dans lib.test.ts). */
 import type { Lang, PoiCategory, ZoneType } from "@fierelink/shared";
 
@@ -8,16 +9,16 @@ export const localeOf = (lang: Lang): string => ({ fr: "fr-FR", co: "fr-FR", en:
 export const hourOf = (hhmm: string, lang: Lang): string => (lang === "en" || lang === "it" ? hhmm : hhmm.replace(":", "h"));
 
 /** Code météo WMO (Open-Meteo) → pictogramme et libellé. */
-export function weatherInfo(code: number | null, lang: Lang): { icon: string; text: string } {
+export function weatherInfo(code: number | null, lang: Lang): { icon: IconName; text: string } {
   const t = (fr: string, en: string, co: string, it: string) => ({ fr, en, co, it })[lang];
-  if (code === null) return { icon: "❔", text: "—" };
-  if (code === 0) return { icon: "☀️", text: t("Ensoleillé", "Sunny", "Sulana", "Soleggiato") };
-  if (code <= 3) return { icon: "⛅", text: t("Éclaircies", "Partly cloudy", "Nuvulosu à parte", "Parzialmente nuvoloso") };
-  if (code <= 48) return { icon: "🌫️", text: t("Brouillard", "Fog", "Nebbia", "Nebbia") };
-  if (code <= 57) return { icon: "🌦️", text: t("Bruine", "Drizzle", "Stizzicaghja", "Pioviggine") };
-  if (code <= 67 || (code >= 80 && code <= 82)) return { icon: "🌧️", text: t("Pluie", "Rain", "Acqua", "Pioggia") };
-  if (code <= 77 || code === 85 || code === 86) return { icon: "❄️", text: t("Neige", "Snow", "Neve", "Neve") };
-  return { icon: "⛈️", text: t("Orage", "Storm", "Timpesta", "Temporale") };
+  if (code === null) return { icon: "unknown", text: "—" };
+  if (code === 0) return { icon: "sun", text: t("Ensoleillé", "Sunny", "Sulana", "Soleggiato") };
+  if (code <= 3) return { icon: "cloud", text: t("Éclaircies", "Partly cloudy", "Nuvulosu à parte", "Parzialmente nuvoloso") };
+  if (code <= 48) return { icon: "fog", text: t("Brouillard", "Fog", "Nebbia", "Nebbia") };
+  if (code <= 57) return { icon: "rain", text: t("Bruine", "Drizzle", "Stizzicaghja", "Pioviggine") };
+  if (code <= 67 || (code >= 80 && code <= 82)) return { icon: "rain", text: t("Pluie", "Rain", "Acqua", "Pioggia") };
+  if (code <= 77 || code === 85 || code === 86) return { icon: "snow", text: t("Neige", "Snow", "Neve", "Neve") };
+  return { icon: "storm", text: t("Orage", "Storm", "Timpesta", "Temporale") };
 }
 
 /** 850 → "850 m", 2345 → "2,3 km" */
@@ -39,10 +40,6 @@ export function shortSlot(slot: string | null): string {
   if (!slot) return "";
   const parts = slot.split("/").map((s) => s.trim()).filter(Boolean);
   return parts.length > 1 ? `${parts[0]}-${parts[parts.length - 1]}` : parts[0];
-}
-
-export function directionsUrl(p: { lat: number; lng: number }): string {
-  return `https://www.openstreetmap.org/directions?to=${p.lat}%2C${p.lng}#map=17/${p.lat}/${p.lng}`;
 }
 
 export const POI_COLORS: Record<PoiCategory, string> = {

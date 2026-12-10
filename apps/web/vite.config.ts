@@ -11,10 +11,10 @@ export default defineConfig({
       manifest: {
         name: "FiereLink",
         short_name: "FiereLink",
-        description: "Programme, plan des stands et bonnes adresses des foires de Corse",
+        description: "Programme, plan des stands et points d'intérêt des foires de Corse",
         lang: "fr",
-        theme_color: "#111318",
-        background_color: "#111318",
+        theme_color: "#304b3b",
+        background_color: "#f6f7f5",
         display: "standalone",
         start_url: "/",
         icons: [
@@ -24,7 +24,7 @@ export default defineConfig({
         ],
       },
       workbox: {
-        // Hors-ligne léger : on consulte sans réseau, on modifie seulement en ligne.
+        // Cache borné des services publics consultés.
         runtimeCaching: [
           {
             urlPattern: ({ url }) => url.pathname.startsWith("/api/geo/"),

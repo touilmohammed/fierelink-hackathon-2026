@@ -12,7 +12,7 @@ export default async function ({ base, newPage, clickText, shot, wait }) {
 
   // Formulaire incomplet : refusé
   await page.click("button[type=submit]");
-  await page.waitForSelector(".error-box");
+  await page.waitForSelector(".volunteer-form .error");
 
   await page.type("#vol-lastname", "Santoni");
   await page.type("#vol-firstname", "Ghjulia");
@@ -43,7 +43,7 @@ export default async function ({ base, newPage, clickText, shot, wait }) {
     return (await res.json()).volunteers.length;
   });
   assert.equal(await roster(), 1);
-  await clickText(page, "Organiser"); // changer seulement le #fragment ne recharge pas l'onglet : on passe par le bouton
+  await clickText(page, "Espace pro"); // changer seulement le #fragment ne recharge pas l'onglet : on passe par le bouton
   await page.waitForSelector(".org-shell .hero"); // le centre de contrôle s'ouvre sur le tableau de bord
   await clickText(page, "Carte", ".side-nav button");
   await page.waitForSelector(".org-panel");

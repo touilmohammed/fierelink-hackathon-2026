@@ -37,7 +37,8 @@ export default async function ({ base, newPage, clickText, shot, wait, fetchAs }
   await clickText(vol, "EN", ".langs button");
   assert.equal(await vol.$eval(".volunteer-form h2", (e) => e.textContent), "Become a volunteer");
   await clickText(vol, "Submit my registration");
-  assert.match(await vol.$eval(".error-box", (e) => e.textContent), /Check your details/);
+  await vol.waitForSelector(".volunteer-form .error");
+  assert.match(await vol.$eval(".volunteer-form .error", (e) => e.textContent), /Enter between 2 and 80 characters/);
   await vol.type("#vol-lastname", "Santoni");
   await vol.type("#vol-firstname", "Maria");
   await vol.type("#vol-age", "31");
@@ -81,7 +82,7 @@ export default async function ({ base, newPage, clickText, shot, wait, fetchAs }
   await clickText(lan, "Copier");
   await lan.waitForSelector(".toast");
   assert.equal(await lan.$eval(".toast", (e) => e.textContent), "Copié ✓");
-  assert.match(await lan.evaluate(() => window.__execCopy), /^🌲 Festa di u Legnu/);
+  assert.match(await lan.evaluate(() => window.__execCopy), /^Festa di u Legnu/);
   await clickText(lan, "Carte", ".side-nav button");
   await clickText(lan, "Réinitialiser la démo");
   await clickText(lan, "Oui, tout remettre");

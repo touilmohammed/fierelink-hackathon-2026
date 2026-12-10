@@ -2,16 +2,16 @@
  * Textes de l'interface carte (M3). Provisoire : à fusionner dans l'i18n globale du bloc D.
  * Les textes corses (co) et italiens (it) sont à faire relire par un locuteur avant la démo.
  */
-import type { AccessKind, Lang, PoiCategory, ZoneType, ProgramKind } from "@fierelink/shared";
+import type { Lang, ZoneType, ProgramKind } from "@fierelink/shared";
 
 const fr = {
   plan: "Plan", around: "Autour", weather: "Météo", all: "Tout",
   offline: "Hors ligne : vous consultez la dernière version enregistrée.",
-  slot: "Emplacement", demonstration: "Démonstration", call: "Appeler", directions: "Itinéraire", website: "Site web",
-  loading: "Chargement…", unavailable: "Informations indisponibles pour le moment.", noNearby: "Aucune adresse recensée à moins de 10 km.",
+  slot: "Emplacement", demonstration: "Démonstration", call: "Appeler",
+  loading: "Chargement…", unavailable: "Informations indisponibles pour le moment.",
   forecast: "Prévisions", climate: "Pas encore de prévision : voici le temps aux mêmes dates l'an dernier.",
-  close: "Fermer", partner: "Partenaire", showOnMap: "Voir sur la carte", nearby: "Bonnes adresses autour de la foire",
-  stands: "stands", rules: "Bon à savoir", measured: "relevé", gettingThere: "Venir à la foire", plannedParking: "Parking de la foire",
+  close: "Fermer", partner: "Partenaire", showOnMap: "Voir sur la carte",
+  stands: "stands", rules: "Bon à savoir", measured: "relevé",
   searchPh: "Chercher un stand (fromage, 35…)", noResult: "Aucun stand trouvé.",
   program: "Programme", happeningNow: "En ce moment", upNext: "À suivre", seeOnMap: "Voir sur le plan", noProgram: "Pas encore de programme pour ce jour.", addToCalendar: "Agenda", addAllToCalendar: "Tout le programme dans mon agenda", myPass: "Mon inscription", volunteerCta: "Bénévole",
 };
@@ -20,11 +20,11 @@ type Dict = typeof fr;
 const en: Dict = {
   plan: "Map", around: "Nearby", weather: "Weather", all: "All",
   offline: "Offline: you are viewing the last saved version.",
-  slot: "Pitch", demonstration: "Demonstration", call: "Call", directions: "Directions", website: "Website",
-  loading: "Loading…", unavailable: "Information unavailable right now.", noNearby: "No places listed within 10 km.",
+  slot: "Pitch", demonstration: "Demonstration", call: "Call",
+  loading: "Loading…", unavailable: "Information unavailable right now.",
   forecast: "Forecast", climate: "No forecast yet: here is the weather on the same dates last year.",
-  close: "Close", partner: "Partner", showOnMap: "Show on map", nearby: "Good places around the fair",
-  stands: "stands", rules: "Good to know", measured: "recorded", gettingThere: "Getting to the fair", plannedParking: "Fair car park",
+  close: "Close", partner: "Partner", showOnMap: "Show on map",
+  stands: "stands", rules: "Good to know", measured: "recorded",
   searchPh: "Find a stall (cheese, 35…)", noResult: "No stall found.",
   program: "Programme", happeningNow: "Happening now", upNext: "Up next", seeOnMap: "See on the map", noProgram: "No programme for this day yet.", addToCalendar: "Calendar", addAllToCalendar: "Add the whole programme to my calendar", myPass: "My registration", volunteerCta: "Volunteer",
 };
@@ -32,11 +32,11 @@ const en: Dict = {
 const co: Dict = {
   plan: "Pianu", around: "Intornu", weather: "Tempu", all: "Tuttu",
   offline: "Senza reta : fighjate l'ultima versione arregistrata.",
-  slot: "Piazza", demonstration: "Dimustrazione", call: "Chjamà", directions: "Itinerariu", website: "Situ web",
-  loading: "Caricamentu…", unavailable: "Infurmazioni micca dispunibule per avà.", noNearby: "Nisun indirizzu arregistratu à menu di 10 km.",
+  slot: "Piazza", demonstration: "Dimustrazione", call: "Chjamà",
+  loading: "Caricamentu…", unavailable: "Infurmazioni micca dispunibule per avà.",
   forecast: "Privisioni", climate: "Ancu nisuna privisione : eccu u tempu à e listesse date l'annu scorsu.",
-  close: "Chjode", partner: "Partenariu", showOnMap: "Vede nant'à a carta", nearby: "Bone indirizze intornu à a fiera",
-  stands: "banchi", rules: "Bonu à sapè", measured: "rilevatu", gettingThere: "Vene à a fiera", plannedParking: "Parcheghju di a fiera",
+  close: "Chjode", partner: "Partenariu", showOnMap: "Vede nant'à a carta",
+  stands: "banchi", rules: "Bonu à sapè", measured: "rilevatu",
   searchPh: "Circà un bancu (casgiu, 35…)", noResult: "Nisun bancu trovu.",
   program: "Prugramma", happeningNow: "Avà", upNext: "Dopu", seeOnMap: "Vede nant'à u pianu", noProgram: "Ancu nisun prugramma per stu ghjornu.", addToCalendar: "Agenda", addAllToCalendar: "Tuttu u prugramma in a mo agenda", myPass: "A mo iscrizzione", volunteerCta: "Vuluntariu",
 };
@@ -44,35 +44,16 @@ const co: Dict = {
 const it: Dict = {
   plan: "Pianta", around: "Dintorni", weather: "Meteo", all: "Tutto",
   offline: "Offline: stai consultando l'ultima versione salvata.",
-  slot: "Posto", demonstration: "Dimostrazione", call: "Chiama", directions: "Indicazioni", website: "Sito web",
-  loading: "Caricamento…", unavailable: "Informazioni non disponibili al momento.", noNearby: "Nessun indirizzo censito entro 10 km.",
+  slot: "Posto", demonstration: "Dimostrazione", call: "Chiama",
+  loading: "Caricamento…", unavailable: "Informazioni non disponibili al momento.",
   forecast: "Previsioni", climate: "Ancora nessuna previsione: ecco il tempo nelle stesse date dell'anno scorso.",
-  close: "Chiudi", partner: "Partner", showOnMap: "Vedi sulla mappa", nearby: "Buoni indirizzi intorno alla fiera",
-  stands: "banchi", rules: "Buono a sapersi", measured: "rilevato", gettingThere: "Come arrivare alla fiera", plannedParking: "Parcheggio della fiera",
+  close: "Chiudi", partner: "Partner", showOnMap: "Vedi sulla mappa",
+  stands: "banchi", rules: "Buono a sapersi", measured: "rilevato",
   searchPh: "Cerca un banco (formaggio, 35…)", noResult: "Nessun banco trovato.",
   program: "Programma", happeningNow: "In questo momento", upNext: "A seguire", seeOnMap: "Vedi sulla pianta", noProgram: "Ancora nessun programma per questo giorno.", addToCalendar: "Calendario", addAllToCalendar: "Tutto il programma nel mio calendario", myPass: "La mia iscrizione", volunteerCta: "Volontario",
 };
 
 export const STRINGS: Record<Lang, Dict> = { fr, en, co, it };
-
-export const POI_LABELS: Record<PoiCategory, Record<Lang, string>> = {
-  hebergement: { fr: "Hébergement", en: "Accommodation", co: "Alloghju", it: "Alloggi" },
-  restauration: { fr: "Restauration", en: "Food & drinks", co: "Manghjà", it: "Ristorazione" },
-  activite: { fr: "À voir, à faire", en: "Things to do", co: "Da vede, da fà", it: "Da vedere, da fare" },
-  producteur: { fr: "Producteurs", en: "Producers", co: "Pruduttori", it: "Produttori" },
-  service: { fr: "Services", en: "Services", co: "Servizii", it: "Servizi" },
-};
-
-export const ACCESS_LABELS: Record<AccessKind, Record<Lang, string>> = {
-  parking: { fr: "Parking", en: "Car park", co: "Parcheghju", it: "Parcheggio" },
-  bus_stop: { fr: "Arrêt de bus", en: "Bus stop", co: "Fermata di bus", it: "Fermata del bus" },
-  train_station: { fr: "Gare", en: "Train station", co: "Gara", it: "Stazione" },
-  toilets: { fr: "Toilettes", en: "Toilets", co: "Toilette", it: "Bagni" },
-  defibrillator: { fr: "Défibrillateur", en: "Defibrillator", co: "Defibrillatore", it: "Defibrillatore" },
-  drinking_water: { fr: "Fontaine", en: "Drinking water", co: "Funtana", it: "Fontana" },
-  pharmacy: { fr: "Pharmacie", en: "Pharmacy", co: "Farmacia", it: "Farmacia" },
-  fuel: { fr: "Carburant", en: "Fuel", co: "Carburante", it: "Carburante" },
-};
 
 export const PROGRAM_KIND_LABELS: Record<ProgramKind, { icon: string } & Record<Lang, string>> = {
   demonstration: { icon: "🪚", fr: "Démonstration", en: "Demonstration", co: "Dimustrazione", it: "Dimostrazione" },
@@ -106,7 +87,7 @@ const orgFr = {
   edit: "Modifier", move: "Déplacer", delete: "Supprimer", confirmDelete: "Supprimer ce stand ?", confirmDeleteZone: "Supprimer cette zone ?",
   yes: "Oui, supprimer", no: "Non, garder", size: "Quelle taille ?", small: "Petite", medium: "Moyenne", large: "Grande",
   photoIntro: "Prenez en photo votre plan papier, puis posez-le sur la carte.", takePhoto: "Prendre une photo", pickImage: "Choisir une image",
-  adjust: "Faites glisser les 3 coins ↖ ↗ ↙ pour poser le plan sur la carte.", transparency: "Transparence", removePhoto: "Retirer la photo",
+  adjust: "Faites glisser les 3 coins pour poser le plan sur la carte.", transparency: "Transparence", removePhoto: "Retirer la photo",
   sumStands: "stands", sumElec: "avec électricité", sumBarnum: "barnums à prêter", sumMeters: "m linéaires",
   resetDemo: "Réinitialiser la démo", confirmResetDemo: "Tout remettre comme au départ ? Stands, zones, photo du plan et inscriptions bénévoles seront effacés.", yesReset: "Oui, tout remettre", demoReset: "Démo remise à zéro ✓", storageFull: "Mémoire pleine : la photo ne sera pas gardée après fermeture.", syncPending: "Modifications gardées sur cet appareil : elles seront partagées au retour du réseau.",
   required: "Indiquez un nom.", zoneLabel: "Nom de la zone (facultatif)", dragHint: "Astuce : faites glisser un stand pour le déplacer.",
@@ -126,7 +107,7 @@ const orgFr = {
   noShifts: "Aucun poste de bénévole sur ce site.", printVolunteers: "Bénévoles", printSlot: "Créneau", printPost: "Poste", freeSpot: "place libre", exportPlanning: "Planning (Excel)",
   communicate: "Communiquer", msgKind: "Quel message ?", msgProgram: "Programme", msgVolunteers: "Appel aux bénévoles", msgExhibitors: "Appel aux exposants",
   msgLang: "Langue du message", msgHint: "Vous pouvez modifier le texte avant de l'envoyer.", copy: "Copier", copied: "Copié ✓", copyFailed: "Copie impossible : sélectionnez le texte à la main.",
-  poster: "Affiche A4", icsExport: "Agenda (.ics)", posterScan: "Scannez : programme, plan des stands et bonnes adresses sur votre téléphone, même sans réseau.", posterProgram: "Au programme",
+  poster: "Affiche A4", icsExport: "Agenda (.ics)", posterScan: "Scannez : programme, plan des stands et points d'intérêt sur la carte, même sans réseau.", posterProgram: "Au programme",
 };
 type OrgDict = typeof orgFr;
 
@@ -141,7 +122,7 @@ const orgEn: OrgDict = {
   edit: "Edit", move: "Move", delete: "Delete", confirmDelete: "Delete this stall?", confirmDeleteZone: "Delete this area?",
   yes: "Yes, delete", no: "No, keep", size: "What size?", small: "Small", medium: "Medium", large: "Large",
   photoIntro: "Take a photo of your paper map, then lay it on the map.", takePhoto: "Take a photo", pickImage: "Choose an image",
-  adjust: "Drag the 3 corners ↖ ↗ ↙ to lay the paper map on the map.", transparency: "Transparency", removePhoto: "Remove photo",
+  adjust: "Drag the 3 corners to lay the paper map on the map.", transparency: "Transparency", removePhoto: "Remove photo",
   sumStands: "stalls", sumElec: "with electricity", sumBarnum: "gazebos to lend", sumMeters: "m frontage",
   resetDemo: "Reset demo", confirmResetDemo: "Reset everything? Stalls, areas, map photo and volunteer sign-ups will be erased.", yesReset: "Yes, reset", demoReset: "Demo reset ✓", storageFull: "Storage full: the photo will not be kept after closing.", syncPending: "Changes kept on this device: they will be shared once back online.",
   required: "Please enter a name.", zoneLabel: "Area name (optional)", dragHint: "Tip: drag a stall to move it.",
@@ -161,7 +142,7 @@ const orgEn: OrgDict = {
   noShifts: "No volunteer posts on this site.", printVolunteers: "Volunteers", printSlot: "Time slot", printPost: "Post", freeSpot: "free spot", exportPlanning: "Schedule (Excel)",
   communicate: "Communicate", msgKind: "Which message?", msgProgram: "Programme", msgVolunteers: "Call for volunteers", msgExhibitors: "Call for exhibitors",
   msgLang: "Message language", msgHint: "You can edit the text before sending it.", copy: "Copy", copied: "Copied ✓", copyFailed: "Copy failed: select the text by hand.",
-  poster: "A4 poster", icsExport: "Calendar (.ics)", posterScan: "Scan: programme, stall map and local tips on your phone, even without signal.", posterProgram: "Programme",
+  poster: "A4 poster", icsExport: "Calendar (.ics)", posterScan: "Scan: programme, stall map and points of interest on the map, even without signal.", posterProgram: "Programme",
 };
 
 const orgCo: OrgDict = {
@@ -175,7 +156,7 @@ const orgCo: OrgDict = {
   edit: "Mudificà", move: "Move", delete: "Caccià", confirmDelete: "Caccià stu bancu ?", confirmDeleteZone: "Caccià sta zona ?",
   yes: "Iè, caccià", no: "Innò, tene", size: "Chì grandezza ?", small: "Chjuca", medium: "Media", large: "Grande",
   photoIntro: "Fate una fotografia di u vostru pianu di carta, è pusatela nant'à a carta.", takePhoto: "Fà una foto", pickImage: "Sceglie una maghjina",
-  adjust: "Fate sculiscià i 3 cantoni ↖ ↗ ↙ per pusà u pianu nant'à a carta.", transparency: "Trasparenza", removePhoto: "Caccià a foto",
+  adjust: "Fate sculiscià i 3 cantoni per pusà u pianu nant'à a carta.", transparency: "Trasparenza", removePhoto: "Caccià a foto",
   sumStands: "banchi", sumElec: "cù elettricità", sumBarnum: "tende da prestà", sumMeters: "m lineari",
   resetDemo: "Rimette a dimustrazione", confirmResetDemo: "Rimette tuttu cum'è à u principiu ? Banchi, zone, foto di u pianu è iscrizzioni di i vuluntarii seranu cancellati.", yesReset: "Iè, rimette tuttu", demoReset: "Dimustrazione rimessa à zeru ✓", storageFull: "Memoria piena : a foto ùn serà micca guardata.", syncPending: "Mudificazioni guardate nant'à st'apparechju : seranu sparte à u ritornu di a reta.",
   required: "Indicate un nome.", zoneLabel: "Nome di a zona (facultativu)", dragHint: "Cunsigliu : fate sculiscià un bancu per movelu.",

@@ -25,8 +25,8 @@ export default async function ({ base, newPage, clickText, shot, wait }) {
   await clickText(page, "Communiquer");
   await page.waitForSelector("textarea.message");
   let msg = await text();
-  assert.match(msg, /^🌲 Festa di u Legnu/);
-  assert.match(msg, /📅 10 et 11 juillet 2027/);
+  assert.match(msg, /^Festa di u Legnu/);
+  assert.match(msg, /10 et 11 juillet 2027/);
   assert.match(msg, /Au programme :\n• sam\. 10h00 — Sciage à la gruminette · Forêt de Padula \(Noceta\)/);
   assert.ok(msg.endsWith(`${base}/#programme`), "lien vers le programme");
 

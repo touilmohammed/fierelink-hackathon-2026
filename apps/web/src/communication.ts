@@ -73,12 +73,12 @@ export function buildMessage(kind: MessageKind, c: CommContext, lang: Lang): str
     const lines = highlights(c.program).map((i) => `• ${weekday(i.start, lang)} ${hour(i.start, lang)} — ${i.title} · ${siteName(i.siteId)}`);
     const head = { fr: "Au programme :", en: "On the programme:", co: "À u prugramma :", it: "In programma:" }[lang];
     const tail = {
-      fr: "Et bien plus : programme complet, plan des stands et bonnes adresses sur votre téléphone, même sans réseau 👉",
-      en: "And much more: full programme, stall map and local tips on your phone, even without signal 👉",
-      co: "È assai di più : prugramma sanu, pianu di i banchi è boni indirizzi nant'à u telefuninu, ancu senza reta 👉",
-      it: "E molto altro: programma completo, pianta dei banchi e buoni indirizzi sul telefono, anche senza rete 👉",
+      fr: "Et bien plus : programme complet, plan des stands et points d'intérêt sur la carte, même sans réseau 👉",
+      en: "And much more: full programme, stall map and points of interest on the map, even without signal 👉",
+      co: "È assai di più : prugramma sanu, pianu di i banchi è punti d'interessu nant'à a carta, ancu senza reta 👉",
+      it: "E molto altro: programma completo, pianta dei banchi e punti di interesse sulla mappa, anche senza rete 👉",
     }[lang];
-    return [`🌲 ${c.fairName}`, `📅 ${dates} · 📍 ${where}`, "", ...(lines.length ? [head, ...lines, ""] : []), `${tail} ${c.appUrl}`].join("\n");
+    return [`${c.fairName}`, `${dates} · ${where}`, "", ...(lines.length ? [head, ...lines, ""] : []), `${tail} ${c.appUrl}`].join("\n");
   }
 
   if (kind === "volunteers") {

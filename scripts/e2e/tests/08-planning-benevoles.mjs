@@ -30,7 +30,7 @@ export default async function ({ base, newPage, clickText, shot, wait }) {
   // Liste de vérification : places à pourvoir + bouton Partager
   await clickText(page, "Sécurité, accès et météo");
   const check = await page.$$eval(".checks li", (li) => li.map((l) => l.textContent).find((t) => t.includes("bénévoles à pourvoir")));
-  assert.match(check, /^⚠️ 12 places de bénévoles à pourvoir sur ce site \(le plus urgent : .+\)/);
+  assert.match(check, /12 places de bénévoles à pourvoir sur ce site \(le plus urgent : .+\)/);
   await clickText(page, "Partager", ".checks button");
   await page.waitForFunction(() => window.__copied);
   assert.match(await page.evaluate(() => window.__copied), new RegExp(`${base}/join/${FAIR}$`));
@@ -40,18 +40,19 @@ export default async function ({ base, newPage, clickText, shot, wait }) {
   await page.waitForSelector(".planning-row");
   assert.equal(await page.$$eval(".planning-row", (r) => r.length), 4, "4 postes à Vezzani");
   await shot(page, "planning");
+  await clickText(page, "Équipe", ".side-nav button");
 
   // Liste des inscrits : nom, téléphone, disponibilités, Appeler / WhatsApp
-  await page.waitForFunction(() => document.querySelector(".volunteer-roster article"));
-  const card = await page.$eval(".volunteer-roster article", (a) => ({
-    text: a.textContent,
-    links: [...a.querySelectorAll("a")].map((l) => l.getAttribute("href")),
+  await page.waitForFunction(() => document.querySelector(".volunteer-roster tbody tr"));
+  const card = await page.$eval(".volunteer-roster tbody tr", (row) => ({
+    text: row.textContent,
+    links: [...row.querySelectorAll("a")].map((l) => l.getAttribute("href")),
   }));
   assert.match(card.text, /Lucia Santoni/);
   assert.match(card.text, /06 12 34 56 78/);
   assert.match(card.text, /Samedi matin/);
   assert.deepEqual(card.links, ["tel:0612345678", "https://wa.me/33612345678"]);
-  assert.match(await page.$eval(".volunteer-roster h3", (e) => e.textContent), /\(1\)/);
+  assert.match(await page.$eval(".volunteer-roster h2", (e) => e.textContent), /\(1\)/);
   await page.evaluate(() => document.querySelector(".volunteer-roster").scrollIntoView());
   await shot(page, "inscrits");
 
@@ -92,6 +93,6 @@ export default async function ({ base, newPage, clickText, shot, wait }) {
   await clickText(page, "Oui, tout remettre");
   await page.waitForFunction(() => [...document.querySelectorAll(".org-panel button")].some((b) => b.textContent.includes("Bénévoles (5/17)")));
   await clickText(page, "Équipe", ".side-nav button");
-  await page.waitForFunction(() => /\(0\)/.test(document.querySelector(".volunteer-roster h3")?.textContent ?? ""));
+  await page.waitForFunction(() => /\(0\)/.test(document.querySelector(".volunteer-roster h2")?.textContent ?? ""));
   return "inscription → liste des inscrits (Appeler / WhatsApp), checklist + partage, Excel, impression, remise à zéro";
 }

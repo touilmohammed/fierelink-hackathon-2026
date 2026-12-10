@@ -37,7 +37,7 @@ export function StandSearch({ stands, categories, sites, siteId, lang, onPick }:
                   <span className="slot" style={{ background: cat?.color }}>{shortSlot(s.slot) || "•"}</span>
                   <span>
                     <strong>{s.name}</strong>
-                    <small>{cat ? label(cat.labels, lang) : ""}{s.siteId !== siteId ? ` · 📍 ${siteName(s.siteId)}` : ""}</small>
+                    <small>{cat ? label(cat.labels, lang) : ""}{s.siteId !== siteId ? ` · ${siteName(s.siteId)}` : ""}</small>
                   </span>
                 </button>
               </li>

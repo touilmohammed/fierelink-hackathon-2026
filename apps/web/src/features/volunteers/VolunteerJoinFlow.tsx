@@ -1,41 +1,26 @@
 /**
  * Inscription bénévole : collecte les coordonnées et disponibilités, puis confirme l'envoi.
  */
-import { LANGS, type Lang, type VolunteerRegistration, type VolunteerRegistrationInput } from "@fierelink/shared";
+import { type Lang, type VolunteerRegistration, type VolunteerRegistrationInput } from "@fierelink/shared";
 import { useMemo, useState } from "react";
+import { LanguageSelector } from "../../components/LanguageSelector";
+import { ConfirmDialog } from "../../components/ConfirmDialog";
+import { fairDates } from "../../communication";
+import { ORG } from "../../i18n";
+import { UI } from "../../uiI18n";
 import { api } from "../../api";
 import { demoKeyForVolunteerFair, loadDemoFair } from "../../demoFair";
 import { useOnline } from "../../hooks";
 import { VOL, slotLabel, volunteerError } from "./i18n";
 import { Step1ProfileForm } from "./Step1ProfileForm";
 
-export const VOLUNTEER_REGISTRATION_STORAGE_KEY = "fierelink_volunteer_registration";
+import { clearSavedRegistration, loadSavedRegistration, saveRegistration } from "./registration";
 
 interface Props {
   fairId: string;
   onBackToFair: (siteId?: string) => void;
   lang: Lang;
   onLang: (lang: Lang) => void;
-}
-
-function loadSavedRegistration(fairId: string): VolunteerRegistration | null {
-  try {
-    const raw = localStorage.getItem(VOLUNTEER_REGISTRATION_STORAGE_KEY);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw) as VolunteerRegistration;
-    if (parsed?.fairId !== fairId || !parsed.firstName || !parsed.lastName || !parsed.phone) return null;
-    return parsed;
-  } catch {
-    return null;
-  }
-}
-
-function saveRegistration(registration: VolunteerRegistration): void {
-  try {
-    localStorage.setItem(VOLUNTEER_REGISTRATION_STORAGE_KEY, JSON.stringify(registration));
-  } catch {
-    // Stockage plein ou bloqué.
-  }
 }
 
 export function VolunteerJoinFlow({ fairId, onBackToFair, lang, onLang }: Props) {
@@ -45,6 +30,7 @@ export function VolunteerJoinFlow({ fairId, onBackToFair, lang, onLang }: Props)
   const [saved, setSaved] = useState<VolunteerRegistration | null>(() => loadSavedRegistration(fairId));
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [confirmReset, setConfirmReset] = useState(false);
 
   const handleSubmit = async (input: VolunteerRegistrationInput) => {
     setError(null);
@@ -61,47 +47,42 @@ export function VolunteerJoinFlow({ fairId, onBackToFair, lang, onLang }: Props)
   };
 
   const handleReset = () => {
-    try {
-      localStorage.removeItem(VOLUNTEER_REGISTRATION_STORAGE_KEY);
-    } catch {
-      // Le formulaire reste utilisable si le stockage local est indisponible.
-    }
+    clearSavedRegistration();
     setSaved(null);
+    setConfirmReset(false);
     setError(null);
   };
 
   return (
-    <div className="app">
-      <header className="top topo">
+    <div className="app volunteer-layout">
+      <header className="top">
         <div className="brand">
           <img src="/emblem.png" alt="FiereLink" width={44} height={44} />
           <div>
             <h1>{t.title}</h1>
-            <p className="muted small">{fair.name} · {fair.sites.map((site) => site.name.split(" — ")[0].split(" (")[0]).join(" & ")}</p>
+            <p className="muted small">{fair.name} · {fairDates(fair.startDate, fair.endDate, lang)}</p>
           </div>
         </div>
         <div className="top-actions">
           <button type="button" className="back-btn" onClick={() => onBackToFair()}>{t.back}</button>
-          <div className="langs" role="group" aria-label="Langue">
-            {LANGS.map((language) => (
-              <button key={language} type="button" className={language === lang ? "on" : ""} onClick={() => onLang(language)}>
-                {language.toUpperCase()}
-              </button>
-            ))}
-          </div>
+          <LanguageSelector lang={lang} onLang={onLang} />
         </div>
       </header>
 
       {!online && <div className="offline" role="status">{t.offline}</div>}
 
       <main className="volunteer-scroll">
+        <ol className="step-bar" aria-label={t.title}>
+          <li className={`step-pill ${saved ? "done" : "on"}`} aria-current={saved ? undefined : "step"}>{UI[lang].registration}</li>
+          <li className={`step-pill ${saved ? "on" : ""}`} aria-current={saved ? "step" : undefined}>{UI[lang].confirmation}</li>
+        </ol>
         {saved ? (
           <div className="volunteer-form">
-            <article className="card pass-card" style={{ margin: 0 }}>
+            <article className="pass-card">
               <div className="pass-banner">
                 <div>
                   <div className="muted small">{t.saved}</div>
-                  <h2 style={{ margin: "0.15rem 0 0" }}>{saved.firstName} {saved.lastName}</h2>
+                  <h2>{saved.firstName} {saved.lastName}</h2>
                 </div>
                 <span className="score-badge">{t.confirmed}</span>
               </div>
@@ -126,13 +107,16 @@ export function VolunteerJoinFlow({ fairId, onBackToFair, lang, onLang }: Props)
               </button>
             </article>
 
-            <button type="button" className="btn-ghost" onClick={handleReset}>{t.edit}</button>
+            <button type="button" className="btn-ghost" onClick={() => setConfirmReset(true)}>{t.edit}</button>
+            {confirmReset && <ConfirmDialog title={t.edit} detail={t.resetHelp} cancelLabel={ORG[lang].no} confirmLabel={ORG[lang].yes}
+              onCancel={() => setConfirmReset(false)} onConfirm={handleReset} />}
           </div>
         ) : (
           <Step1ProfileForm
             fairId={fairId}
             lang={lang}
             submitting={loading}
+            online={online}
             serverError={error}
             onSubmit={handleSubmit}
           />
