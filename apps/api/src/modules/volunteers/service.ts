@@ -67,6 +67,17 @@ function buildMatchReason(
   return `${clauses.slice(0, -1).join(", ")} et ${clauses[clauses.length - 1]}.`;
 }
 
+/**
+ * Points d'urgence (0 à 35) = 35 × places restantes / places totales, arrondi au plus proche (0,5 vers le haut).
+ * Calcul en entiers : identique au service Python (urgency_points dans main.py). Les arrondis flottants
+ * divergeaient (Python arrondit 24,5 à 24, JavaScript à 25).
+ */
+export function urgencyPoints(spotsRemaining: number, spotsTotal: number): number {
+  if (spotsTotal <= 0) return 0;
+  const remaining = Math.min(spotsTotal, Math.max(0, spotsRemaining));
+  return Math.floor((70 * remaining + spotsTotal) / (2 * spotsTotal));
+}
+
 /** Calcul de fallback en TypeScript utilisant exactement les mêmes règles que services/matching/main.py. */
 export function computeTopMatchesFallback(
   profile: Pick<VolunteerProfileInput, "skills" | "availabilities" | "interests" | "languages">,
@@ -93,8 +104,7 @@ export function computeTopMatchesFallback(
     if (hasSkill) score += 45;
 
     // 3. Urgence du poste (jusqu'à +35 pts)
-    const ratio = shift.spotsTotal > 0 ? Math.min(1, Math.max(0, shift.spotsRemaining / shift.spotsTotal)) : 0;
-    const urgencyPts = Math.round(35 * ratio);
+    const urgencyPts = urgencyPoints(shift.spotsRemaining, shift.spotsTotal);
     score += urgencyPts;
 
     // 4. Affinité / Langues (+20 pts)

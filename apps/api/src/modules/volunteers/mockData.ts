@@ -21,6 +21,13 @@ export function createVolunteerStore(): VolunteerStore {
   };
 }
 
+/** Remet la démo à zéro : inscriptions, affectations et places restantes reviennent à l'état du seed. */
+export function resetVolunteerStore(store: VolunteerStore): void {
+  store.volunteersByToken.clear();
+  store.assignmentsByVolunteerId.clear();
+  store.shiftsByFair.clear();
+}
+
 /** Retourne les créneaux d'une foire (clone les créneaux démo Festa di u Legnu si inconnue). */
 export function getOrInitFairShifts(store: VolunteerStore, fairId: string): Shift[] {
   const existing = store.shiftsByFair.get(fairId);

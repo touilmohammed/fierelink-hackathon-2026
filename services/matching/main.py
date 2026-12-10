@@ -117,6 +117,18 @@ def _build_match_reason(
     return f"{', '.join(clauses[:-1])} et {clauses[-1]}."
 
 
+def urgency_points(spots_remaining: int, spots_total: int) -> int:
+    """Points d'urgence (0 à 35) = 35 × restantes / totales, arrondi au plus proche (0,5 vers le haut).
+
+    Calcul en entiers, identique au repli TypeScript (urgencyPoints dans apps/api) : round() de Python
+    arrondit 24,5 à 24 (arrondi bancaire) alors que Math.round de JavaScript donne 25.
+    """
+    if spots_total <= 0:
+        return 0
+    remaining = min(spots_total, max(0, spots_remaining))
+    return (70 * remaining + spots_total) // (2 * spots_total)
+
+
 def score_shift(profile: VolunteerProfileInput, shift: ShiftInput) -> ShiftMatchItem | None:
     """Calcule le score de compatibilité sur 100 points ou exclut le créneau (None)."""
     # 1. Filtre bloquant : créneau indisponible ou complet
@@ -131,8 +143,7 @@ def score_shift(profile: VolunteerProfileInput, shift: ShiftInput) -> ShiftMatch
         score += 45
 
     # 3. Urgence du poste (jusqu'à +35 pts)
-    ratio = min(1.0, max(0.0, shift.spots_remaining / shift.spots_total))
-    urgency_pts = round(35 * ratio)
+    urgency_pts = urgency_points(shift.spots_remaining, shift.spots_total)
     score += urgency_pts
 
     # 4. Affinité / Langues (+20 pts)

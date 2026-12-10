@@ -8,6 +8,7 @@ import {
   computeTopMatchesFallback,
   getPassByAccessToken,
   registerAndMatch,
+  urgencyPoints,
 } from "./service";
 
 const sampleShifts: Shift[] = [
@@ -211,5 +212,34 @@ describe("volunteers validation & fallback matching", () => {
     }
     const raw = JSON.stringify(seedShifts);
     expect(raw).not.toMatch(/@|\b0[67](\s?\d{2}){4}\b/);
+  });
+});
+
+describe("parité avec le service Python", () => {
+  it("donne exactement les scores attendus des cas communs (services/matching/parity_cases.json)", async () => {
+    const { readFileSync } = await import("node:fs");
+    const data = JSON.parse(readFileSync(new URL("../../../../../services/matching/parity_cases.json", import.meta.url), "utf-8")) as {
+      shifts: { id: string; title: string; zone: string; time_slot: string; required_skill: string; spots_total: number; spots_remaining: number; public_facing: boolean; tags: string[] }[];
+      cases: { name: string; profile: { skills: string[]; availabilities: string[]; interests: string[]; languages: string[] }; expected: { shift_id: string; score: number }[] }[];
+    };
+    const shifts = data.shifts.map((s) => ({
+      id: s.id, fairId: "f", siteId: null, title: s.title, zone: s.zone, timeSlot: s.time_slot, requiredSkill: s.required_skill,
+      spotsTotal: s.spots_total, spotsRemaining: s.spots_remaining, publicFacing: s.public_facing, tags: s.tags,
+      instructions: null, lat: null, lng: null,
+    })) as unknown as Shift[];
+    for (const c of data.cases) {
+      const got = computeTopMatchesFallback(c.profile as Parameters<typeof computeTopMatchesFallback>[0], shifts)
+        .map((m) => ({ shift_id: m.shift.id, score: m.score }));
+      expect(got, c.name).toEqual(c.expected);
+    }
+  });
+
+  it("arrondit l'urgence comme Python, en entiers", () => {
+    expect(urgencyPoints(7, 10)).toBe(25); // 24,5
+    expect(urgencyPoints(3, 10)).toBe(11); // 10,5
+    expect(urgencyPoints(1, 8)).toBe(4); // 4,375
+    expect(urgencyPoints(0, 4)).toBe(0);
+    expect(urgencyPoints(9, 4)).toBe(35); // borné
+    expect(urgencyPoints(1, 0)).toBe(0);
   });
 });

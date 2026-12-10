@@ -172,3 +172,20 @@ def test_adult_volunteer_succeeds():
     res = client.post("/match", json=payload)
     assert res.status_code == 200
     assert len(res.json()["top_matches"]) == 1
+
+
+def test_parite_avec_le_repli_typescript():
+    """Mêmes cas et mêmes scores que le repli TypeScript (apps/api/src/modules/volunteers/service.test.ts)."""
+    import json
+    from pathlib import Path
+
+    data = json.loads((Path(__file__).parent / "parity_cases.json").read_text(encoding="utf-8"))
+    for case in data["cases"]:
+        payload = {
+            "profile": {"first_name": "Test", "age": 30, **case["profile"]},
+            "shifts": data["shifts"],
+        }
+        response = client.post("/match", json=payload)
+        assert response.status_code == 200, case["name"]
+        got = [{"shift_id": m["shift_id"], "score": m["score"]} for m in response.json()["top_matches"]]
+        assert got == case["expected"], case["name"]

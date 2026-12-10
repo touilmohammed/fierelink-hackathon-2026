@@ -4,7 +4,7 @@
  */
 import { AcceptMissionInputSchema, VolunteerProfileInputSchema } from "@fierelink/shared";
 import { Router } from "express";
-import { createVolunteerStore, getOrInitFairShifts, type VolunteerStore } from "./mockData";
+import { createVolunteerStore, getOrInitFairShifts, resetVolunteerStore, type VolunteerStore } from "./mockData";
 import {
   VolunteerConflictError,
   VolunteerNotFoundError,
@@ -48,6 +48,13 @@ export function volunteersRouter(store: VolunteerStore = createVolunteerStore())
       }
       throw err;
     }
+  });
+
+  // Prototype : remise à zéro avant une démo (stockage en mémoire, aucune donnée réelle).
+  // À retirer quand les données seront dans Supabase.
+  r.post("/demo/reset", (_req, res) => {
+    resetVolunteerStore(store);
+    res.status(204).end();
   });
 
   r.get("/shifts/:fairId", (req, res) => {
