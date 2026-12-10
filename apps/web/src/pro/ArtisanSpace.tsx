@@ -15,13 +15,14 @@ interface Props {
   onSignOut: () => void;
   onPublic: () => void;
   onRefreshAccount: () => Promise<void>;
+  initialFormId: string | null;
 }
 
-export function ArtisanSpace({ account, unverified, lang, onLang, onSignOut, onPublic, onRefreshAccount }: Props) {
+export function ArtisanSpace({ account, unverified, lang, onLang, onSignOut, onPublic, onRefreshAccount, initialFormId }: Props) {
   const t = PRO[lang];
   const [forms, setForms] = useState<ArtisanInboxItem[] | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [openId, setOpenId] = useState<string | null>(null);
+  const [openId, setOpenId] = useState<string | null>(initialFormId);
   const active = account.status === "active";
 
   const load = async () => {

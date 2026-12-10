@@ -127,7 +127,8 @@ export function App() {
   if (tab === "organize" && !joinFairId && account?.role === "artisan") {
     return (
       <ArtisanSpace account={account} unverified={session.unverified} lang={lang} onLang={setLang}
-        onSignOut={() => void session.signOut()} onPublic={() => setTab("plan")} onRefreshAccount={session.refresh} />
+        onSignOut={() => void session.signOut()} onPublic={() => setTab("plan")} onRefreshAccount={session.refresh}
+        initialFormId={location.searchParams.get("form")} />
     );
   }
 
