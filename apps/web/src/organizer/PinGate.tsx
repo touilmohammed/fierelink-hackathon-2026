@@ -31,7 +31,8 @@ export function PinGate({ lang, onUnlock }: { lang: Lang; onUnlock: (offline: bo
   };
 
   return (
-    <div className="pin-gate">
+    <div className="pin-gate topo">
+      <img className="pin-logo" src="/logo-full.png" alt="FiereLink" width={260} height={201} />
       <h2>🔒 {t.pinTitle}</h2>
       <p>{t.pinIntro}</p>
       <div className="pin-dots" aria-label={`${pin.length}/${LENGTH}`}>

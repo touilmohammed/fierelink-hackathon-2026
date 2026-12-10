@@ -123,14 +123,17 @@ export function App() {
 
   return (
     <div className="app">
-      <header className="top">
-        <div>
-          <h1>{fair.name}</h1>
-          <p className="muted small">
-            {new Date(`${fair.startDate}T12:00:00`).toLocaleDateString(lang === "en" ? "en-GB" : "fr-FR", { day: "numeric", month: "long" })}
-            {" – "}
-            {new Date(`${fair.endDate}T12:00:00`).toLocaleDateString(lang === "en" ? "en-GB" : "fr-FR", { day: "numeric", month: "long", year: "numeric" })}
-          </p>
+      <header className="top topo">
+        <div className="brand">
+          <img src="/emblem.png" alt="FiereLink" width={44} height={44} />
+          <div>
+            <h1>{fair.name}</h1>
+            <p className="muted small">
+              {new Date(`${fair.startDate}T12:00:00`).toLocaleDateString(lang === "en" ? "en-GB" : "fr-FR", { day: "numeric", month: "long" })}
+              {" – "}
+              {new Date(`${fair.endDate}T12:00:00`).toLocaleDateString(lang === "en" ? "en-GB" : "fr-FR", { day: "numeric", month: "long", year: "numeric" })}
+            </p>
+          </div>
         </div>
         <div className="top-actions">
           <button className="org-toggle" onClick={() => setTab(tab === "organize" ? "plan" : "organize")}>
