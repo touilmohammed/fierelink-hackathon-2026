@@ -17,3 +17,11 @@ export function normalizeName(name: string): string {
     .replace(/[^a-z0-9]+/g, " ")
     .trim();
 }
+
+/**
+ * Emprise approximative de la Corse : sert à activer les sources régionales
+ * (data.corsica). Ailleurs, seules les sources mondiales (OSM, Open-Meteo, Nominatim) répondent.
+ */
+export function isInCorsica(p: { lat: number; lng: number }): boolean {
+  return p.lat >= 41.3 && p.lat <= 43.1 && p.lng >= 8.5 && p.lng <= 9.6;
+}

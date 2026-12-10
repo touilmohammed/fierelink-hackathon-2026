@@ -6,7 +6,7 @@
  *  - capacité d'hébergement touristique par commune → indice de fréquentation
  *  - noms des communes en corse et en français
  */
-import type { LocalEvent, Poi, TouristIndex } from "@fierelink/shared";
+import type { LatLng, LocalEvent, Poi, TouristIndex } from "@fierelink/shared";
 import { fetchJson } from "../../lib/http";
 
 export const DATACORSICA_URL = "https://data.corsica/data-fair/api/v1/datasets";
@@ -71,6 +71,7 @@ export function normalizeLodging(rows: LodgingRow[]): Poi[] {
       address: address || null,
       phone: r.telephone ?? null,
       website: withScheme(r.site_internet),
+      partner: false,
     }];
   });
 }
@@ -146,29 +147,59 @@ export function touristBeds(r: CapacityRow): number {
   return r.htch15 * 2 + r.cpgeo15 * 3 + (r.vv15 + r.rt15) * 60;
 }
 
-export function computeTouristIndex(cap: CapacityRow, nameCo: string | null, month: number): TouristIndex {
-  const beds = touristBeds(cap);
+export interface CommuneRow {
+  code_officiel_commune_insee: string;
+  nom_francais: string;
+  nom_corse?: string;
+}
+
+/**
+ * Agrège les lits touristiques de toutes les communes du rayon.
+ * Les visiteurs d'une foire de village logent rarement dans le village lui-même :
+ * Vezzani compte 0 lit recensé, mais 30 communes à moins de 15 km.
+ */
+export function aggregateTouristIndex(
+  center: LatLng, radiusM: number, month: number, communes: CommuneRow[], capacities: CapacityRow[],
+): TouristIndex {
+  const byInsee = new Map(capacities.map((c) => [c.codgeo, c]));
+  const list = communes
+    .map((c) => {
+      const cap = byInsee.get(c.code_officiel_commune_insee);
+      return {
+        insee: c.code_officiel_commune_insee,
+        nameFr: c.nom_francais,
+        nameCo: c.nom_corse ?? null,
+        beds: cap ? touristBeds(cap) : 0,
+      };
+    })
+    .sort((a, b) => b.beds - a.beds);
+  const beds = list.reduce((sum, c) => sum + c.beds, 0);
   const occupancy = MONTHLY_OCCUPANCY[month - 1];
   return {
-    insee: cap.codgeo,
-    nameFr: cap.libgeo,
-    nameCo,
-    touristBeds: beds,
+    center,
+    radiusM,
     month,
     occupancy,
+    touristBeds: beds,
     potentialTourists: Math.round(beds * occupancy),
+    communes: list,
     source: "data.corsica : capacité d'hébergement touristique des communes (INSEE 2015)",
   };
 }
 
-export async function fetchTouristIndex(insee: string, month: number): Promise<TouristIndex | null> {
-  const qs = `codgeo:"${insee}"`;
-  const [cap, names] = await Promise.all([
-    fetchJson<Lines<CapacityRow>>(linesUrl(DATASETS.capacity, { qs, size: "1" })),
-    fetchJson<Lines<{ nom_corse: string }>>(
-      linesUrl(DATASETS.communes, { qs: `code_officiel_commune_insee:"${insee}"`, size: "1", select: "nom_corse" }),
-    ).catch(() => ({ total: 0, results: [] })),
-  ]);
-  const row = cap.results[0];
-  return row ? computeTouristIndex(row, names.results[0]?.nom_corse ?? null, month) : null;
+export async function fetchTouristIndex(center: LatLng, radiusM: number, month: number): Promise<TouristIndex> {
+  const communes = await fetchJson<Lines<CommuneRow>>(
+    linesUrl(DATASETS.communes, {
+      geo_distance: `${center.lng},${center.lat},${Math.round(radiusM)}`,
+      size: "200",
+      select: "code_officiel_commune_insee,nom_francais,nom_corse",
+    }),
+  );
+  const codes = communes.results.map((c) => `"${c.code_officiel_commune_insee}"`);
+  const capacities = codes.length
+    ? await fetchJson<Lines<CapacityRow>>(
+        linesUrl(DATASETS.capacity, { qs: `codgeo:(${codes.join(" OR ")})`, size: String(codes.length) }),
+      )
+    : { total: 0, results: [] };
+  return aggregateTouristIndex(center, radiusM, month, communes.results, capacities.results);
 }

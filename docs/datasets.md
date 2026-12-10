@@ -55,6 +55,15 @@ Constats :
 
 À Venaco, Overpass était indisponible : l'API a servi data.corsica seul au lieu de renvoyer une erreur.
 
+## Foire de démo : Festa di u Legnu è di a Furesta (Vezzani, 10 et 11 juillet 2027)
+
+| Mesure | Résultat |
+|---|---|
+| POI à 8 km de Vezzani | 33 (OSM 32, data.corsica 1) ; 86 à 12 km |
+| Indice touristique à 15 km en juillet | 797 lits sur 30 communes, soit 677 touristes potentiels. Vezzani seul ne compte aucun lit : d'où le calcul sur un rayon. |
+| Agenda | L'édition 2023 de la foire figure dans OpenAgenda (data.corsica) |
+| Site de Padula | Coordonnées approximatives (vers la Funtana di Padula, D343). À confirmer avec l'organisatrice. |
+
 ## À faire
 - [ ] DATAtourisme : compte et flux JSON filtré sur la Corse, puis script d'import vers la table `poi`
-- [ ] Choix final de la foire de démo (Bocognano est le meilleur candidat : fiera di a castagna, et 47 POI)
+- [ ] Valider avec l'équipe la foire de démo : Festa di u Legnu (Vezzani et Padula), dont l'organisatrice est coach foires

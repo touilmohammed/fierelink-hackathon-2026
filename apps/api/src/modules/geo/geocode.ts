@@ -1,6 +1,8 @@
 /**
  * Géocodage : API Adresse (BAN, désormais servie par la Géoplateforme IGN) en priorité,
- * Nominatim en repli (lieux-dits, sites hors adresse postale).
+ * Nominatim en repli (lieux-dits, sites hors adresse postale, et tout lieu hors de France).
+ * La BAN répond toujours quelque chose, même pour "Siena" ("Iena, Sartène", score 0.65) :
+ * on n'accepte ses résultats qu'au-dessus d'un score de confiance.
  * Politique Nominatim : 1 requête/seconde max, User-Agent identifiable, appels serveur uniquement.
  */
 import type { GeocodeResult } from "@fierelink/shared";
@@ -9,13 +11,15 @@ import { fetchJson } from "../../lib/http";
 export const BAN_URL = "https://data.geopf.fr/geocodage/search";
 export const NOMINATIM_URL = "https://nominatim.openstreetmap.org/search";
 
+export const BAN_MIN_SCORE = 0.7;
+
 interface BanResponse {
-  features: { geometry: { coordinates: [number, number] }; properties: { label: string; citycode?: string } }[];
+  features: { geometry: { coordinates: [number, number] }; properties: { label: string; citycode?: string; score?: number } }[];
 }
 type NominatimResponse = { display_name: string; lat: string; lon: string }[];
 
 export function parseBan(json: BanResponse): GeocodeResult[] {
-  return json.features.map((f) => ({
+  return json.features.filter((f) => (f.properties.score ?? 1) >= BAN_MIN_SCORE).map((f) => ({
     label: f.properties.label,
     lng: f.geometry.coordinates[0],
     lat: f.geometry.coordinates[1],
@@ -49,6 +53,6 @@ export async function geocode(q: string, limit = 5): Promise<GeocodeResult[]> {
     // BAN indisponible : on tente Nominatim.
   }
   await throttleNominatim();
-  const params = new URLSearchParams({ q, format: "jsonv2", countrycodes: "fr", limit: String(limit) });
+  const params = new URLSearchParams({ q, format: "jsonv2", limit: String(limit) });
   return parseNominatim(await fetchJson<NominatimResponse>(`${NOMINATIM_URL}?${params}`));
 }

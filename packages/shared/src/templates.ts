@@ -1,0 +1,92 @@
+/**
+ * Modèles de foire : catégories de stands, zones utiles et langues par défaut.
+ * L'organisateur part d'un modèle puis l'adapte (ajout, renommage, couleurs).
+ * C'est le point d'ouverture vers d'autres contextes demandé par le cahier des charges
+ * (sagre italiennes, marchés de Noël, county fairs…), sans alourdir le prototype corse.
+ *
+ * Les libellés corses (co) sont à faire relire par un locuteur avant la démo.
+ */
+import type { CategoryDef, Lang, Labels, ZoneType } from "./geo";
+
+export interface FairTemplate {
+  id: string;
+  labels: Labels;
+  languages: Lang[];
+  categories: CategoryDef[];
+  zoneTypes: ZoneType[];
+  /** Rayon de recherche de l'offre locale : plus grand en zone rurale peu dense. */
+  poiRadiusM: number;
+}
+
+const LOGISTIQUE: ZoneType[] = ["accueil", "parking", "securite", "secours", "toilettes", "installation"];
+
+/** Basé sur les codes d'activité réels d'une foire rurale FFRAAC (Festa di u Legnu è di a Furesta). */
+export const FOIRE_RURALE_CORSE: FairTemplate = {
+  id: "foire-rurale-corse",
+  labels: { fr: "Foire rurale corse (FFRAAC)", en: "Corsican rural fair", co: "Fiera rurale corsa" },
+  languages: ["fr", "co", "en"],
+  poiRadiusM: 10_000,
+  zoneTypes: ["cuisine", "bar", "concerts", ...LOGISTIQUE],
+  categories: [
+    { key: "alimentaire", icon: "cheese", color: "#B5651D", labels: { fr: "Produits du terroir", en: "Local food", co: "Prudutti di u locu" } },
+    { key: "artisanat-bois", icon: "tree", color: "#4A6B2F", labels: { fr: "Artisanat du bois", en: "Woodcraft", co: "Artigianatu di u legnu" } },
+    { key: "artisanat", icon: "palette", color: "#C08A2E", labels: { fr: "Artisanat d'art", en: "Arts & crafts", co: "Artigianatu d'arte" } },
+    { key: "cosmetique", icon: "flower", color: "#A0527D", labels: { fr: "Savons et cosmétiques", en: "Soaps & cosmetics", co: "Saponi è cusmetichi" } },
+    { key: "culture", icon: "book", color: "#2E6E8E", labels: { fr: "Culture et livres", en: "Culture & books", co: "Cultura è libri" } },
+    { key: "filiere-bois", icon: "saw", color: "#6B4423", labels: { fr: "Professionnels du bois", en: "Timber trade", co: "Prufessiunali di u legnu" } },
+    { key: "institution", icon: "landmark", color: "#4F5D75", labels: { fr: "Institutions et associations", en: "Institutions", co: "Istituzioni è associ" } },
+    { key: "animation", icon: "sparkles", color: "#D1495B", labels: { fr: "Animations", en: "Activities", co: "Animazioni" } },
+    { key: "restauration", icon: "utensils", color: "#E07A1F", labels: { fr: "Restauration et buvette", en: "Food & drinks", co: "Manghjà è bè" } },
+  ],
+};
+
+export const MARCHE_DE_NOEL: FairTemplate = {
+  id: "marche-de-noel",
+  labels: { fr: "Marché de Noël", en: "Christmas market" },
+  languages: ["fr", "en"],
+  poiRadiusM: 3_000,
+  zoneTypes: ["bar", "concerts", ...LOGISTIQUE],
+  categories: [
+    { key: "gastronomie", icon: "cookie", color: "#B23A48", labels: { fr: "Gastronomie", en: "Food" } },
+    { key: "vin-chaud", icon: "cup", color: "#7A1F2B", labels: { fr: "Vin chaud et boissons", en: "Mulled wine & drinks" } },
+    { key: "decorations", icon: "star", color: "#2F6B3B", labels: { fr: "Décorations", en: "Decorations" } },
+    { key: "artisanat", icon: "palette", color: "#C08A2E", labels: { fr: "Artisanat", en: "Crafts" } },
+    { key: "animation", icon: "sparkles", color: "#3A5BA0", labels: { fr: "Animations", en: "Activities" } },
+  ],
+};
+
+export const SAGRA: FairTemplate = {
+  id: "sagra",
+  labels: { fr: "Sagra (Italie)", en: "Sagra (Italian food festival)" },
+  languages: ["fr", "en"],
+  poiRadiusM: 8_000,
+  zoneTypes: ["cuisine", "bar", "concerts", ...LOGISTIQUE],
+  categories: [
+    { key: "piatti-tipici", icon: "utensils", color: "#C1440E", labels: { fr: "Plats typiques", en: "Typical dishes" } },
+    { key: "vini", icon: "wine", color: "#7A1F2B", labels: { fr: "Vins", en: "Wines" } },
+    { key: "prodotti", icon: "cheese", color: "#B5651D", labels: { fr: "Produits locaux", en: "Local produce" } },
+    { key: "musica", icon: "music", color: "#3A5BA0", labels: { fr: "Musique et danse", en: "Music & dance" } },
+  ],
+};
+
+export const COUNTY_FAIR: FairTemplate = {
+  id: "county-fair",
+  labels: { fr: "County fair (monde anglo-saxon)", en: "County fair / agricultural show" },
+  languages: ["en", "fr"],
+  poiRadiusM: 20_000,
+  zoneTypes: ["cuisine", "concerts", ...LOGISTIQUE],
+  categories: [
+    { key: "livestock", icon: "cow", color: "#6B4423", labels: { fr: "Concours d'élevage", en: "Livestock show" } },
+    { key: "produce", icon: "carrot", color: "#4A6B2F", labels: { fr: "Concours de produits", en: "Produce contest" } },
+    { key: "crafts", icon: "palette", color: "#C08A2E", labels: { fr: "Artisanat", en: "Crafts" } },
+    { key: "food", icon: "utensils", color: "#E07A1F", labels: { fr: "Restauration", en: "Food stalls" } },
+    { key: "rides", icon: "ferris-wheel", color: "#D1495B", labels: { fr: "Manèges", en: "Rides" } },
+  ],
+};
+
+export const FAIR_TEMPLATES: FairTemplate[] = [FOIRE_RURALE_CORSE, MARCHE_DE_NOEL, SAGRA, COUNTY_FAIR];
+export const DEFAULT_TEMPLATE = FOIRE_RURALE_CORSE;
+
+export function getTemplate(id: string): FairTemplate | undefined {
+  return FAIR_TEMPLATES.find((t) => t.id === id);
+}

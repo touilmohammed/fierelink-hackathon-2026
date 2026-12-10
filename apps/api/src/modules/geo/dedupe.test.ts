@@ -4,7 +4,7 @@ import { dedupePois, sortByDistance } from "./dedupe";
 
 const poi = (over: Partial<Poi>): Poi => ({
   id: "x", source: "osm", externalId: null, category: "restauration", name: "U Castagnu",
-  lat: 42.0782, lng: 9.0601, address: null, phone: null, website: null, ...over,
+  lat: 42.0782, lng: 9.0601, address: null, phone: null, website: null, partner: false, ...over,
 });
 
 describe("dedupePois", () => {

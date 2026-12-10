@@ -6,19 +6,39 @@ Responsable : personne C. Types partagés dans `packages/shared/src/geo.ts`.
 
 | Méthode | Route | Paramètres | Réponse |
 |---|---|---|---|
-| GET | `/api/geo/poi` | `lat`, `lng` (Corse), `radius` (500 à 20000 m, défaut 8000) | `Poi[]` OSM et data.corsica dédupliqués, triés par distance. Une source en panne n'empêche pas les autres de répondre. |
+| GET | `/api/geo/poi` | `lat`, `lng` (partout ; data.corsica seulement en Corse), `radius` (500 à 20000 m, défaut 8000) | `Poi[]` OSM et data.corsica dédupliqués, triés par distance. Une source en panne n'empêche pas les autres de répondre. |
 | GET | `/api/geo/events` | `lat`, `lng`, `radius` (défaut 15 km), `from` (défaut aujourd'hui) | `LocalEvent[]` (OpenAgenda via data.corsica) |
-| GET | `/api/geo/tourist-index` | `insee` (ex. `2A040`), `month` (1 à 12) | `TouristIndex` : lits touristiques, touristes potentiels, nom corse |
-| GET | `/api/geo/geocode` | `q` (3 à 200 caractères) | `GeocodeResult[]` (BAN, repli Nominatim) |
+| GET | `/api/geo/tourist-index` | `lat`, `lng`, `radius` (défaut 15 km), `month` (1 à 12) | `TouristIndex` : lits et touristes potentiels cumulés sur toutes les communes du rayon, avec leur nom corse (Corse seulement, sinon 404) |
+| GET | `/api/geo/geocode` | `q` (3 à 200 caractères) | `GeocodeResult[]` : BAN si le score est d'au moins 0,7, sinon Nominatim, valable dans le monde entier |
 | GET | `/api/geo/weather` | `lat`, `lng`, `start`, `end` (YYYY-MM-DD) | `FairWeather` (`forecast` ≤ 15 j, sinon `climate`) |
 
 Erreurs : `400 invalid_input` (zod), `502 upstream_unavailable` (API externe en panne).
+
+## Ouverture à d'autres contextes
+
+Le cahier des charges demande un outil paramétrable (taille, durée, thématique, langue), réutilisable hors de Corse.
+
+- **Aucune limite géographique dans l'API.** Les sources régionales (data.corsica) ne s'activent que si le point est en Corse (`isInCorsica`).
+- **Modèles de foire** dans `packages/shared/src/templates.ts` :
+  - `foire-rurale-corse` (par défaut), construit à partir des codes d'activité réels d'une foire FFRAAC ;
+  - `marche-de-noel` ;
+  - `sagra` ;
+  - `county-fair`.
+
+  Un modèle fixe les catégories de stands (libellés fr, en et co, couleurs, icônes), les zones utiles et le rayon de recherche de l'offre locale.
+- **À la création d'une foire**, les catégories du modèle sont copiées dans `fair_categories`, où l'organisateur peut les modifier.
+
+## Données de démo
+
+`supabase/seed/demo-festa-legnu.json` contient la Festa di u Legnu è di a Furesta sur deux sites (Vezzani et la forêt de Padula), avec 39 stands et 10 zones. Le jeu est anonymisé : on garde les types d'activité, les emplacements, les mètres linéaires, l'électricité, les barnums et les démonstrations, mais aucun nom d'exposant ni contact. Le test `seed.test.ts` vérifie sa cohérence et l'absence de données personnelles.
 
 ## Routes prévues (après la table `fairs` du bloc A)
 
 | Méthode | Route | Rôle |
 |---|---|---|
-| GET | `/api/fairs/:id/map` | `FairMap` : centre, stands, zones |
+| GET | `/api/fairs/:id/map` | `FairMap` : sites, catégories, stands, zones, calques de plan papier |
+| POST/PATCH/DELETE | `/api/fairs/:id/sites`, `/api/sites/:id` | Organisateur (`FairSiteInputSchema`) |
+| POST/DELETE | `/api/fairs/:id/overlays` | Photo du plan papier (bucket `plans`) calée par 3 coins (`PlanOverlayInputSchema`) |
 | POST/PATCH/DELETE | `/api/fairs/:id/stands`, `/api/stands/:id` | Organisateur (corps validé par `StandInputSchema`) |
 | POST/PATCH/DELETE | `/api/fairs/:id/zones`, `/api/zones/:id` | Organisateur (`ZoneInputSchema`) |
 | GET | `/api/fairs/:id/poi` | OSM et table `poi` (DATAtourisme, data.corsica, saisie) fusionnés |

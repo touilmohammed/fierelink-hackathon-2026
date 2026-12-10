@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { computeTouristIndex, normalizeAgenda, normalizeLodging, parseLatLng, titleCase } from "./datacorsica";
+import { aggregateTouristIndex, normalizeAgenda, normalizeLodging, parseLatLng, titleCase } from "./datacorsica";
 
 describe("datacorsica", () => {
   it("lit les coordonnées texte", () => {
@@ -27,11 +27,29 @@ describe("datacorsica", () => {
     expect(normalizeAgenda([{ uid: 1, title_fr: "Foire", firstdate_begin: "a", lastdate_end: "b" }])).toEqual([]);
   });
 
-  it("calcule l'indice touristique selon la saison", () => {
-    const cap = { codgeo: "2B341", libgeo: "Venaco", htch15: 48, cpgeo15: 25, vv15: 0, rt15: 0 };
-    const aout = computeTouristIndex(cap, "Venacu", 8);
-    expect(aout.touristBeds).toBe(171);
-    expect(aout.potentialTourists).toBe(Math.round(171 * 0.95));
-    expect(computeTouristIndex(cap, null, 12).potentialTourists).toBeLessThan(aout.potentialTourists);
+  describe("aggregateTouristIndex", () => {
+    const center = { lat: 42.1674, lng: 9.2556 };
+    const communes = [
+      { code_officiel_commune_insee: "2B347", nom_francais: "Vezzani", nom_corse: "Vizzani" },
+      { code_officiel_commune_insee: "2B341", nom_francais: "Venaco", nom_corse: "Venacu" },
+      { code_officiel_commune_insee: "2B999", nom_francais: "Sans données" },
+    ];
+    const caps = [
+      { codgeo: "2B347", libgeo: "Vezzani", htch15: 0, cpgeo15: 0, vv15: 0, rt15: 0 },
+      { codgeo: "2B341", libgeo: "Venaco", htch15: 48, cpgeo15: 25, vv15: 0, rt15: 0 },
+    ];
+
+    it("additionne les lits de toutes les communes du rayon", () => {
+      const idx = aggregateTouristIndex(center, 15000, 8, communes, caps);
+      expect(idx.touristBeds).toBe(171); // un village sans lit ne donne plus 0
+      expect(idx.potentialTourists).toBe(Math.round(171 * 0.95));
+      expect(idx.communes[0]).toEqual({ insee: "2B341", nameFr: "Venaco", nameCo: "Venacu", beds: 171 });
+      expect(idx.communes.find((c) => c.insee === "2B999")?.beds).toBe(0);
+    });
+
+    it("suit la saison", () => {
+      expect(aggregateTouristIndex(center, 15000, 12, communes, caps).potentialTourists)
+        .toBeLessThan(aggregateTouristIndex(center, 15000, 7, communes, caps).potentialTourists);
+    });
   });
 });

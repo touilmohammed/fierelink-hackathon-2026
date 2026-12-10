@@ -81,6 +81,7 @@ export function normalizeOverpass(json: OverpassResponse): Poi[] {
       address: osmAddress(tags),
       phone: tags.phone ?? tags["contact:phone"] ?? null,
       website: tags.website ?? tags["contact:website"] ?? null,
+      partner: false,
     });
   }
   return pois;

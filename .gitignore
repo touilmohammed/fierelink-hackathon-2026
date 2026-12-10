@@ -4,3 +4,9 @@ coverage/
 .env
 .env.*
 !.env.example
+
+# Documents fournis par les organisateurs : données personnelles (contacts, SIRET, chèques).
+# Ne jamais commiter : les garder en local ou sur un drive privé de l'équipe.
+*.docx
+*.xlsx
+*.xls

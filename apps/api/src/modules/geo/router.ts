@@ -1,5 +1,7 @@
 /**
  * Routes HTTP du module M3 (géo). Les entrées sont validées avec zod.
+ * Valables partout dans le monde ; les sources régionales (data.corsica)
+ * ne sont interrogées que si le point est en Corse.
  * Les routes "par foire" (/api/fairs/:id/map, /poi, /weather) seront branchées
  * sur Supabase dès que la table `fairs` (bloc A) est en place ; celles-ci sont
  * sans état et prennent directement des coordonnées.
@@ -7,6 +9,7 @@
 import { Router } from "express";
 import { z } from "zod";
 import { cached, type Cache } from "../../lib/cache";
+import { isInCorsica } from "../../lib/geo";
 import type { Poi } from "@fierelink/shared";
 import { fetchClassifiedLodging, fetchNearbyEvents, fetchTouristIndex } from "./datacorsica";
 import { dedupePois, sortByDistance } from "./dedupe";
@@ -15,14 +18,18 @@ import { fetchOsmPois } from "./osm";
 import { getFairWeather } from "./weather";
 
 const coords = {
-  lat: z.coerce.number().min(41.3).max(43.1), // emprise de la Corse
-  lng: z.coerce.number().min(8.5).max(9.6),
+  lat: z.coerce.number().min(-90).max(90),
+  lng: z.coerce.number().min(-180).max(180),
 };
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 
 const PoiQuery = z.object({ ...coords, radius: z.coerce.number().int().min(500).max(20_000).default(8000) });
 const EventsQuery = z.object({ ...coords, radius: z.coerce.number().int().min(500).max(30_000).default(15_000), from: isoDate.optional() });
-const TouristQuery = z.object({ insee: z.string().regex(/^2[AB]\d{3}$/), month: z.coerce.number().int().min(1).max(12) });
+const TouristQuery = z.object({
+  ...coords,
+  radius: z.coerce.number().int().min(1000).max(30_000).default(15_000),
+  month: z.coerce.number().int().min(1).max(12),
+});
 const GeocodeQuery = z.object({ q: z.string().trim().min(3).max(200) });
 const WeatherQuery = z
   .object({ ...coords, start: isoDate, end: isoDate })
@@ -38,11 +45,14 @@ export function geoRouter(cache: Cache): Router {
     const q = PoiQuery.parse(req.query);
     const area = `${round(q.lat)},${round(q.lng)}:${q.radius}`;
     // Les sources sont interrogées en parallèle : si l'une tombe, on sert les autres.
-    const results = await Promise.allSettled([
+    const sources: Promise<Poi[]>[] = [
       cached(cache, `poi:osm:${area}`, 24 * 3600, () => fetchOsmPois(q.lat, q.lng, q.radius)),
-      cached(cache, `poi:datacorsica:${area}`, 24 * 3600, () => fetchClassifiedLodging(q.lat, q.lng, q.radius)),
-      // À venir : table `poi` (DATAtourisme importé + saisie locale).
-    ]);
+      // À venir : table `poi` (DATAtourisme importé, saisie locale et partenaires).
+    ];
+    if (isInCorsica(q)) {
+      sources.push(cached(cache, `poi:datacorsica:${area}`, 24 * 3600, () => fetchClassifiedLodging(q.lat, q.lng, q.radius)));
+    }
+    const results = await Promise.allSettled(sources);
     const ok = results.filter((r): r is PromiseFulfilledResult<Poi[]> => r.status === "fulfilled");
     if (ok.length === 0) throw (results[0] as PromiseRejectedResult).reason;
     res.json(sortByDistance(dedupePois(ok.flatMap((r) => r.value)), q));
@@ -50,6 +60,7 @@ export function geoRouter(cache: Cache): Router {
 
   r.get("/events", async (req, res) => {
     const q = EventsQuery.parse(req.query);
+    if (!isInCorsica(q)) return void res.json([]); // agenda régional uniquement pour l'instant
     const from = q.from ?? new Date().toISOString().slice(0, 10);
     const key = `events:${round(q.lat)},${round(q.lng)}:${q.radius}:${from}`;
     res.json(await cached(cache, key, 6 * 3600, () => fetchNearbyEvents(q.lat, q.lng, q.radius, from)));
@@ -57,9 +68,9 @@ export function geoRouter(cache: Cache): Router {
 
   r.get("/tourist-index", async (req, res) => {
     const q = TouristQuery.parse(req.query);
-    const index = await cached(cache, `tourist:${q.insee}:${q.month}`, 7 * 24 * 3600, () => fetchTouristIndex(q.insee, q.month));
-    if (!index) return void res.status(404).json({ error: "commune_not_found" });
-    res.json(index);
+    if (!isInCorsica(q)) return void res.status(404).json({ error: "region_not_supported" });
+    const key = `tourist:${round(q.lat)},${round(q.lng)}:${q.radius}:${q.month}`;
+    res.json(await cached(cache, key, 7 * 24 * 3600, () => fetchTouristIndex(q, q.radius, q.month)));
   });
 
   r.get("/geocode", async (req, res) => {
