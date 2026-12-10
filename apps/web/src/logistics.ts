@@ -3,7 +3,7 @@
  * Croise ce que recense OpenStreetMap autour du site avec les zones déjà placées :
  * chaque manque devient une action en un geste (ouvrir l'ajout de la zone correspondante).
  */
-import type { AccessKind, AccessPoint, Lang, Zone, ZoneType } from "@fierelink/shared";
+import type { AccessKind, AccessPoint, Lang, LocalEvent, Zone, ZoneType } from "@fierelink/shared";
 import { formatDistance } from "./lib";
 
 export type CheckLevel = "ok" | "warn" | "info";
@@ -99,4 +99,28 @@ export function accessChecklist(points: AccessPoint[] | null, zones: Zone[], lan
 
   const order: Record<CheckLevel, number> = { warn: 0, info: 1, ok: 2 };
   return items.sort((a, b) => order[a.level] - order[b.level]);
+}
+
+const EV = {
+  fr: {
+    none: "Aucun autre événement recensé à moins de 15 km les mêmes jours (agenda culturel de Corse).",
+    some: (n: number, list: string) => `${n} autre${n > 1 ? "s" : ""} événement${n > 1 ? "s" : ""} les mêmes jours à moins de 15 km : ${list}. Concurrence, ou partenariat à proposer ?`,
+  },
+  en: {
+    none: "No other event listed within 15 km on the same days (Corsican events calendar).",
+    some: (n: number, list: string) => `${n} other event${n > 1 ? "s" : ""} on the same days within 15 km: ${list}. Competition, or a partnership to offer?`,
+  },
+  co: {
+    none: "Nisun altru avvenimentu à menu di 15 km i listessi ghjorni (agenda culturale di Corsica).",
+    some: (n: number, list: string) => `${n} altr${n > 1 ? "i" : "u"} avvenimentu${n > 1 ? "i" : ""} i listessi ghjorni à menu di 15 km : ${list}. Cuncurrenza, o partenariatu da prupone ?`,
+  },
+} satisfies Record<Lang, unknown>;
+
+/** Événements qui chevauchent les dates de la foire (null = agenda non disponible : rien à afficher). */
+export function eventConflicts(events: LocalEvent[] | null, start: string, end: string, lang: Lang): CheckItem[] {
+  if (events === null) return [];
+  const same = events.filter((e) => e.start.slice(0, 10) <= end && e.end.slice(0, 10) >= start);
+  if (same.length === 0) return [{ id: "events", level: "info", text: EV[lang].none }];
+  const list = same.slice(0, 3).map((e) => (e.city ? `${e.title} (${e.city})` : e.title)).join(", ") + (same.length > 3 ? "…" : "");
+  return [{ id: "events", level: "info", text: EV[lang].some(same.length, list) }];
 }

@@ -98,6 +98,8 @@ button { font: inherit; cursor: pointer; }
 .big-btn.danger { background: #b3261e; }
 .big-btn:disabled { opacity: 0.4; cursor: default; }
 .summary { margin: 0 0 0.4rem; font-size: 0.95rem; }
+.audience { margin: 0 0 0.5rem; font-size: 0.95rem; }
+.audience .small { display: block; }
 .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin: 0.5rem 0 0.8rem; }
 .tile { display: flex; align-items: center; gap: 0.5rem; min-height: 64px; padding: 0.5rem 0.7rem; border: 3px solid; border-radius: 14px; background: #fff; font-weight: 700; text-align: left; }
 .dot.big { width: 20px; height: 20px; flex-shrink: 0; }

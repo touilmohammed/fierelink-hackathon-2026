@@ -49,6 +49,9 @@ export function App() {
 
   const pois = useAsync(() => api.poi(site.lat, site.lng, POI_RADIUS_M), `poi:${siteId}`);
   const access = useAsync(() => api.access(site.lat, site.lng), `access:${siteId}`);
+  const fairMonth = Number(fair.startDate.slice(5, 7));
+  const tourist = useAsync(() => api.tourist(site.lat, site.lng, fairMonth), `tourist:${siteId}`);
+  const events = useAsync(() => api.events(site.lat, site.lng, fair.startDate), `events:${siteId}`);
   const weather = useAsync(() => api.weather(site.lat, site.lng, fair.startDate, fair.endDate), `weather:${siteId}`);
 
   const switchSite = (id: string) => {
@@ -147,6 +150,9 @@ export function App() {
             accessFailed={!!access.error}
             weather={weather.data}
             fairStart={fair.startDate}
+            fairEnd={fair.endDate}
+            events={events.data ?? null}
+            tourist={tourist.data ?? null}
             lang={lang}
           />
         )}

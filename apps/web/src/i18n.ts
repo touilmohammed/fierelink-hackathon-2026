@@ -89,6 +89,8 @@ const orgFr = {
   required: "Indiquez un nom.", zoneLabel: "Nom de la zone (facultatif)", dragHint: "Astuce : faites glisser un stand pour le déplacer.",
   checkTitle: "Sécurité, accès et météo", toCheck: "à vérifier", add: "Ajouter",
   exportCsv: "Exporter (Excel)", print: "Imprimer le plan", exported: "Fichier téléchargé ✓",
+  audience: (n: number, km: number, month: string) => `Public potentiel : environ ${n.toLocaleString("fr-FR")} touristes hébergés à moins de ${km} km en ${month}.`,
+  audienceDetail: (beds: number, pct: number, top: string) => `${beds.toLocaleString("fr-FR")} lits touristiques, occupés à ${pct} % en moyenne ce mois-là (surtout ${top}). Source : data.corsica, INSEE 2015.`,
   qr: "QR code du plan", qrHint: "Les visiteurs scannent ce code pour ouvrir le plan de ce site sur leur téléphone.", qrPrint: "Scannez pour avoir le plan sur votre téléphone. Une fois ouvert, il reste consultable sans réseau.",
 };
 type OrgDict = typeof orgFr;
@@ -110,6 +112,8 @@ const orgEn: OrgDict = {
   required: "Please enter a name.", zoneLabel: "Area name (optional)", dragHint: "Tip: drag a stall to move it.",
   checkTitle: "Safety, access & weather", toCheck: "to check", add: "Add",
   exportCsv: "Export (Excel)", print: "Print the map", exported: "File downloaded ✓",
+  audience: (n: number, km: number, month: string) => `Potential audience: about ${n.toLocaleString("en-GB")} tourists staying within ${km} km in ${month}.`,
+  audienceDetail: (beds: number, pct: number, top: string) => `${beds.toLocaleString("en-GB")} tourist beds, ${pct}% occupied on average that month (mostly ${top}). Source: data.corsica, INSEE 2015.`,
   qr: "Map QR code", qrHint: "Visitors scan this code to open this site's map on their phone.", qrPrint: "Scan to get the map on your phone. Once opened, it works without signal.",
 };
 
@@ -130,6 +134,8 @@ const orgCo: OrgDict = {
   required: "Indicate un nome.", zoneLabel: "Nome di a zona (facultativu)", dragHint: "Cunsigliu : fate sculiscià un bancu per movelu.",
   checkTitle: "Sicurità, accessu è tempu", toCheck: "da verificà", add: "Aghjunghje",
   exportCsv: "Espurtà (Excel)", print: "Stampà u pianu", exported: "Schedariu scaricatu ✓",
+  audience: (n: number, km: number, month: string) => `Publicu putenziale : circa ${n.toLocaleString("fr-FR")} turisti alloghjati à menu di ${km} km in ${month}.`,
+  audienceDetail: (beds: number, pct: number, top: string) => `${beds.toLocaleString("fr-FR")} letti turistichi, occupati à ${pct} % in media quellu mese (sopratuttu ${top}). Fonte : data.corsica, INSEE 2015.`,
   qr: "Codice QR di u pianu", qrHint: "I visitatori scanneghjanu stu codice per apre u pianu nant'à u telefuninu.", qrPrint: "Scannate per avè u pianu nant'à u vostru telefuninu. Una volta apertu, si pò cunsultà senza reta.",
 };
 

@@ -20,6 +20,7 @@ const urls = seed.sites.flatMap((s) => [
   `${base}/weather?lat=${s.lat}&lng=${s.lng}&start=${seed.fair.startDate}&end=${seed.fair.endDate}`,
   `${base}/tourist-index?lat=${s.lat}&lng=${s.lng}&month=${month}`,
   `${base}/events?lat=${s.lat}&lng=${s.lng}`,
+  `${base}/events?lat=${s.lat}&lng=${s.lng}&from=${seed.fair.startDate}`, // liste organisateur : événements aux mêmes dates
   `${base}/access?lat=${s.lat}&lng=${s.lng}`,
 ]);
 
