@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "tsx watch src/server.ts",
     "start": "tsx src/server.ts",
+    "start:demo": "tsx src/server.ts --web",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "check:poi": "tsx scripts/check-poi.ts",

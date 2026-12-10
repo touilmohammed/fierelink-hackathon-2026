@@ -5,16 +5,18 @@
  */
 import {
   BARNUM, ELECTRICITY, StandInputSchema, ZONE_TYPES, label,
-  type AccessPoint, type CategoryDef, type FairSite, type LatLng, type Lang, type PlanOverlay, type Stand, type StandInput, type Zone, type ZoneType,
+  type AccessPoint, type CategoryDef, type FairWeather, type FairSite, type LatLng, type Lang, type PlanOverlay, type Stand, type StandInput, type Zone, type ZoneType,
 } from "@fierelink/shared";
 import type L from "leaflet";
 import { useCallback, useEffect, useState } from "react";
 import { FairMapView } from "../components/FairMapView";
 import { initialCorners, type Corners } from "../components/RotatedImage";
 import { ORG, ZONE_LABELS } from "../i18n";
-import { ZONE_COLORS, shortSlot } from "../lib";
+import { ZONE_COLORS, shortSlot, visitorUrl } from "../lib";
+import { QrCode } from "../components/QrCode";
 import { downloadText, exportFileName, standsCsv, compareSlots } from "../export";
-import { accessChecklist } from "../logistics";
+import { accessChecklist, type CheckItem } from "../logistics";
+import { weatherAlerts } from "../weatherAlerts";
 import { downscaleImage, type FairData, type useFairData } from "../store";
 
 type Store = ReturnType<typeof useFairData>;
@@ -29,6 +31,7 @@ type Flow =
   | { kind: "standMenu"; stand: Stand; confirmDelete?: boolean }
   | { kind: "zoneMenu"; zone: Zone; confirmDelete?: boolean };
 
+const LEVEL_ORDER: Record<CheckItem["level"], number> = { warn: 0, info: 1, ok: 2 };
 const ZONE_SIZES = [{ key: "small", radiusM: 6 }, { key: "medium", radiusM: 12 }, { key: "large", radiusM: 25 }] as const;
 const METERS = [3, 6, 9, 12];
 
@@ -39,11 +42,16 @@ interface Props {
   data: FairData;
   store: Store;
   /** Points d'accès et de sécurité recensés autour du site (OSM). */
-  access: AccessPoint[];
+  /** null tant que la recherche n'a pas abouti. */
+  access: AccessPoint[] | null;
+  accessFailed?: boolean;
+  /** Météo des dates de la foire (prévision ou repère de l'an dernier). */
+  weather?: FairWeather | null;
+  fairStart: string;
   lang: Lang;
 }
 
-export function Organizer({ site, categories, zoneTypes = ZONE_TYPES, data, store, access, lang }: Props) {
+export function Organizer({ site, categories, zoneTypes = ZONE_TYPES, data, store, access, accessFailed = false, weather, fairStart, lang }: Props) {
   const t = ORG[lang];
   const [flow, setFlow] = useState<Flow>({ kind: "idle" });
   const [toast, setToast] = useState<string | null>(null);
@@ -51,6 +59,7 @@ export function Organizer({ site, categories, zoneTypes = ZONE_TYPES, data, stor
   const [showMore, setShowMore] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [showChecks, setShowChecks] = useState(false);
+  const [showQr, setShowQr] = useState(false);
   const onMapReady = useCallback((m: L.Map) => setMap(m), []);
 
   const siteStands = data.stands.filter((s) => s.siteId === site.id);
@@ -131,7 +140,8 @@ export function Organizer({ site, categories, zoneTypes = ZONE_TYPES, data, stor
 
   const elec = siteStands.filter((s) => s.electricity !== "none").length;
   const barnums = siteStands.filter((s) => s.barnum === "needed").length;
-  const checks = accessChecklist(access, siteZones, lang);
+  const checks = [...weatherAlerts(weather, site, fairStart, lang), ...accessChecklist(access, siteZones, lang, accessFailed ? "failed" : "loading")]
+    .sort((a, b) => LEVEL_ORDER[a.level] - LEVEL_ORDER[b.level]);
   const toCheck = checks.filter((c) => c.level === "warn").length;
   const meters = siteStands.reduce((sum, s) => sum + (s.linearMeters ?? 0), 0);
 
@@ -248,6 +258,15 @@ export function Organizer({ site, categories, zoneTypes = ZONE_TYPES, data, stor
                 {big(() => { downloadText(standsCsv(siteStands, categories, lang), exportFileName(site.name)); setToast(t.exported); }, `📊 ${t.exportCsv}`, "secondary")}
                 {big(() => window.print(), `🖨️ ${t.print}`, "secondary")}
               </div>
+              <div className="row">
+                {big(() => setShowQr((v) => !v), `📱 ${t.qr}`, "secondary")}
+              </div>
+              {showQr && (
+                <div className="qr-box">
+                  <QrCode text={visitorUrl(window.location.href, site.id)} size={200} title={t.qr} />
+                  <p>{t.qrHint}</p>
+                </div>
+              )}
               <p className="muted small">{t.dragHint} · <button className="link" onClick={store.reset}>{t.resetDemo}</button></p>
             </>
           )}
@@ -421,7 +440,13 @@ function PrintList({ site, stands, categories, lang }: { site: FairSite; stands:
   const sorted = [...stands].sort((a, b) => compareSlots(a.slot, b.slot) || a.name.localeCompare(b.name, "fr"));
   return (
     <section className="print-only print-list">
-      <h2>{site.name} · {stands.length} {t.sumStands}</h2>
+      <div className="print-head">
+        <div>
+          <h2>{site.name} · {stands.length} {t.sumStands}</h2>
+          <p>{t.qrPrint}</p>
+        </div>
+        <QrCode text={visitorUrl(window.location.href, site.id)} size={110} title={t.qr} />
+      </div>
       <table>
         <thead><tr><th>N°</th><th>{t.name}</th><th>{t.electricity}</th><th>{t.barnum}</th></tr></thead>
         <tbody>

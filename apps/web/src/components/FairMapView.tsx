@@ -55,6 +55,22 @@ function FitSite({ site, stands }: { site: FairSite; stands: Stand[] }) {
   return null;
 }
 
+/** Amène le stand sélectionné (recherche, fiche) dans la partie visible de la carte. */
+function FocusSelected({ stand, zoom }: { stand: Stand | undefined; zoom: number }) {
+  const map = useMap();
+  useEffect(() => {
+    if (!stand) return;
+    // La fiche du stand couvre le bas de l'écran : le stand doit rester dans le haut de la carte.
+    const p = L.latLng(stand.lat, stand.lng);
+    if (map.getZoom() < zoom) map.setView(p, zoom, { animate: false });
+    const { x: w, y: h } = map.getSize();
+    const pt = map.latLngToContainerPoint(p);
+    if (pt.x < 0.1 * w || pt.x > 0.9 * w || pt.y < 0.1 * h || pt.y > 0.4 * h) map.panBy([pt.x - w / 2, pt.y - 0.25 * h]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [map, stand?.id]);
+  return null;
+}
+
 function ClickToPlace({ onMapClick }: { onMapClick?: (p: LatLng) => void }) {
   const map = useMapEvents({ click: (e) => onMapClick?.({ lat: e.latlng.lat, lng: e.latlng.lng }) });
   // react-leaflet n'applique className qu'à la création : on pose la classe nous-mêmes.
@@ -106,6 +122,7 @@ export function FairMapView(props: Props) {
         maxZoom={19}
       />
       <FitSite site={site} stands={siteStands} />
+      <FocusSelected stand={siteStands.find((s) => s.id === selectedId)} zoom={site.zoom} />
       <MapReady onMapReady={props.onMapReady} />
       <ClickToPlace onMapClick={props.onMapClick} />
 

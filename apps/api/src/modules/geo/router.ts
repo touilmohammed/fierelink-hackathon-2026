@@ -38,6 +38,8 @@ const WeatherQuery = z
 
 /** Arrondi à ~100 m pour que les clés de cache se recoupent entre requêtes voisines. */
 const round = (n: number) => n.toFixed(3);
+/** Lieux et équipements changent peu : l'instantané de démo est servi tout de suite (rafraîchi en fond). */
+const STABLE = { snapshotFirst: true };
 
 export function geoRouter(cache: Cache): Router {
   const r = Router();
@@ -47,11 +49,11 @@ export function geoRouter(cache: Cache): Router {
     const area = `${round(q.lat)},${round(q.lng)}:${q.radius}`;
     // Les sources sont interrogées en parallèle : si l'une tombe, on sert les autres.
     const sources: Promise<Poi[]>[] = [
-      cached(cache, `poi:osm:${area}`, 24 * 3600, () => fetchOsmPois(q.lat, q.lng, q.radius)),
+      cached(cache, `poi:osm:${area}`, 24 * 3600, () => fetchOsmPois(q.lat, q.lng, q.radius), STABLE),
       // À venir : table `poi` (DATAtourisme importé, saisie locale et partenaires).
     ];
     if (isInCorsica(q)) {
-      sources.push(cached(cache, `poi:datacorsica:${area}`, 24 * 3600, () => fetchClassifiedLodging(q.lat, q.lng, q.radius)));
+      sources.push(cached(cache, `poi:datacorsica:${area}`, 24 * 3600, () => fetchClassifiedLodging(q.lat, q.lng, q.radius), STABLE));
     }
     const results = await Promise.allSettled(sources);
     const ok = results.filter((r): r is PromiseFulfilledResult<Poi[]> => r.status === "fulfilled");
@@ -72,12 +74,12 @@ export function geoRouter(cache: Cache): Router {
     const q = TouristQuery.parse(req.query);
     if (!isInCorsica(q)) return void res.status(404).json({ error: "region_not_supported" });
     const key = `tourist:${round(q.lat)},${round(q.lng)}:${q.radius}:${q.month}`;
-    res.json(await cached(cache, key, 7 * 24 * 3600, () => fetchTouristIndex(q, q.radius, q.month)));
+    res.json(await cached(cache, key, 7 * 24 * 3600, () => fetchTouristIndex(q, q.radius, q.month), STABLE));
   });
 
   r.get("/access", async (req, res) => {
     const q = z.object(coords).parse(req.query);
-    res.json(await cached(cache, `access:${round(q.lat)},${round(q.lng)}`, 24 * 3600, () => fetchAccess(q.lat, q.lng)));
+    res.json(await cached(cache, `access:${round(q.lat)},${round(q.lng)}`, 24 * 3600, () => fetchAccess(q.lat, q.lng), STABLE));
   });
 
   r.get("/geocode", async (req, res) => {

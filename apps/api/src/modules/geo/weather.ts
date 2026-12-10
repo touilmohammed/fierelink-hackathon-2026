@@ -9,6 +9,8 @@ import { fetchJson } from "../../lib/http";
 export const FORECAST_URL = "https://api.open-meteo.com/v1/forecast";
 export const ARCHIVE_URL = "https://archive-api.open-meteo.com/v1/archive";
 const FORECAST_HORIZON_DAYS = 15;
+/** Rafales et humidité servent aux alertes organisateur (barnums, risque incendie). */
+const DAILY_COMMON = "weather_code,temperature_2m_max,temperature_2m_min,wind_gusts_10m_max,relative_humidity_2m_min";
 
 const DAY_MS = 86_400_000;
 const toDate = (iso: string) => new Date(`${iso}T00:00:00Z`);
@@ -39,6 +41,8 @@ interface OpenMeteoDaily {
     temperature_2m_min?: (number | null)[];
     precipitation_probability_max?: (number | null)[];
     precipitation_sum?: (number | null)[];
+    wind_gusts_10m_max?: (number | null)[];
+    relative_humidity_2m_min?: (number | null)[];
   };
 }
 
@@ -51,6 +55,8 @@ export function parseDaily(json: OpenMeteoDaily): WeatherDay[] {
     tMin: d.temperature_2m_min?.[i] ?? null,
     precipProbability: d.precipitation_probability_max?.[i] ?? null,
     precipMm: d.precipitation_sum?.[i] ?? null,
+    windGustMax: d.wind_gusts_10m_max?.[i] ?? null,
+    humidityMin: d.relative_humidity_2m_min?.[i] ?? null,
   }));
 }
 
@@ -61,7 +67,7 @@ export async function getFairWeather(
   const common = { latitude: String(lat), longitude: String(lng), timezone: "Europe/Paris", start_date: mode.start, end_date: mode.end };
   const url =
     mode.kind === "forecast"
-      ? `${FORECAST_URL}?${new URLSearchParams({ ...common, daily: "weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max" })}`
-      : `${ARCHIVE_URL}?${new URLSearchParams({ ...common, daily: "weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum" })}`;
+      ? `${FORECAST_URL}?${new URLSearchParams({ ...common, daily: `${DAILY_COMMON},precipitation_probability_max` })}`
+      : `${ARCHIVE_URL}?${new URLSearchParams({ ...common, daily: `${DAILY_COMMON},precipitation_sum` })}`;
   return { kind: mode.kind, days: parseDaily(await fetchJson<OpenMeteoDaily>(url)) };
 }

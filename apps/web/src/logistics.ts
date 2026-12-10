@@ -24,6 +24,8 @@ const T = {
     noWater: "Pas de fontaine à moins d'1 km : prévoir de l'eau (chaleur, risque incendie).",
     water: (d: string) => `Fontaine la plus proche à ${d}.`,
     pharmacy: (n: string, d: string) => `Pharmacie la plus proche : ${n} à ${d}.`,
+    pending: "Recherche des équipements autour du site (défibrillateur, eau, toilettes…)…",
+    unavailable: "Équipements autour du site indisponibles pour le moment : défibrillateur, eau et toilettes à vérifier sur place.",
   },
   en: {
     noSecours: "No first-aid post on the map.",
@@ -37,6 +39,8 @@ const T = {
     noWater: "No drinking fountain within 1 km: plan water (heat, fire risk).",
     water: (d: string) => `Nearest drinking fountain: ${d}.`,
     pharmacy: (n: string, d: string) => `Nearest pharmacy: ${n}, ${d} away.`,
+    pending: "Looking up facilities around the site (defibrillator, water, toilets…)…",
+    unavailable: "Facilities around the site are unavailable right now: check defibrillator, water and toilets on site.",
   },
   co: {
     noSecours: "Nisun postu di succorsu nant'à u pianu.",
@@ -50,14 +54,28 @@ const T = {
     noWater: "Nisuna funtana à menu d'1 km : prevede l'acqua (calore, risicu d'incendiu).",
     water: (d: string) => `Funtana a più vicina à ${d}.`,
     pharmacy: (n: string, d: string) => `Farmacia a più vicina : ${n} à ${d}.`,
+    pending: "Ricerca di l'attrezzi intornu à u situ (defibrillatore, acqua, toilette…)…",
+    unavailable: "Attrezzi intornu à u situ indispunibili per avà : verificà defibrillatore, acqua è toilette nant'à u locu.",
   },
 } satisfies Record<Lang, unknown>;
 
-export function accessChecklist(points: AccessPoint[], zones: Zone[], lang: Lang): CheckItem[] {
+/**
+ * `points` vaut null tant que les équipements autour du site ne sont pas connus (chargement ou API indisponible) :
+ * on ne liste alors que ce qui dépend du plan, sans affirmer de manque qu'on n'a pas pu vérifier.
+ */
+export function accessChecklist(points: AccessPoint[] | null, zones: Zone[], lang: Lang, status: "loading" | "failed" = "loading"): CheckItem[] {
   const t = T[lang];
   const has = (type: ZoneType) => zones.some((z) => z.type === type);
   const d = (p: AccessPoint) => formatDistance(p.distanceM, lang);
   const items: CheckItem[] = [];
+
+  if (points === null) {
+    if (!has("secours")) items.push({ id: "secours", level: "warn", text: t.noSecours, action: "secours" });
+    if (!has("accueil")) items.push({ id: "accueil", level: "warn", text: t.noAccueil, action: "accueil" });
+    if (has("parking")) items.push({ id: "parking", level: "ok", text: t.parkingOk });
+    items.push({ id: "pending", level: "info", text: status === "loading" ? t.pending : t.unavailable });
+    return items;
+  }
 
   if (!has("secours")) items.push({ id: "secours", level: "warn", text: t.noSecours, action: "secours" });
   const dae = nearest(points, "defibrillator");

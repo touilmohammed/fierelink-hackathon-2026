@@ -22,14 +22,16 @@
       "name": "Vezzani — village",
       "lat": 42.1676,
       "lng": 9.2557,
-      "zoom": 19
+      "zoom": 19,
+      "forest": false
     },
     {
       "id": "00000000-0000-4000-8000-000000000002",
       "name": "Forêt de Padula (Noceta)",
       "lat": 42.17973,
       "lng": 9.2212,
-      "zoom": 18
+      "zoom": 18,
+      "forest": true
     }
   ],
   "stands": [
