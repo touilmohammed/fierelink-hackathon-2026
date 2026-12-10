@@ -7,6 +7,7 @@
  *  - noms des communes en corse et en français
  */
 import type { LatLng, LocalEvent, Poi, TouristIndex } from "@fierelink/shared";
+import { normalizeName } from "../../lib/geo";
 import { fetchJson } from "../../lib/http";
 
 export const DATACORSICA_URL = "https://data.corsica/data-fair/api/v1/datasets";
@@ -162,21 +163,20 @@ export function aggregateTouristIndex(
   center: LatLng, radiusM: number, month: number, communes: CommuneRow[], capacities: CapacityRow[],
 ): TouristIndex {
   const byInsee = new Map(capacities.map((c) => [c.codgeo, c]));
-  const list = communes
-    .map((c) => {
-      const cap = byInsee.get(c.code_officiel_commune_insee);
-      return {
-        insee: c.code_officiel_commune_insee,
-        nameFr: c.nom_francais,
-        nameCo: c.nom_corse ?? null,
-        beds: cap ? touristBeds(cap) : 0,
-      };
+  // Le jeu des noms de communes liste aussi des hameaux sous le code INSEE de leur commune
+  // (ex. Tattone et Vivario, 2B354) : une ligne par code INSEE, sinon les lits sont comptés deux fois.
+  const byCode = Map.groupBy(communes, (c) => c.code_officiel_commune_insee);
+  const list = [...byCode]
+    .map(([insee, rows]) => {
+      const cap = byInsee.get(insee);
+      const main = rows.find((r) => cap && normalizeName(r.nom_francais) === normalizeName(cap.libgeo)) ?? rows[0];
+      return { insee, nameFr: main.nom_francais, nameCo: main.nom_corse ?? null, beds: cap ? touristBeds(cap) : 0 };
     })
     .sort((a, b) => b.beds - a.beds);
   const beds = list.reduce((sum, c) => sum + c.beds, 0);
   const occupancy = MONTHLY_OCCUPANCY[month - 1];
   return {
-    center,
+    center: { lat: center.lat, lng: center.lng },
     radiusM,
     month,
     occupancy,

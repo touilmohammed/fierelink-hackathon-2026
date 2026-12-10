@@ -47,6 +47,17 @@ describe("datacorsica", () => {
       expect(idx.communes.find((c) => c.insee === "2B999")?.beds).toBe(0);
     });
 
+    it("ne compte pas deux fois un hameau listé sous le code INSEE de sa commune", () => {
+      const withHamlet = [
+        { code_officiel_commune_insee: "2B354", nom_francais: "Tattone", nom_corse: "Tattò" },
+        { code_officiel_commune_insee: "2B354", nom_francais: "Vivario", nom_corse: "Vivariu" },
+      ];
+      const idx = aggregateTouristIndex({ ...center, radius: 15000 } as typeof center, 15000, 7, withHamlet,
+        [{ codgeo: "2B354", libgeo: "Vivario", htch15: 50, cpgeo15: 10, vv15: 0, rt15: 0 }]);
+      expect(idx.communes).toEqual([{ insee: "2B354", nameFr: "Vivario", nameCo: "Vivariu", beds: idx.touristBeds }]);
+      expect(idx.center).toEqual(center); // pas de paramètres de requête parasites dans la réponse
+    });
+
     it("suit la saison", () => {
       expect(aggregateTouristIndex(center, 15000, 12, communes, caps).potentialTourists)
         .toBeLessThan(aggregateTouristIndex(center, 15000, 7, communes, caps).potentialTourists);

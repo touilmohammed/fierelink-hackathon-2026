@@ -60,7 +60,7 @@ Constats :
 | Mesure | Résultat |
 |---|---|
 | POI à 8 km de Vezzani | 33 (OSM 32, data.corsica 1) ; 86 à 12 km |
-| Indice touristique à 15 km en juillet | 797 lits sur 30 communes, soit 677 touristes potentiels. Vezzani seul ne compte aucun lit : d'où le calcul sur un rayon. |
+| Indice touristique à 15 km en juillet | 634 lits, soit environ 539 touristes potentiels. Vezzani seul ne compte aucun lit : d'où le calcul sur un rayon. Le jeu des noms de communes liste aussi des hameaux sous le code INSEE de leur commune (Tattone et Vivario, 2B354) : on agrège par code INSEE pour ne pas compter les lits deux fois (797 avant correction). |
 | Agenda | L'édition 2023 de la foire figure dans OpenAgenda (data.corsica) |
 | Site de Padula | Coordonnées approximatives (vers la Funtana di Padula, D343). À confirmer avec l'organisatrice. |
 

@@ -5,7 +5,7 @@
  */
 import {
   BARNUM, ELECTRICITY, StandInputSchema, ZONE_TYPES, label,
-  type AccessPoint, type CategoryDef, type FairWeather, type FairSite, type LatLng, type Lang, type PlanOverlay, type Stand, type StandInput, type Zone, type ZoneType,
+  type AccessPoint, type CategoryDef, type FairWeather, type LocalEvent, type TouristIndex, type FairSite, type LatLng, type Lang, type PlanOverlay, type Stand, type StandInput, type Zone, type ZoneType,
 } from "@fierelink/shared";
 import type L from "leaflet";
 import { useCallback, useEffect, useState } from "react";
@@ -15,7 +15,7 @@ import { ORG, ZONE_LABELS } from "../i18n";
 import { ZONE_COLORS, shortSlot, visitorUrl } from "../lib";
 import { QrCode } from "../components/QrCode";
 import { downloadText, exportFileName, standsCsv, compareSlots } from "../export";
-import { accessChecklist, type CheckItem } from "../logistics";
+import { accessChecklist, eventConflicts, type CheckItem } from "../logistics";
 import { weatherAlerts } from "../weatherAlerts";
 import { downscaleImage, type FairData, type useFairData } from "../store";
 
@@ -48,10 +48,15 @@ interface Props {
   /** Météo des dates de la foire (prévision ou repère de l'an dernier). */
   weather?: FairWeather | null;
   fairStart: string;
+  fairEnd: string;
+  /** Agenda autour du site (null : indisponible ou hors Corse). */
+  events?: LocalEvent[] | null;
+  /** Public potentiel : touristes hébergés autour du site ce mois-là (null : indisponible ou hors Corse). */
+  tourist?: TouristIndex | null;
   lang: Lang;
 }
 
-export function Organizer({ site, categories, zoneTypes = ZONE_TYPES, data, store, access, accessFailed = false, weather, fairStart, lang }: Props) {
+export function Organizer({ site, categories, zoneTypes = ZONE_TYPES, data, store, access, accessFailed = false, weather, fairStart, fairEnd, events = null, tourist = null, lang }: Props) {
   const t = ORG[lang];
   const [flow, setFlow] = useState<Flow>({ kind: "idle" });
   const [toast, setToast] = useState<string | null>(null);
@@ -140,7 +145,11 @@ export function Organizer({ site, categories, zoneTypes = ZONE_TYPES, data, stor
 
   const elec = siteStands.filter((s) => s.electricity !== "none").length;
   const barnums = siteStands.filter((s) => s.barnum === "needed").length;
-  const checks = [...weatherAlerts(weather, site, fairStart, lang), ...accessChecklist(access, siteZones, lang, accessFailed ? "failed" : "loading")]
+  const checks = [
+    ...weatherAlerts(weather, site, fairStart, lang),
+    ...accessChecklist(access, siteZones, lang, accessFailed ? "failed" : "loading"),
+    ...eventConflicts(events, fairStart, fairEnd, lang),
+  ]
     .sort((a, b) => LEVEL_ORDER[a.level] - LEVEL_ORDER[b.level]);
   const toCheck = checks.filter((c) => c.level === "warn").length;
   const meters = siteStands.reduce((sum, s) => sum + (s.linearMeters ?? 0), 0);
@@ -225,6 +234,12 @@ export function Organizer({ site, categories, zoneTypes = ZONE_TYPES, data, stor
               <p className="summary">
                 <strong>{siteStands.length}</strong> {t.sumStands} · <strong>{elec}</strong> {t.sumElec} · <strong>{barnums}</strong> {t.sumBarnum} · <strong>{meters}</strong> {t.sumMeters}
               </p>
+              {tourist && tourist.touristBeds > 0 && (
+                <p className="audience" title={tourist.source}>
+                  📈 {t.audience(tourist.potentialTourists, Math.round(tourist.radiusM / 1000), monthName(tourist.month, lang))}{" "}
+                  <span className="muted small">{t.audienceDetail(tourist.touristBeds, Math.round(tourist.occupancy * 100), tourist.communes.filter((c) => c.beds > 0).slice(0, 3).map((c) => (lang === "co" && c.nameCo) || c.nameFr).join(", "))}</span>
+                </p>
+              )}
               <button className={`checks-toggle${toCheck ? " warn" : ""}`} onClick={() => setShowChecks((v) => !v)}>
                 🛡️ {t.checkTitle}{toCheck > 0 ? ` · ${toCheck} ${t.toCheck}` : " ✓"} {showChecks ? "▲" : "▼"}
               </button>
@@ -466,3 +481,6 @@ function PrintList({ site, stands, categories, lang }: { site: FairSite; stands:
     </section>
   );
 }
+
+const monthName = (m: number, lang: Lang) =>
+  new Date(2027, m - 1, 1).toLocaleDateString(lang === "en" ? "en-GB" : "fr-FR", { month: "long" });

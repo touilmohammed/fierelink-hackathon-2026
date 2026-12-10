@@ -35,3 +35,20 @@ describe("accessChecklist pendant le chargement", () => {
     expect(accessChecklist(null, [], "fr", "failed").at(-1)?.text).toContain("indisponibles");
   });
 });
+
+import { eventConflicts } from "./logistics";
+
+describe("eventConflicts", () => {
+  const ev = (title: string, start: string, end: string, city: string | null = "Venaco") =>
+    ({ id: title, title, start: `${start}T10:00:00+02:00`, end: `${end}T18:00:00+02:00`, city, lat: 42, lng: 9, url: null });
+  it("ne garde que les événements qui chevauchent les dates de la foire", () => {
+    const items = eventConflicts([ev("Concert", "2027-07-11", "2027-07-11"), ev("Rando", "2027-07-20", "2027-07-20"), ev("Expo", "2027-06-01", "2027-09-30", null)], "2027-07-10", "2027-07-11", "fr");
+    expect(items[0].text).toContain("2 autres événements");
+    expect(items[0].text).toContain("Concert (Venaco), Expo");
+    expect(items[0].text).not.toContain("Rando");
+  });
+  it("le dit quand il n'y a rien, et se tait si l'agenda est indisponible", () => {
+    expect(eventConflicts([], "2027-07-10", "2027-07-11", "fr")[0].text).toContain("Aucun autre événement");
+    expect(eventConflicts(null, "2027-07-10", "2027-07-11", "fr")).toEqual([]);
+  });
+});
