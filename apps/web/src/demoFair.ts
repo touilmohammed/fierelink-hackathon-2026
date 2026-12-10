@@ -7,6 +7,7 @@ import seed from "../../../supabase/seed/demo-festa-legnu.json";
 
 export interface DemoFair extends FairMap {
   name: string;
+  templateId: string;
   startDate: string;
   endDate: string;
   rules: string[];
@@ -17,6 +18,7 @@ export function loadDemoFair(): DemoFair {
   if (!template) throw new Error(`Modèle inconnu : ${seed.fair.templateId}`);
   return {
     name: seed.fair.name,
+    templateId: seed.fair.templateId,
     startDate: seed.fair.startDate,
     endDate: seed.fair.endDate,
     rules: seed.fair.rules,

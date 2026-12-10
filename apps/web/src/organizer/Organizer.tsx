@@ -1,0 +1,386 @@
+/**
+ * Mode organisateur, pensé pour des personnes peu à l'aise avec le numérique (scénario A) :
+ * une seule question par écran, gros boutons, toucher la carte plutôt que saisir des coordonnées,
+ * possibilité de corriger à chaque étape, confirmation avant suppression.
+ */
+import {
+  BARNUM, ELECTRICITY, StandInputSchema, ZONE_TYPES, label,
+  type CategoryDef, type FairSite, type LatLng, type Lang, type PlanOverlay, type Stand, type StandInput, type Zone, type ZoneType,
+} from "@fierelink/shared";
+import type L from "leaflet";
+import { useCallback, useEffect, useState } from "react";
+import { FairMapView } from "../components/FairMapView";
+import { initialCorners, type Corners } from "../components/RotatedImage";
+import { ORG, ZONE_LABELS } from "../i18n";
+import { ZONE_COLORS, shortSlot } from "../lib";
+import { downscaleImage, type FairData, type useFairData } from "../store";
+
+type Store = ReturnType<typeof useFairData>;
+type StandDraft = Partial<StandInput> & { id?: string };
+interface PhotoDraft { url: string; corners: Corners; opacity: number; id?: string }
+
+type Flow =
+  | { kind: "idle" }
+  | { kind: "stand"; step: "category" | "place" | "details"; draft: StandDraft; moveOnly?: boolean }
+  | { kind: "zone"; step: "type" | "place" | "size"; draft: { type?: ZoneType; lat?: number; lng?: number; label?: string } }
+  | { kind: "photo"; step: "pick" | "adjust"; draft?: PhotoDraft }
+  | { kind: "standMenu"; stand: Stand; confirmDelete?: boolean }
+  | { kind: "zoneMenu"; zone: Zone; confirmDelete?: boolean };
+
+const ZONE_SIZES = [{ key: "small", radiusM: 6 }, { key: "medium", radiusM: 12 }, { key: "large", radiusM: 25 }] as const;
+const METERS = [3, 6, 9, 12];
+
+interface Props {
+  site: FairSite;
+  categories: CategoryDef[];
+  zoneTypes?: readonly ZoneType[];
+  data: FairData;
+  store: Store;
+  lang: Lang;
+}
+
+export function Organizer({ site, categories, zoneTypes = ZONE_TYPES, data, store, lang }: Props) {
+  const t = ORG[lang];
+  const [flow, setFlow] = useState<Flow>({ kind: "idle" });
+  const [toast, setToast] = useState<string | null>(null);
+  const [map, setMap] = useState<L.Map | null>(null);
+  const [showMore, setShowMore] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const onMapReady = useCallback((m: L.Map) => setMap(m), []);
+
+  const siteStands = data.stands.filter((s) => s.siteId === site.id);
+  const siteZones = data.zones.filter((z) => z.siteId === site.id);
+  const siteOverlay = data.overlays.find((o) => o.siteId === site.id) ?? null;
+  const catOf = (key?: string) => categories.find((c) => c.key === key);
+
+  useEffect(() => { setFlow({ kind: "idle" }); }, [site.id]);
+  useEffect(() => {
+    if (!toast) return;
+    const id = setTimeout(() => setToast(null), 2500);
+    return () => clearTimeout(id);
+  }, [toast]);
+
+  const done = (msg = t.saved) => { setFlow({ kind: "idle" }); setToast(msg); setShowMore(false); setError(null); };
+
+  // ---------- Enregistrements ----------
+
+  function saveStand(draft: StandDraft) {
+    const parsed = StandInputSchema.safeParse({ ...draft, siteId: site.id });
+    if (!parsed.success) {
+      setError(parsed.error.issues.some((i) => i.path[0] === "name") ? t.required : parsed.error.issues[0].message);
+      return;
+    }
+    store.upsertStand({ ...parsed.data, id: draft.id ?? crypto.randomUUID(), fairId: "demo" });
+    done();
+  }
+
+  function saveZone(radiusM: number) {
+    if (flow.kind !== "zone" || !flow.draft.type || flow.draft.lat === undefined || flow.draft.lng === undefined) return;
+    store.upsertZone({
+      id: crypto.randomUUID(), fairId: "demo", siteId: site.id, type: flow.draft.type, label: flow.draft.label?.trim() || null,
+      shape: { kind: "circle", lat: flow.draft.lat, lng: flow.draft.lng, radiusM },
+    });
+    done();
+  }
+
+  function savePhoto(d: PhotoDraft) {
+    const overlay: PlanOverlay = {
+      id: d.id ?? crypto.randomUUID(), fairId: "demo", siteId: site.id, imagePath: "local", imageUrl: d.url, opacity: d.opacity, ...d.corners,
+    };
+    store.setOverlay(site.id, overlay);
+    done();
+  }
+
+  async function onPickPhoto(file: File | undefined) {
+    if (!file || !map) return;
+    const img = await downscaleImage(file);
+    setFlow({ kind: "photo", step: "adjust", draft: { url: img.dataUrl, corners: initialCorners(map, img.width, img.height), opacity: 0.6 } });
+  }
+
+  // ---------- Ce que la carte doit afficher selon l'étape ----------
+
+  const placing = (flow.kind === "stand" || flow.kind === "zone") && flow.step === "place";
+  const onMapClick = placing
+    ? (p: LatLng) => setFlow((f) => (f.kind === "stand" || f.kind === "zone" ? ({ ...f, draft: { ...f.draft, ...p } } as Flow) : f))
+    : undefined;
+
+  const ghost =
+    flow.kind === "stand" && flow.draft.lat !== undefined && flow.draft.lng !== undefined
+      ? { lat: flow.draft.lat, lng: flow.draft.lng, color: catOf(flow.draft.category)?.color ?? "#555", text: shortSlot(flow.draft.slot ?? null) }
+      : null;
+  const ghostZone =
+    flow.kind === "zone" && flow.draft.type && flow.draft.lat !== undefined && flow.draft.lng !== undefined
+      ? { lat: flow.draft.lat, lng: flow.draft.lng, radiusM: 12, type: flow.draft.type }
+      : null;
+
+  const photoDraft = flow.kind === "photo" && flow.step === "adjust" ? flow.draft : undefined;
+  const overlays: PlanOverlay[] = photoDraft
+    ? [{ id: "draft", fairId: "demo", siteId: site.id, imagePath: "local", imageUrl: photoDraft.url, opacity: photoDraft.opacity, ...photoDraft.corners }]
+    : siteOverlay ? [siteOverlay] : [];
+
+  // Pendant un déplacement, on masque le stand à sa place d'origine (le fantôme le remplace).
+  const editingId = flow.kind === "stand" ? flow.draft.id : undefined;
+  const shownStands = editingId && placing ? siteStands.filter((s) => s.id !== editingId) : siteStands;
+
+  // ---------- Résumé pour l'organisateur (ce qu'il suit aujourd'hui dans ses tableurs) ----------
+
+  const elec = siteStands.filter((s) => s.electricity !== "none").length;
+  const barnums = siteStands.filter((s) => s.barnum === "needed").length;
+  const meters = siteStands.reduce((sum, s) => sum + (s.linearMeters ?? 0), 0);
+
+  const big = (onClick: () => void, text: string, cls = "") => <button className={`big-btn ${cls}`} onClick={onClick}>{text}</button>;
+
+  return (
+    <>
+      <FairMapView
+        site={site}
+        siteStands={siteStands}
+        stands={shownStands}
+        zones={siteZones}
+        categories={categories}
+        pois={[]}
+        overlays={overlays}
+        lang={lang}
+        selectedId={flow.kind === "standMenu" ? flow.stand.id : null}
+        onSelect={(stand) => !placing && flow.kind !== "photo" && setFlow({ kind: "standMenu", stand })}
+        draggable={flow.kind === "idle" || flow.kind === "standMenu"}
+        onStandMove={(stand, p) => { store.upsertStand({ ...stand, ...p }); setToast(t.saved); }}
+        onZoneSelect={(zone) => flow.kind === "idle" && setFlow({ kind: "zoneMenu", zone })}
+        onMapClick={onMapClick}
+        ghost={ghost}
+        ghostZone={ghostZone}
+        overlayEdit={photoDraft ? {
+          corners: photoDraft.corners,
+          onChange: (corner, p) => setFlow((f) => f.kind === "photo" && f.draft ? { ...f, draft: { ...f.draft, corners: { ...f.draft.corners, [corner]: p } } } : f),
+        } : null}
+        onMapReady={onMapReady}
+      />
+
+      {toast && <div className="toast" role="status">{toast}</div>}
+      {store.saveFailed && <div className="offline">{t.storageFull}</div>}
+
+      {/* Étape « toucher la carte » : bandeau en haut, la carte reste visible. */}
+      {placing && (
+        <div className="org-banner">
+          <p><strong>{flow.kind === "zone" ? t.tapMapZone : t.tapMap}</strong> {ghost || ghostZone ? t.tapAgain : ""}</p>
+          <div className="row">
+            {big(() => setFlow({ kind: "idle" }), t.cancel, "secondary")}
+            <button
+              className="big-btn"
+              disabled={!(ghost || ghostZone)}
+              onClick={() => {
+                if (flow.kind === "stand") {
+                  if (flow.moveOnly) saveStand(flow.draft);
+                  else setFlow({ ...flow, step: "details" });
+                } else if (flow.kind === "zone") setFlow({ ...flow, step: "size" });
+              }}
+            >
+              ✓ {t.confirmPlace}
+            </button>
+          </div>
+        </div>
+      )}
+
+      {photoDraft && (
+        <div className="org-banner">
+          <p><strong>{t.adjust}</strong></p>
+          <label className="slider">
+            {t.transparency}
+            <input
+              type="range" min={0.2} max={1} step={0.05} value={photoDraft.opacity}
+              onChange={(e) => setFlow({ kind: "photo", step: "adjust", draft: { ...photoDraft, opacity: Number(e.target.value) } })}
+            />
+          </label>
+          <div className="row">
+            {big(() => setFlow({ kind: "idle" }), t.cancel, "secondary")}
+            {big(() => savePhoto(photoDraft), `✓ ${t.save}`)}
+          </div>
+        </div>
+      )}
+
+      {/* Panneau du bas : une question par écran. */}
+      {!placing && !photoDraft && (
+        <div className="org-panel">
+          {flow.kind === "idle" && (
+            <>
+              <p className="summary">
+                <strong>{siteStands.length}</strong> {t.sumStands} · <strong>{elec}</strong> {t.sumElec} · <strong>{barnums}</strong> {t.sumBarnum} · <strong>{meters}</strong> {t.sumMeters}
+              </p>
+              <div className="row">
+                {big(() => setFlow({ kind: "stand", step: "category", draft: {} }), `➕ ${t.addStand}`)}
+                {big(() => setFlow({ kind: "zone", step: "type", draft: {} }), `➕ ${t.addZone}`, "secondary")}
+              </div>
+              <div className="row">
+                {big(
+                  () => setFlow(siteOverlay
+                    ? { kind: "photo", step: "adjust", draft: { url: siteOverlay.imageUrl, corners: siteOverlay, opacity: siteOverlay.opacity, id: siteOverlay.id } }
+                    : { kind: "photo", step: "pick" }),
+                  `🖼️ ${t.planPhoto}`, "secondary",
+                )}
+              </div>
+              <p className="muted small">{t.dragHint} · <button className="link" onClick={store.reset}>{t.resetDemo}</button></p>
+            </>
+          )}
+
+          {flow.kind === "stand" && flow.step === "category" && (
+            <>
+              <h2>{t.stepWhat}</h2>
+              <div className="tiles">
+                {categories.map((c) => (
+                  <button key={c.key} className="tile" style={{ borderColor: c.color }} onClick={() => setFlow({ ...flow, step: "place", draft: { ...flow.draft, category: c.key } })}>
+                    <span className="dot big" style={{ background: c.color }} /> {label(c.labels, lang)}
+                  </button>
+                ))}
+              </div>
+              {big(() => setFlow({ kind: "idle" }), t.cancel, "secondary")}
+            </>
+          )}
+
+          {flow.kind === "stand" && flow.step === "details" && (
+            <form onSubmit={(e) => { e.preventDefault(); saveStand(flow.draft); }}>
+              <label className="field">
+                {t.name}
+                <input
+                  autoFocus value={flow.draft.name ?? ""} placeholder={t.namePh} maxLength={120}
+                  onChange={(e) => { setError(null); setFlow({ ...flow, draft: { ...flow.draft, name: e.target.value } }); }}
+                />
+              </label>
+              {error && <p className="error">{error}</p>}
+              <label className="field">
+                {t.slot}
+                <input inputMode="numeric" value={flow.draft.slot ?? ""} maxLength={20}
+                  onChange={(e) => setFlow({ ...flow, draft: { ...flow.draft, slot: e.target.value || null } })} />
+              </label>
+              <button type="button" className="link" onClick={() => setShowMore((v) => !v)}>{showMore ? `▲ ${t.less}` : `▼ ${t.more}`}</button>
+              {showMore && (
+                <div className="more">
+                  <Choice label={t.meters} value={flow.draft.linearMeters ?? null}
+                    options={METERS.map((m) => ({ value: m, text: `${m} m` }))}
+                    onChange={(v) => setFlow({ ...flow, draft: { ...flow.draft, linearMeters: v } })} />
+                  <Choice label={t.electricity} value={flow.draft.electricity ?? "none"}
+                    options={ELECTRICITY.map((e) => ({ value: e, text: e === "none" ? t.none : e.toUpperCase() }))}
+                    onChange={(v) => setFlow({ ...flow, draft: { ...flow.draft, electricity: v } })} />
+                  <Choice label={t.barnum} value={flow.draft.barnum ?? "none"}
+                    options={BARNUM.map((b) => ({ value: b, text: b === "none" ? t.none : b === "own" ? t.barnumOwn : t.barnumNeeded }))}
+                    onChange={(v) => setFlow({ ...flow, draft: { ...flow.draft, barnum: v } })} />
+                  <label className="field">
+                    {t.demo}
+                    <input value={flow.draft.demonstration ?? ""} maxLength={300}
+                      onChange={(e) => setFlow({ ...flow, draft: { ...flow.draft, demonstration: e.target.value || null } })} />
+                  </label>
+                </div>
+              )}
+              <div className="row">
+                <button type="button" className="big-btn secondary" onClick={() => setFlow({ ...flow, step: "place" })}>{t.back}</button>
+                <button type="submit" className="big-btn">✓ {t.save}</button>
+              </div>
+            </form>
+          )}
+
+          {flow.kind === "zone" && flow.step === "type" && (
+            <>
+              <h2>{t.stepZoneType}</h2>
+              <div className="tiles">
+                {zoneTypes.map((z) => (
+                  <button key={z} className="tile" style={{ borderColor: ZONE_COLORS[z] }} onClick={() => setFlow({ kind: "zone", step: "place", draft: { type: z } })}>
+                    <span className="dot big" style={{ background: ZONE_COLORS[z] }} /> {ZONE_LABELS[z][lang]}
+                  </button>
+                ))}
+              </div>
+              {big(() => setFlow({ kind: "idle" }), t.cancel, "secondary")}
+            </>
+          )}
+
+          {flow.kind === "zone" && flow.step === "size" && (
+            <>
+              <h2>{t.size}</h2>
+              <label className="field">
+                {t.zoneLabel}
+                <input value={flow.draft.label ?? ""} maxLength={120}
+                  onChange={(e) => setFlow({ ...flow, draft: { ...flow.draft, label: e.target.value } })} />
+              </label>
+              <div className="row">
+                {ZONE_SIZES.map((s) => big(() => saveZone(s.radiusM), t[s.key]))}
+              </div>
+              {big(() => setFlow({ ...flow, step: "place" }), t.back, "secondary")}
+            </>
+          )}
+
+          {flow.kind === "photo" && flow.step === "pick" && (
+            <>
+              <h2>{t.planPhoto}</h2>
+              <p>{t.photoIntro}</p>
+              <div className="row">
+                <label className="big-btn">
+                  📷 {t.takePhoto}
+                  <input hidden type="file" accept="image/*" capture="environment" onChange={(e) => onPickPhoto(e.target.files?.[0])} />
+                </label>
+                <label className="big-btn secondary">
+                  🖼️ {t.pickImage}
+                  <input hidden type="file" accept="image/*" onChange={(e) => onPickPhoto(e.target.files?.[0])} />
+                </label>
+              </div>
+              {big(() => setFlow({ kind: "idle" }), t.cancel, "secondary")}
+            </>
+          )}
+
+          {flow.kind === "standMenu" && !flow.confirmDelete && (
+            <>
+              <h2>{flow.stand.slot ? `${flow.stand.slot} · ` : ""}{flow.stand.name}</h2>
+              <p className="muted">{catOf(flow.stand.category) ? label(catOf(flow.stand.category)!.labels, lang) : ""}</p>
+              <div className="row">
+                {big(() => setFlow({ kind: "stand", step: "details", draft: { ...flow.stand } }), `✏️ ${t.edit}`)}
+                {big(() => setFlow({ kind: "stand", step: "place", draft: { ...flow.stand }, moveOnly: true }), `📍 ${t.move}`, "secondary")}
+              </div>
+              <div className="row">
+                {big(() => setFlow({ ...flow, confirmDelete: true }), `🗑️ ${t.delete}`, "danger")}
+                {big(() => setFlow({ kind: "idle" }), t.back, "secondary")}
+              </div>
+            </>
+          )}
+
+          {flow.kind === "standMenu" && flow.confirmDelete && (
+            <>
+              <h2>{t.confirmDelete}</h2>
+              <p>{flow.stand.name}</p>
+              <div className="row">
+                {big(() => setFlow({ ...flow, confirmDelete: false }), t.no, "secondary")}
+                {big(() => { store.removeStand(flow.stand.id); done(t.deleted); }, t.yes, "danger")}
+              </div>
+            </>
+          )}
+
+          {flow.kind === "zoneMenu" && (
+            <>
+              <h2>{flow.confirmDelete ? t.confirmDeleteZone : flow.zone.label ?? ZONE_LABELS[flow.zone.type][lang]}</h2>
+              <div className="row">
+                {flow.confirmDelete
+                  ? <>{big(() => setFlow({ ...flow, confirmDelete: false }), t.no, "secondary")}{big(() => { store.removeZone(flow.zone.id); done(t.deleted); }, t.yes, "danger")}</>
+                  : <>{big(() => setFlow({ ...flow, confirmDelete: true }), `🗑️ ${t.delete}`, "danger")}{big(() => setFlow({ kind: "idle" }), t.back, "secondary")}</>}
+              </div>
+            </>
+          )}
+
+        </div>
+      )}
+
+      {photoDraft && siteOverlay && (
+        <button className="remove-photo" onClick={() => { store.setOverlay(site.id, null); done(t.deleted); }}>{t.removePhoto}</button>
+      )}
+    </>
+  );
+}
+
+/** Choix par gros boutons plutôt qu'une liste déroulante. */
+function Choice<T extends string | number>({ label: text, value, options, onChange }: {
+  label: string; value: T | null; options: { value: T; text: string }[]; onChange: (v: T) => void;
+}) {
+  return (
+    <fieldset className="choice">
+      <legend>{text}</legend>
+      {options.map((o) => (
+        <button type="button" key={String(o.value)} className={o.value === value ? "on" : ""} onClick={() => onChange(o.value)}>{o.text}</button>
+      ))}
+    </fieldset>
+  );
+}

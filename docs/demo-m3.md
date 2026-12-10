@@ -1,0 +1,47 @@
+# Démo du bloc M3 (carte et offre locale)
+
+## Lancer
+
+Deux terminaux :
+
+```
+npm run dev -w @fierelink/api
+npm run dev -w @fierelink/web
+```
+
+Puis ouvrir http://localhost:5173.
+
+| Lien | Écran |
+|---|---|
+| `/#plan` | Plan visiteur |
+| `/#autour` | Bonnes adresses |
+| `/#meteo` | Météo et infos pratiques |
+| `/#organiser` | Mode organisateur |
+
+## Scénario A : l'organisatrice prépare le plan (mode simplifié)
+
+1. Cliquer sur **🔧 Organiser**. Le résumé affiche ce qu'elle suit aujourd'hui dans ses tableurs : stands, électricité, barnums à prêter, mètres linéaires.
+2. **Plan papier** : prendre en photo le plan papier, puis faire glisser les 3 coins pour le poser sur la carte.
+3. **Ajouter un stand** :
+   - choisir le type (gros boutons) ;
+   - toucher la carte, puis valider avec « C'est le bon endroit » ;
+   - saisir le nom et le numéro du plan papier ;
+   - remplir les détails si besoin (mètres, électricité, barnum) ;
+   - enregistrer.
+
+   Le résumé se met à jour.
+4. Toucher un stand pour le **Modifier**, le **Déplacer** ou le **Supprimer** (avec confirmation). On peut aussi le faire glisser.
+5. **Ajouter une zone** : choisir le type (parking, secours…), toucher la carte, puis choisir la taille.
+
+Pour montrer la mise à jour en direct, garder un second onglet ouvert sur `/#plan` : il se met à jour à chaque modification. En production, ce rôle sera tenu par Supabase Realtime.
+
+## Scénario C : le visiteur prépare sa venue
+
+1. Basculer entre les sites **Vezzani** et **Forêt de Padula**, filtrer par catégorie, toucher un stand pour voir sa fiche (démonstrations).
+2. **Autour** : hébergements, restauration et activités à proximité (OSM et data.corsica), avec les boutons Appeler et Itinéraire.
+3. **Météo** : prévision, ou relevé des mêmes dates l'an dernier si la foire est à plus de 16 jours. Puis les règles pratiques.
+4. **Hors ligne** : consulter une fois, passer en mode avion, recharger. Le plan, les adresses et la météo restent consultables, avec un bandeau qui signale l'absence de réseau.
+
+## Limites du prototype
+- Les modifications sont stockées dans le navigateur (`localStorage`). Elles passeront par l'API et Supabase quand la table `fairs` (bloc A) sera prête.
+- Les textes corses sont à faire relire.
