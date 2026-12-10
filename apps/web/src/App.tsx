@@ -16,7 +16,7 @@ import { demoKeyFrom, loadDemoFair } from "./demoFair";
 import { VOLUNTEER_REGISTRATION_STORAGE_KEY, VolunteerJoinFlow } from "./features/volunteers/VolunteerJoinFlow";
 import { useAsync, useOnline } from "./hooks";
 import { ORG, STRINGS } from "./i18n";
-import { demoNow, siteFromUrl } from "./lib";
+import { demoNow, localeOf, siteFromUrl } from "./lib";
 import { OrganizerApp, isOrganizerHash } from "./organizer/OrganizerApp";
 import { PinGate } from "./organizer/PinGate";
 import { storageKey, useFairData } from "./store";
@@ -160,9 +160,9 @@ export function App() {
           <div>
             <h1>{fair.name}</h1>
             <p className="muted small">
-              {new Date(`${fair.startDate}T12:00:00`).toLocaleDateString(lang === "en" ? "en-GB" : "fr-FR", { day: "numeric", month: "long" })}
+              {new Date(`${fair.startDate}T12:00:00`).toLocaleDateString(localeOf(lang), { day: "numeric", month: "long" })}
               {" – "}
-              {new Date(`${fair.endDate}T12:00:00`).toLocaleDateString(lang === "en" ? "en-GB" : "fr-FR", { day: "numeric", month: "long", year: "numeric" })}
+              {new Date(`${fair.endDate}T12:00:00`).toLocaleDateString(localeOf(lang), { day: "numeric", month: "long", year: "numeric" })}
             </p>
           </div>
         </div>

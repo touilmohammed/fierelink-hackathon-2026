@@ -1,7 +1,7 @@
 /** Météo aux dates de la foire (Open-Meteo), avec repère « l'an dernier » si trop tôt. */
 import type { FairWeather, Lang } from "@fierelink/shared";
 import { STRINGS } from "../i18n";
-import { weatherInfo } from "../lib";
+import { localeOf, weatherInfo } from "../lib";
 
 interface Props { weather?: FairWeather; startDate: string; lang: Lang; loading: boolean; failed: boolean; rules: string[] }
 
@@ -14,7 +14,7 @@ function fairDay(startDate: string, i: number): string {
 
 export function WeatherCard({ weather, startDate, lang, loading, failed, rules }: Props) {
   const t = STRINGS[lang];
-  const fmt = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString(lang === "en" ? "en-GB" : "fr-FR", { weekday: "long", day: "numeric", month: "long" });
+  const fmt = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString(localeOf(lang), { weekday: "long", day: "numeric", month: "long" });
   return (
     <div className="list">
       <h2 className="pad">{t.weather}</h2>

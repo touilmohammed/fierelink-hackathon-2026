@@ -11,6 +11,7 @@ import type { CheckItem } from "../logistics";
 import { daysUntil, fairStatus } from "./checks";
 import { SHELL } from "./shellI18n";
 import { TerritoryMap } from "./TerritoryMap";
+import { localeOf } from "../lib";
 
 export type Section = "dashboard" | "map" | "fairs" | "team";
 
@@ -34,7 +35,7 @@ export function Dashboard({ fair, fairs, site, planning, checks, tourist, now, l
   const warn = checks.filter((c) => c.level === "warn");
   const upcoming = fairs.filter((f) => fairStatus(f.startDate, f.endDate, now) !== "past");
   const days = daysUntil(fair.startDate, fair.endDate, now);
-  const nf = new Intl.NumberFormat(lang === "en" ? "en-GB" : "fr-FR");
+  const nf = new Intl.NumberFormat(localeOf(lang));
 
   return (
     <div className="section-scroll dash">
@@ -88,7 +89,7 @@ export function Dashboard({ fair, fairs, site, planning, checks, tourist, now, l
                   <button onClick={() => f.key === fair.key ? onSection("fairs") : onOpenFair(f)}>
                     <span className="fair-date">
                       <strong>{f.startDate.slice(8, 10)}</strong>
-                      <small>{new Date(`${f.startDate}T12:00:00`).toLocaleDateString(lang === "en" ? "en-GB" : "fr-FR", { month: "short" })}</small>
+                      <small>{new Date(`${f.startDate}T12:00:00`).toLocaleDateString(localeOf(lang), { month: "short" })}</small>
                     </span>
                     <span className="fair-info">
                       <strong>{f.name}</strong>

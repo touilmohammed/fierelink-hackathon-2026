@@ -43,6 +43,10 @@ export default async function ({ base, newPage, clickText, shot, wait }) {
   await clickText(vol, "CO", ".langs button");
   assert.match(await vol.$eval(".pass-card", (e) => e.textContent), /Iscrizzione cunfirmata/);
   assert.match(await vol.$eval(".pass-card", (e) => e.textContent), /Sabbatu mane/);
+  await clickText(vol, "IT", ".langs button");
+  assert.match(await vol.$eval(".pass-card", (e) => e.textContent), /Iscrizione confermata/);
+  assert.match(await vol.$eval(".pass-card", (e) => e.textContent), /Sabato mattina/);
+  await shot(vol, "inscription-italien");
   await shot(vol, "inscription-corse");
 
   // --- Téléphone en HTTP sur le Wi-Fi local (http://IP-du-PC:3000) : pas de contexte sécurisé, donc
@@ -78,5 +82,5 @@ export default async function ({ base, newPage, clickText, shot, wait }) {
   // Remise à l'état de départ pour les autres scénarios
   const reset = await fetch(`${base}/api/volunteers/demo/reset`, { method: "POST", headers: { "x-organizer-pin": "2027" } });
   assert.equal(reset.status, 204);
-  return "PIN, CSP, parcours bénévole EN/CO, HTTP sur Wi-Fi (sans contexte sécurisé)";
+  return "PIN, CSP, parcours bénévole EN/CO/IT, HTTP sur Wi-Fi (sans contexte sécurisé)";
 }
