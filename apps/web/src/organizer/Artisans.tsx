@@ -1,7 +1,6 @@
 /**
  * Section Artisans du centre de contrôle : valider les comptes créés par les artisans,
- * leur envoyer des formulaires (dans leur espace + e-mail préparé dans la messagerie de l'admin), lire les réponses.
- * Aucun e-mail ne part du serveur : c'est la messagerie de l'organisateur qui envoie.
+ * leur envoyer des formulaires (dans leur espace + par e-mail), lire les réponses.
  */
 import { FORM_FIELD_TYPES, type Account, type ArtisanFormWithResponses, type FormFieldType, type Lang } from "@fierelink/shared";
 import { useEffect, useState } from "react";
@@ -18,7 +17,7 @@ interface Props {
 type Draft = { title: string; message: string; fields: { label: string; type: FormFieldType }[]; recipientIds: string[] };
 const emptyDraft = (): Draft => ({ title: "", message: "", fields: [{ label: "", type: "text" }], recipientIds: [] });
 
-/** Lien mailto : artisans en copie cachée (ils ne voient pas les adresses des autres). */
+/** Repli manuel par mailto pour les artisans auxquels Resend n'a pas pu envoyer le message. */
 export function mailtoLink(emails: string[], subject: string, body: string): string {
   return `mailto:?bcc=${emails.map(encodeURIComponent).join(",")}&subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 }
@@ -60,12 +59,21 @@ export function Artisans({ lang, toast }: Props) {
     const fields = draft.fields.filter((f) => f.label.trim());
     if (!draft.title.trim() || !fields.length || !draft.recipientIds.length) { setDraftError(t.formErr); return; }
     try {
-      const { form } = await api.createForm({ ...draft, fields });
-      const url = appUrl(window.location.href, "#pro");
-      setLastMail(mailtoLink(form.recipients.map((r) => r.email), form.title, t.emailBody(form.message, url)));
+      const { form, delivery } = await api.createForm({ ...draft, fields, lang });
+      setLastMail(null);
       setDraft(null);
       setDraftError(null);
-      toast(t.formCreated);
+      if (delivery.failedRecipientIds.length > 0) {
+        const failed = new Set(delivery.failedRecipientIds);
+        const url = appUrl(window.location.href, "#pro", { form: form.id });
+        const emails = form.recipients.filter((recipient) => failed.has(recipient.id)).map((recipient) => recipient.email);
+        setLastMail(mailtoLink(emails, form.title, t.emailBody(form.message, url)));
+        toast(delivery.failureReason === "not_configured"
+          ? t.emailNotConfigured(delivery.failedRecipientIds.length)
+          : t.emailPartial(delivery.failedRecipientIds.length));
+      } else {
+        toast(t.formCreated);
+      }
       await load();
     } catch (e) { setDraftError(proError(e, lang)); }
   }
@@ -140,7 +148,7 @@ export function Artisans({ lang, toast }: Props) {
                       onClick={() => setDraft({ ...draft, fields: draft.fields.map((x, j) => (j === i ? { ...x, type } : x)) })}>{typeLabel[type]}</button>
                   ))}
                   {draft.fields.length > 1 && (
-                    <button type="button" onClick={() => setDraft({ ...draft, fields: draft.fields.filter((_, j) => j !== i) })}>✕ {t.removeQuestion}</button>
+                    <button type="button" className="small-btn danger" onClick={() => setDraft({ ...draft, fields: draft.fields.filter((_, j) => j !== i) })}>✕ {t.removeQuestion}</button>
                   )}
                 </div>
               </div>

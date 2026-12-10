@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 
 export default async function ({ base, newPage, clickText, shot, wait, fetchAs }) {
   // --- Connexion admin (e-mail + mot de passe) ---
-  const page = await newPage({ login: false });
+  const page = await newPage({ login: false, mobile: false });
+  await page.setViewport({ width: 1440, height: 900 });
   const res = await page.goto(`${base}/#organiser/carte`, { waitUntil: "domcontentloaded" });
   const csp = res.headers()["content-security-policy"];
   assert.match(csp, /script-src 'self'(;|$)/, "CSP sur la page");
@@ -12,8 +13,23 @@ export default async function ({ base, newPage, clickText, shot, wait, fetchAs }
   await page.waitForSelector(".pro-gate #pro-email");
   assert.equal(await page.$(".org-panel"), null, "centre de contrôle verrouillé");
   const typeIn = async (sel, v) => { await page.click(sel, { clickCount: 3 }); await page.type(sel, v); };
+  assert.equal(await page.$eval("#pro-heading", (el) => el.textContent), "Connexion");
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  await shot(page, "connexion-bureau");
+  await page.click(".pro-form button[type=submit]");
+  await page.waitForSelector("#pro-email-error");
+  await page.waitForFunction(() => document.activeElement?.id === "pro-email");
+  assert.equal(await page.$eval("#pro-email", (el) => el.getAttribute("aria-invalid")), "true");
+  assert.equal(await page.$eval(".pro-demo", (el) => el.open), false);
+  await page.click(".pro-demo summary");
+  assert.equal(await page.$eval(".pro-demo", (el) => el.open), true);
+  await page.click(".pro-demo summary");
   await typeIn("#pro-email", "admin@fierelink.demo");
   await typeIn("#pro-password", "mauvais-mot-de-passe");
+  await page.click(".pro-password-toggle");
+  assert.equal(await page.$eval("#pro-password", (el) => el.type), "text");
+  await page.click(".pro-password-toggle");
+  assert.equal(await page.$eval("#pro-password", (el) => el.type), "password");
   await page.click(".pro-form button[type=submit]");
   await page.waitForSelector(".pro-gate .error-box");
   assert.match(await page.$eval(".pro-gate .error-box", (e) => e.textContent), /E-mail ou mot de passe incorrect/);

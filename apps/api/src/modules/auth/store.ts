@@ -121,6 +121,9 @@ export async function seedAccounts(store: AuthStore, opts: { adminEmail?: string
   const email = opts.adminEmail?.trim().toLowerCase() || "";
   const password = opts.adminPassword || "";
   if (email && password) {
+    if (!seedDemo && DEMO_EMAILS.includes(email)) {
+      console.warn(`[comptes] ADMIN_EMAIL=${email} est un compte de démo (mot de passe public) : il reste suspendu. Choisissez une autre adresse.`);
+    }
     if (!(await store.findByEmail(email))) {
       await addAccount(store, { email, password, role: "admin", status: "active", name: "Comité de la foire" });
     }

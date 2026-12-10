@@ -25,6 +25,7 @@ export default async function ({ base, newPage, clickText, shot, wait }) {
   }, title);
   await showOn("Sciage à la gruminette");
   await page.waitForSelector(".sheet");
+  await page.waitForSelector(".stand-pin.selected");
   assert.match(page.url(), new RegExp(`site=${SITE2}`));
   assert.match(page.url(), /#plan$/);
   assert.equal(await page.$$eval(".stand-pin.selected", (e) => e.length), 1, "stand sélectionné");

@@ -14,10 +14,12 @@ import {
   type ArtisanForm,
   type ArtisanFormWithResponses,
   type ArtisanInboxItem,
+  type FormEmailDelivery,
   type Role,
 } from "@fierelink/shared";
 import { randomUUID } from "node:crypto";
 import { Router, type Request, type RequestHandler, type Response } from "express";
+import { buildFormInvitation, buildFormResponseUrl, createGmailEmailSender, type EmailSender } from "../../lib/email";
 import { rateLimit } from "../../lib/security";
 import {
   SESSION_TTL_MS,
@@ -69,12 +71,15 @@ export function requireRole(store: AuthStore, role: Role, { activeOnly = true } 
 
 export interface AuthRouterOptions {
   limits?: { logins?: number; signups?: number };
+  emailSender?: EmailSender;
+  publicAppUrl?: string;
 }
 
 export function authRouter(store: AuthStore, opts: AuthRouterOptions = {}): Router {
   const r = Router();
   const admin = requireRole(store, "admin");
   const artisan = requireRole(store, "artisan");
+  const emailSender = opts.emailSender ?? createGmailEmailSender();
   // 10 essais de connexion par IP et par 10 minutes : contre l'essai systématique des mots de passe.
   const loginLimit = rateLimit({ windowMs: 10 * 60_000, max: opts.limits?.logins ?? 10 });
   const signupLimit = rateLimit({ windowMs: 10 * 60_000, max: opts.limits?.signups ?? 10 });
@@ -155,7 +160,39 @@ export function authRouter(store: AuthStore, opts: AuthRouterOptions = {}): Rout
       createdAt: new Date().toISOString(),
     };
     await store.insertForm(form);
-    res.status(201).json({ form: await withResponses(form) });
+    const formWithRecipients = await withResponses(form);
+    const responseUrl = buildFormResponseUrl(form.id, opts.publicAppUrl);
+    const delivery: FormEmailDelivery = { sentRecipientIds: [], failedRecipientIds: [] };
+    if (!emailSender.ready || !responseUrl) {
+      delivery.failedRecipientIds = formWithRecipients.recipients.map((recipient) => recipient.id);
+      delivery.failureReason = "not_configured";
+    } else {
+      for (let i = 0; i < formWithRecipients.recipients.length; i += 3) {
+        const batch = formWithRecipients.recipients.slice(i, i + 3);
+        const results = await Promise.all(batch.map(async (recipient) => {
+          try {
+            await emailSender.send(buildFormInvitation({
+              recipientName: recipient.name,
+              recipientEmail: recipient.email,
+              title: form.title,
+              message: form.message,
+              url: responseUrl,
+              lang: input.lang ?? "fr",
+            }));
+            return { id: recipient.id, sent: true };
+          } catch (error) {
+            console.error(`[e-mail] envoi du formulaire ${form.id} au destinataire ${recipient.id} impossible:`,
+              error instanceof Error ? error.message : error);
+            return { id: recipient.id, sent: false };
+          }
+        }));
+        for (const result of results) {
+          (result.sent ? delivery.sentRecipientIds : delivery.failedRecipientIds).push(result.id);
+        }
+      }
+      if (delivery.failedRecipientIds.length) delivery.failureReason = "provider_error";
+    }
+    res.status(201).json({ form: formWithRecipients, delivery });
   });
 
   // ---------- Artisan : formulaires reçus ----------

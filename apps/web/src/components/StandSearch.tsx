@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { STRINGS } from "../i18n";
 import { shortSlot } from "../lib";
 import { searchStands } from "../search";
+import { Icon } from "./Icon";
 
 interface Props {
   stands: Stand[];
@@ -22,12 +23,13 @@ export function StandSearch({ stands, categories, sites, siteId, lang, onPick }:
 
   return (
     <div className="search">
+      <Icon name="search" />
       <input
         type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t.searchPh}
         aria-label={t.searchPh} enterKeyHint="search" autoComplete="off"
       />
       {q.trim() && (
-        <ul className="search-results" role="listbox">
+        <ul className="search-results" aria-label={t.searchPh}>
           {hits.length === 0 && <li className="muted">{t.noResult}</li>}
           {hits.map(({ stand: s }) => {
             const cat = categories.find((c) => c.key === s.category);

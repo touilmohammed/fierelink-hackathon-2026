@@ -2,6 +2,7 @@ import { VOLUNTEER_TIME_SLOTS, planningTotals, type FairSite, type Lang, type Vo
 import { useState } from "react";
 import { ApiError } from "../api";
 import { DataTable } from "../components/DataTable";
+import { SiteSelector } from "../components/SiteSelector";
 import { downloadText } from "../export";
 import { ORG, STRINGS } from "../i18n";
 import { PRO } from "../pro/i18n";
@@ -31,37 +32,46 @@ export function VolunteerPlanningView({ lang, site, sites, planning, mode, onSit
   const selected = visible.find((row) => row.shift.id === selectedId);
   const staff = planningTotals(rows);
 
+  const isSchedule = mode === "planning";
+  const changeSite = (siteId: string) => {
+    setSelectedId(null);
+    onSite(siteId);
+  };
+  const summary = planning.data && (
+    <p className="summary planning-summary">
+      <strong>{staff.filled}/{staff.total}</strong> {t.spotsFilled} · <strong>{staff.missing}</strong> {t.toFill}
+    </p>
+  );
+
   return (
-    <main className="section-scroll team planning-workspace">
+    <main className={`section-scroll team planning-workspace${isSchedule ? " planning-workspace--schedule" : ""}`}>
+      {summary}
+      {sites.length > 1 && <SiteSelector label={d.selectSite} sites={sites} value={site.id} onChange={changeSite} />}
       <div className="control-bar">
-        {sites.length > 1 && <label className="field">{d.site}
-          <select value={site.id} onChange={(e) => { setSelectedId(null); onSite(e.target.value); }}>
-            {sites.map((value) => <option key={value.id} value={value.id}>{value.name}</option>)}
-          </select>
-        </label>}
-        <label className="field">{t.printSlot}
+        <label className="field planning-slot-filter">{t.printSlot}
           <select value={slot} onChange={(e) => setSlot(e.target.value)}>
             <option value="">{d.all}</option>
             {VOLUNTEER_TIME_SLOTS.map((value) => <option key={value} value={value}>{SLOT_LABELS[value][lang]}</option>)}
           </select>
         </label>
         <label className="check-input"><input type="checkbox" checked={missingOnly} onChange={(e) => setMissingOnly(e.target.checked)} />{t.toFill}</label>
-        <button type="button" className="big-btn secondary" onClick={onRefresh}>{t.refresh}</button>
-        {mode === "planning" && <>
-          <button type="button" className="big-btn secondary" disabled={!planning.data} onClick={() => {
-            if (!planning.data) return;
-            downloadText(planningCsv(planning.data.rows, lang), "planning-benevoles.csv");
-            toast(t.exported);
-          }}>{t.exportPlanning}</button>
-          <button type="button" className="big-btn secondary" disabled={!planning.data} onClick={onPrint}>{t.printPlanning}</button>
-        </>}
+        {isSchedule ? (
+          <div className="planning-actions">
+            <button type="button" className="big-btn" onClick={onRefresh}>{t.refresh}</button>
+            <button type="button" className="big-btn secondary" disabled={!planning.data} onClick={() => {
+              if (!planning.data) return;
+              downloadText(planningCsv(planning.data.rows, lang), "planning-benevoles.csv");
+              toast(t.exported);
+            }}>{t.exportPlanning}</button>
+            <button type="button" className="big-btn secondary" disabled={!planning.data} onClick={onPrint}>{t.printPlanning}</button>
+          </div>
+        ) : <button type="button" className="big-btn" onClick={onRefresh}>{t.refresh}</button>}
       </div>
       {planning.loading && <p role="status">{STRINGS[lang].loading}</p>}
       {Boolean(planning.error) && <p className="error" role="alert">
         {planning.error instanceof ApiError && planning.error.status === 401 ? PRO[lang].sessionExpired : t.planningOffline}
       </p>}
       {planning.data && <>
-        <p className="summary"><strong>{staff.filled}/{staff.total}</strong> {t.spotsFilled} · <strong>{staff.missing}</strong> {t.toFill}</p>
         {!visible.length ? <p className="muted" role="status">{rows.length ? d.noResults : t.noShifts}</p> : (
           <DataTable label={mode === "staffing" ? d.staffing : d.planning}
             columns={[t.printSlot, t.printPost, d.zone, d.needed, d.assigned, t.toFill, d.status]}>
@@ -83,7 +93,7 @@ export function VolunteerPlanningView({ lang, site, sites, planning, mode, onSit
                   </div>}
                 </td>
                 <td>{row.missing}</td>
-                <td>{row.missing > 0 ? t.toFill : d.complete}</td>
+                <td className={row.missing === 0 ? "planning-complete" : undefined}>{row.missing > 0 ? t.toFill : d.complete}</td>
               </tr>
             ))}
           </DataTable>

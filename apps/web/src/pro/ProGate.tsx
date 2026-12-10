@@ -1,10 +1,8 @@
-/**
- * Entrée de l'espace pro : connexion (admin, artisan) ou création d'un compte artisan.
- * Le bénévole et le public n'ont pas de compte : lien direct vers l'inscription bénévole.
- */
-import { ArtisanSignupInputSchema, LANGS, LoginInputSchema, type Account, type Lang } from "@fierelink/shared";
-import { useState, type FormEvent } from "react";
+import { ArtisanSignupInputSchema, LoginInputSchema, type Account, type ArtisanSignupInput, type Lang } from "@fierelink/shared";
+import { useRef, useState, type FormEvent, type InputHTMLAttributes } from "react";
 import { api } from "../api";
+import { Icon } from "../components/Icon";
+import { AppearanceControls } from "../components/AppearanceControls";
 import { PRO, proError } from "./i18n";
 
 /**
@@ -17,94 +15,200 @@ const DEMO_ACCOUNTS = import.meta.env.VITE_DEMO_ACCOUNTS !== "0"
 
 interface Props {
   lang: Lang;
-  onLang: (l: Lang) => void;
-  onSignedIn: (a: Account) => void;
+  onLang: (lang: Lang) => void;
+  onSignedIn: (account: Account) => void;
   onVolunteer: () => void;
   onPublic: () => void;
 }
 
+type Mode = "login" | "signup";
+type FieldName = keyof ArtisanSignupInput;
+
+const initialValues: ArtisanSignupInput = {
+  email: "", password: "", name: "", business: "", craft: "", town: "", phone: "",
+};
+
 export function ProGate({ lang, onLang, onSignedIn, onVolunteer, onPublic }: Props) {
   const t = PRO[lang];
-  const [mode, setMode] = useState<"login" | "signup">("login");
+  const [mode, setMode] = useState<Mode>("login");
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [f, setF] = useState({ email: "", password: "", name: "", business: "", craft: "", town: "", phone: "" });
-  const set = (k: keyof typeof f) => (e: { target: { value: string } }) => { setF((x) => ({ ...x, [k]: e.target.value })); setError(null); };
+  const [showPassword, setShowPassword] = useState(false);
+  const [serverError, setServerError] = useState<unknown>(null);
+  const [invalidFields, setInvalidFields] = useState<FieldName[]>([]);
+  const [values, setValues] = useState(initialValues);
+  const formRef = useRef<HTMLFormElement>(null);
+  const signingUp = mode === "signup";
 
-  async function submit(e: FormEvent) {
-    e.preventDefault();
-    const parsed = mode === "login" ? LoginInputSchema.safeParse(f) : ArtisanSignupInputSchema.safeParse(f);
-    // Messages de validation rédigés en français : dans les autres langues, message générique traduit.
-    if (!parsed.success) { setError(lang === "fr" ? parsed.error.issues[0]?.message ?? t.errGeneric : t.errGeneric); return; }
+  function changeMode(next: Mode) {
+    if (busy || next === mode) return;
+    setMode(next);
+    setShowPassword(false);
+    setInvalidFields([]);
+    setServerError(null);
+  }
+
+  function fieldError(field: FieldName) {
+    switch (field) {
+      case "email": return t.invalidEmail;
+      case "password": return signingUp ? t.invalidPassword : t.passwordRequired;
+      case "phone": return t.invalidPhone;
+      default: return t.textRequired;
+    }
+  }
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (busy) return;
+
+    const attempt = signingUp
+      ? { mode: "signup" as const, result: ArtisanSignupInputSchema.safeParse(values) }
+      : { mode: "login" as const, result: LoginInputSchema.safeParse(values) };
+    setServerError(null);
+
+    if (!attempt.result.success) {
+      const fields = attempt.result.error.issues.map((issue) => issue.path[0] as FieldName);
+      setInvalidFields(fields);
+      const firstInvalid = [...(formRef.current?.querySelectorAll("input") ?? [])]
+        .find((input) => fields.includes(input.name as FieldName));
+      requestAnimationFrame(() => firstInvalid?.focus());
+      return;
+    }
+
+    setInvalidFields([]);
     setBusy(true);
-    setError(null);
     try {
-      const { account } = mode === "login" ? await api.login(LoginInputSchema.parse(f)) : await api.signupArtisan(ArtisanSignupInputSchema.parse(f));
+      const { account } = attempt.mode === "signup"
+        ? await api.signupArtisan(attempt.result.data)
+        : await api.login(attempt.result.data);
       onSignedIn(account);
     } catch (err) {
-      setError(proError(err, lang));
+      setServerError(err);
     } finally {
       setBusy(false);
     }
   }
 
-  const field = (k: keyof typeof f, label: string, type = "text", extra: Record<string, string> = {}) => (
-    <div className="field">
-      <label htmlFor={`pro-${k}`}>{label}</label>
-      <input id={`pro-${k}`} type={type} value={f[k]} onChange={set(k)} required {...extra} />
-    </div>
-  );
+  function field(name: FieldName, label: string, attributes: InputHTMLAttributes<HTMLInputElement> = {}) {
+    const id = `pro-${name}`;
+    const message = invalidFields.includes(name) ? fieldError(name) : undefined;
+    const hint = signingUp && name === "password" && !message;
+    const describedBy = message ? `${id}-error` : hint ? "pro-password-hint" : undefined;
+
+    return (
+      <div className="field pro-field">
+        <label htmlFor={id}>{label}</label>
+        <div className={name === "password" ? "pro-password" : undefined}>
+          <input {...attributes} id={id} name={name} value={values[name]} required
+            aria-invalid={Boolean(message)} aria-describedby={describedBy}
+            onChange={(event) => {
+              const { value } = event.target;
+              setValues((current) => ({ ...current, [name]: value }));
+              if (message) setInvalidFields((current) => current.filter((field) => field !== name));
+              setServerError(null);
+            }} />
+          {name === "password" && (
+            <button type="button" className="icon-btn pro-password-toggle"
+              aria-controls={id} aria-label={showPassword ? t.hidePassword : t.showPassword}
+              title={showPassword ? t.hidePassword : t.showPassword}
+              onClick={() => setShowPassword(!showPassword)}>
+              <Icon name={showPassword ? "eyeOff" : "eye"} />
+            </button>
+          )}
+        </div>
+        {message && <span id={`${id}-error`} className="pro-field-error">{message}</span>}
+        {hint && <span id="pro-password-hint" className="muted small">{t.passwordHint}</span>}
+      </div>
+    );
+  }
 
   return (
-    <div className="pro-gate topo">
-      <div className="pro-gate-top">
-        <button type="button" className="back-btn" onClick={onPublic}>{t.publicBack}</button>
-        <div className="langs" role="group" aria-label="Langue">
-          {LANGS.map((l) => <button key={l} type="button" className={l === lang ? "on" : ""} onClick={() => onLang(l)}>{l.toUpperCase()}</button>)}
+    <div className="pro-gate">
+      <header className="pro-gate-top">
+        <div className="pro-brand">
+          <img src="/emblem.png" alt="" width={36} height={36} />
+          <span>FiereLink</span>
         </div>
-      </div>
-      <img className="pro-logo" src="/logo-full.png" alt="FiereLink" width={260} height={201} />
-      <h2>🔐 {t.proTitle}</h2>
-      <p className="muted">{t.proIntro}</p>
+        <div className="pro-top-actions">
+          <button type="button" className="back-btn" onClick={onPublic}>{t.publicBack}</button>
+          <AppearanceControls lang={lang} onLang={onLang} />
+        </div>
+      </header>
 
-      <div className="seg" role="tablist">
-        <button type="button" role="tab" aria-selected={mode === "login"} className={mode === "login" ? "on" : ""} onClick={() => { setMode("login"); setError(null); }}>{t.tabLogin}</button>
-        <button type="button" role="tab" aria-selected={mode === "signup"} className={mode === "signup" ? "on" : ""} onClick={() => { setMode("signup"); setError(null); }}>{t.tabSignup}</button>
-      </div>
+      <main className={`pro-access${signingUp ? " pro-access--signup" : ""}`}>
+        <section className="pro-panel" aria-labelledby="pro-heading">
+          <div className="seg pro-modes" role="group" aria-label={t.proTitle}>
+            <button type="button" aria-pressed={!signingUp} className={!signingUp ? "on" : ""} disabled={busy}
+              onClick={() => changeMode("login")}>{t.tabLogin}</button>
+            <button type="button" aria-pressed={signingUp} className={signingUp ? "on" : ""} disabled={busy}
+              onClick={() => changeMode("signup")}>{t.tabSignup}</button>
+          </div>
 
-      <form className="volunteer-form pro-form" onSubmit={submit} noValidate>
-        {mode === "signup" && <p className="muted small">{t.signupIntro}</p>}
-        {mode === "signup" && (
-          <>
-            {field("name", t.name, "text", { autoComplete: "name" })}
-            <div className="field-names">
-              {field("business", t.business, "text", { autoComplete: "organization" })}
-              {field("craft", t.craft, "text", { placeholder: t.craftPh })}
-            </div>
-            <div className="field-names">
-              {field("town", t.town, "text", { autoComplete: "address-level2" })}
-              {field("phone", t.phone, "tel", { autoComplete: "tel", inputMode: "tel", placeholder: "06 12 34 56 78" })}
-            </div>
-          </>
-        )}
-        {field("email", t.email, "email", { autoComplete: "email", inputMode: "email" })}
-        {field("password", t.password, "password", {
-          autoComplete: mode === "login" ? "current-password" : "new-password",
-          ...(mode === "signup" ? { placeholder: t.passwordHint } : {}),
-        })}
-        {error && <div className="error-box" role="alert">⚠️ {error}</div>}
-        <button type="submit" className="btn-primary" disabled={busy}>
-          {mode === "login" ? (busy ? t.loggingIn : t.loginBtn) : (busy ? t.signingUp : t.signupBtn)}
-        </button>
-        {mode === "login" && DEMO_ACCOUNTS && (
-          <p className="muted small demo-hint">{t.demoHint.replace("{admin}", DEMO_ACCOUNTS.admin).replace("{artisan}", DEMO_ACCOUNTS.artisan)}</p>
-        )}
-      </form>
+          <div className="pro-heading">
+            <h1 id="pro-heading">{signingUp ? t.signupHeading : t.loginHeading}</h1>
+            <p className="muted">{signingUp ? t.signupIntro : t.proIntro}</p>
+          </div>
 
-      <div className="card pro-volunteer">
-        <strong>🤝 {t.volunteerCard}</strong>
-        <button type="button" className="big-btn secondary" onClick={onVolunteer}>{t.volunteerCta}</button>
-      </div>
+          <form className="pro-form" ref={formRef} onSubmit={submit} noValidate aria-busy={busy}>
+            {signingUp && (
+              <fieldset className="pro-fieldset">
+                <legend>{t.artisanDetails}</legend>
+                <div className="pro-field-grid">
+                  {field("name", t.name, { autoComplete: "name", maxLength: 80 })}
+                  {field("business", t.business, { autoComplete: "organization", maxLength: 80 })}
+                  {field("craft", t.craft, { placeholder: t.craftPh, maxLength: 80 })}
+                  {field("town", t.town, { autoComplete: "address-level2", maxLength: 80 })}
+                  {field("phone", t.phone, { type: "tel", autoComplete: "tel", inputMode: "tel", maxLength: 20 })}
+                </div>
+              </fieldset>
+            )}
+            <fieldset className="pro-fieldset">
+              {signingUp && <legend>{t.accountDetails}</legend>}
+              <div className={signingUp ? "pro-field-grid" : "pro-field-stack"}>
+                {field("email", t.email, {
+                  type: "email", autoComplete: "username", inputMode: "email", autoCapitalize: "none", maxLength: 120,
+                })}
+                {field("password", t.password, {
+                  type: showPassword ? "text" : "password",
+                  autoComplete: signingUp ? "new-password" : "current-password",
+                  maxLength: 200,
+                })}
+              </div>
+            </fieldset>
+
+            {serverError !== null && <div className="error-box" role="alert">{proError(serverError, lang)}</div>}
+            <button type="submit" className="btn-primary" disabled={busy}>
+              {signingUp ? (busy ? t.signingUp : t.signupBtn) : (busy ? t.loggingIn : t.loginBtn)}
+            </button>
+          </form>
+
+          {!signingUp && DEMO_ACCOUNTS && (
+            <details className="pro-demo">
+              <summary>{t.demoAccess}</summary>
+              <p>{t.demoHint.replace("{admin}", DEMO_ACCOUNTS.admin).replace("{artisan}", DEMO_ACCOUNTS.artisan)}</p>
+            </details>
+          )}
+        </section>
+
+        <aside className="pro-context" aria-label={t.proTitle}>
+          <div className="pro-context-content">
+            <h2>{t.proTitle}</h2>
+            <ul className="pro-roles">
+              <li>
+                <span className="pro-role-icon"><Icon name="dashboard" /></span>
+                <div><strong>{t.organiserRole}</strong><p>{t.organiserAccess}</p></div>
+              </li>
+              <li>
+                <span className="pro-role-icon"><Icon name="artisans" /></span>
+                <div><strong>{t.artisanRole}</strong><p>{t.artisanAccess}</p></div>
+              </li>
+            </ul>
+          </div>
+          <div className="pro-volunteer">
+            <p>{t.volunteerCard}</p>
+            <button type="button" className="btn-secondary" onClick={onVolunteer}>{t.volunteerCta}</button>
+          </div>
+        </aside>
+      </main>
     </div>
   );
 }
