@@ -1,0 +1,49 @@
+/** Petites fonctions pures de l'interface (testées dans lib.test.ts). */
+import type { Lang, PoiCategory, ZoneType } from "@fierelink/shared";
+
+/** Code météo WMO (Open-Meteo) → pictogramme et libellé. */
+export function weatherInfo(code: number | null, lang: Lang): { icon: string; text: string } {
+  const t = (fr: string, en: string, co: string) => (lang === "en" ? en : lang === "co" ? co : fr);
+  if (code === null) return { icon: "❔", text: "—" };
+  if (code === 0) return { icon: "☀️", text: t("Ensoleillé", "Sunny", "Sulana") };
+  if (code <= 3) return { icon: "⛅", text: t("Éclaircies", "Partly cloudy", "Nuvulosu à parte") };
+  if (code <= 48) return { icon: "🌫️", text: t("Brouillard", "Fog", "Nebbia") };
+  if (code <= 57) return { icon: "🌦️", text: t("Bruine", "Drizzle", "Stizzicaghja") };
+  if (code <= 67 || (code >= 80 && code <= 82)) return { icon: "🌧️", text: t("Pluie", "Rain", "Acqua") };
+  if (code <= 77 || code === 85 || code === 86) return { icon: "❄️", text: t("Neige", "Snow", "Neve") };
+  return { icon: "⛈️", text: t("Orage", "Storm", "Timpesta") };
+}
+
+/** 850 → "850 m", 2345 → "2,3 km" */
+export function formatDistance(m: number, lang: Lang): string {
+  if (m < 1000) return `${Math.round(m / 10) * 10} m`;
+  return `${(m / 1000).toLocaleString(lang === "en" ? "en-GB" : "fr-FR", { maximumFractionDigits: 1 })} km`;
+}
+
+export function distanceM(a: { lat: number; lng: number }, b: { lat: number; lng: number }): number {
+  const R = 6_371_000;
+  const toRad = (d: number) => (d * Math.PI) / 180;
+  const h = Math.sin(toRad(b.lat - a.lat) / 2) ** 2 +
+    Math.cos(toRad(a.lat)) * Math.cos(toRad(b.lat)) * Math.sin(toRad(b.lng - a.lng) / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+
+/** "60/61/62" → "60-62" pour tenir dans la pastille du plan. */
+export function shortSlot(slot: string | null): string {
+  if (!slot) return "";
+  const parts = slot.split("/").map((s) => s.trim()).filter(Boolean);
+  return parts.length > 1 ? `${parts[0]}-${parts[parts.length - 1]}` : parts[0];
+}
+
+export function directionsUrl(p: { lat: number; lng: number }): string {
+  return `https://www.openstreetmap.org/directions?to=${p.lat}%2C${p.lng}#map=17/${p.lat}/${p.lng}`;
+}
+
+export const POI_COLORS: Record<PoiCategory, string> = {
+  hebergement: "#1F6F8B", restauration: "#E07A1F", activite: "#7A4E9E", producteur: "#4A6B2F", service: "#5B6770",
+};
+
+export const ZONE_COLORS: Record<ZoneType, string> = {
+  cuisine: "#E07A1F", bar: "#C08A2E", concerts: "#D1495B", accueil: "#1F6F8B", parking: "#5B6770",
+  securite: "#B00020", secours: "#C62828", toilettes: "#607D8B", installation: "#8D6E63",
+};
