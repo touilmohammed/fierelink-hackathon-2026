@@ -13,7 +13,7 @@ const fr = {
   close: "Fermer", partner: "Partenaire", showOnMap: "Voir sur la carte", nearby: "Bonnes adresses autour de la foire",
   stands: "stands", rules: "Bon à savoir", measured: "relevé", gettingThere: "Venir à la foire", plannedParking: "Parking de la foire",
   searchPh: "Chercher un stand (fromage, 35…)", noResult: "Aucun stand trouvé.",
-  program: "Programme", happeningNow: "En ce moment", upNext: "À suivre", seeOnMap: "Voir sur le plan", noProgram: "Pas encore de programme pour ce jour.", addToCalendar: "Agenda", addAllToCalendar: "Tout le programme dans mon agenda", myPass: "Mon inscription", volunteerCta: "Bénévole",
+  program: "Programme", happeningNow: "En ce moment", upNext: "À suivre", seeOnMap: "Voir sur le plan", noProgram: "Pas encore de programme pour ce jour.", addToCalendar: "Agenda", addAllToCalendar: "Tout le programme dans mon agenda", myPass: "Mon Pass", volunteerCta: "Bénévole",
 };
 type Dict = typeof fr;
 
@@ -26,7 +26,7 @@ const en: Dict = {
   close: "Close", partner: "Partner", showOnMap: "Show on map", nearby: "Good places around the fair",
   stands: "stands", rules: "Good to know", measured: "recorded", gettingThere: "Getting to the fair", plannedParking: "Fair car park",
   searchPh: "Find a stall (cheese, 35…)", noResult: "No stall found.",
-  program: "Programme", happeningNow: "Happening now", upNext: "Up next", seeOnMap: "See on the map", noProgram: "No programme for this day yet.", addToCalendar: "Calendar", addAllToCalendar: "Add the whole programme to my calendar", myPass: "My registration", volunteerCta: "Volunteer",
+  program: "Programme", happeningNow: "Happening now", upNext: "Up next", seeOnMap: "See on the map", noProgram: "No programme for this day yet.", addToCalendar: "Calendar", addAllToCalendar: "Add the whole programme to my calendar", myPass: "My pass", volunteerCta: "Volunteer",
 };
 
 const co: Dict = {
@@ -38,7 +38,7 @@ const co: Dict = {
   close: "Chjode", partner: "Partenariu", showOnMap: "Vede nant'à a carta", nearby: "Bone indirizze intornu à a fiera",
   stands: "banchi", rules: "Bonu à sapè", measured: "rilevatu", gettingThere: "Vene à a fiera", plannedParking: "Parcheghju di a fiera",
   searchPh: "Circà un bancu (casgiu, 35…)", noResult: "Nisun bancu trovu.",
-  program: "Prugramma", happeningNow: "Avà", upNext: "Dopu", seeOnMap: "Vede nant'à u pianu", noProgram: "Ancu nisun prugramma per stu ghjornu.", addToCalendar: "Agenda", addAllToCalendar: "Tuttu u prugramma in a mo agenda", myPass: "A mo iscrizzione", volunteerCta: "Vuluntariu",
+  program: "Prugramma", happeningNow: "Avà", upNext: "Dopu", seeOnMap: "Vede nant'à u pianu", noProgram: "Ancu nisun prugramma per stu ghjornu.", addToCalendar: "Agenda", addAllToCalendar: "Tuttu u prugramma in a mo agenda", myPass: "U mo pass", volunteerCta: "Vuluntariu",
 };
 
 export const STRINGS: Record<Lang, Dict> = { fr, en, co };

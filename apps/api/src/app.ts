@@ -35,7 +35,7 @@ export function createApp(cache: Cache = new MemoryCache(), opts: AppOptions = {
   app.use("/api/geo", geoRouter(cache));
   // Inscriptions : 60 envois par IP et par 10 minutes (large : un jury peut partager le même Wi-Fi).
   const volunteerPosts = rateLimit({ windowMs: 10 * 60_000, max: opts.limits?.volunteerPosts ?? 60 });
-  app.post("/api/volunteers/register", volunteerPosts);
+  app.post(["/api/volunteers/register-and-match", "/api/volunteers/accept"], volunteerPosts);
   app.use("/api/volunteers", volunteersRouter(undefined, pin));
   // Vérification du PIN : 10 essais par IP et par 10 minutes, contre l'essai systématique des 10 000 codes.
   app.post("/api/organizer/check", rateLimit({ windowMs: 10 * 60_000, max: opts.limits?.pinChecks ?? 10 }), (req, res) => {

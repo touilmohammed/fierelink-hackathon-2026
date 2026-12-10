@@ -5,13 +5,15 @@ import { createApp } from "./app";
 describe("sécurité du prototype", () => {
   let base = "";
   let close = () => {};
+  const previousUrl = process.env.MATCHING_SERVICE_URL;
   beforeAll(async () => {
+    process.env.MATCHING_SERVICE_URL = "http://127.0.0.1:9";
     const server = createApp(undefined, { organizerPin: "4321", limits: { volunteerPosts: 3, pinChecks: 2 } }).listen(0);
     await new Promise((r) => server.once("listening", r));
     base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
     close = () => server.close();
   });
-  afterAll(() => close());
+  afterAll(() => { close(); process.env.MATCHING_SERVICE_URL = previousUrl; });
   const post = (path: string, body: unknown) =>
     fetch(`${base}${path}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
 
@@ -35,20 +37,23 @@ describe("sécurité du prototype", () => {
     expect(Number(third.headers.get("retry-after"))).toBeGreaterThan(0);
   });
 
-  it("limite les envois d'inscription et protège les coordonnées", async () => {
-    const registration = {
-      fairId: "festa-legnu-demo",
-      lastName: "Luciani",
-      firstName: "Anto",
-      age: 40,
-      phone: "06 12 34 56 78",
-      availabilities: ["dimanche_aprem"],
-    };
-    expect((await post("/api/volunteers/register", registration)).status).toBe(201);
-    expect((await post("/api/volunteers/register", registration)).status).toBe(201);
-    expect((await post("/api/volunteers/register", registration)).status).toBe(201);
-    expect((await post("/api/volunteers/register", registration)).status).toBe(429);
-    expect((await fetch(`${base}/api/volunteers/festa-legnu-demo`)).status).toBe(401);
+  it("refuse une mission non proposée, puis limite les envois d'inscription", async () => {
+    const reg = await (await post("/api/volunteers/register-and-match", {
+      fairId: "festa-legnu-demo", firstName: "Anto", lastName: "Santoni", phone: "06 12 34 56 78", age: 40, skills: ["cuisine"], availabilities: ["dimanche_aprem"], languages: ["fr"],
+    })).json() as { volunteer: { id: string; accessToken: string }; matches: { shift: { id: string } }[] };
+    const accept = await post("/api/volunteers/accept", {
+      fairId: "festa-legnu-demo", volunteerId: reg.volunteer.id, accessToken: reg.volunteer.accessToken,
+      shiftId: "10000000-0000-4000-8000-000000000103", matchScore: 100, matchReason: "x", // montage, vendredi soir : non proposé
+    });
+    expect(reg.matches.some((m) => m.shift.id === "10000000-0000-4000-8000-000000000103")).toBe(false);
+    expect(accept.status).toBe(400);
+    expect((await accept.json()).error).toBe("not_proposed");
+    expect((await post("/api/volunteers/accept", {})).status).toBe(400); // 3e envoi : encore admis (entrée invalide)
+    expect((await post("/api/volunteers/accept", {})).status).toBe(429); // 4e : limité
     expect((await fetch(`${base}/api/volunteers/shifts/festa-legnu-demo`)).status).toBe(200); // lectures non limitées
+    // Les téléphones des inscrits ne sortent qu'avec le PIN de cette instance
+    expect((await fetch(`${base}/api/volunteers/festa-legnu-demo`)).status).toBe(401);
+    expect((await fetch(`${base}/api/volunteers/festa-legnu-demo`, { headers: { "x-organizer-pin": "2027" } })).status).toBe(401);
+    expect((await fetch(`${base}/api/volunteers/festa-legnu-demo`, { headers: { "x-organizer-pin": "4321" } })).status).toBe(200);
   });
 });

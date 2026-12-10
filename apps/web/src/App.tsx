@@ -13,7 +13,7 @@ import { StandSearch } from "./components/StandSearch";
 import { StandSheet } from "./components/StandSheet";
 import { WeatherCard } from "./components/WeatherCard";
 import { demoKeyFrom, loadDemoFair } from "./demoFair";
-import { VOLUNTEER_REGISTRATION_STORAGE_KEY, VolunteerJoinFlow } from "./features/volunteers/VolunteerJoinFlow";
+import { VOLUNTEER_PASS_STORAGE_KEY, VolunteerJoinFlow } from "./features/volunteers/VolunteerJoinFlow";
 import { useAsync, useOnline } from "./hooks";
 import { ORG, STRINGS } from "./i18n";
 import { demoNow, siteFromUrl } from "./lib";
@@ -72,15 +72,7 @@ export function App() {
   };
 
   const joinFairId = joinFairIdFromPath(pathname);
-  const hasSavedRegistration = (() => {
-    if (typeof window === "undefined") return false;
-    try {
-      const saved = localStorage.getItem(VOLUNTEER_REGISTRATION_STORAGE_KEY);
-      return saved !== null && (JSON.parse(saved) as { fairId?: string }).fairId === fair.volunteerFairId;
-    } catch {
-      return false;
-    }
-  })();
+  const hasSavedPass = typeof window !== "undefined" && Boolean(localStorage.getItem(VOLUNTEER_PASS_STORAGE_KEY));
 
   const site = fair.sites.find((s) => s.id === siteId)!;
   const siteStands = data.stands.filter((s) => s.siteId === siteId);
@@ -175,7 +167,7 @@ export function App() {
             className="join-cta"
             onClick={() => navigate(`/join/${fair.volunteerFairId}`)}
           >
-            {hasSavedRegistration ? `✅ ${t.myPass}` : `🤝 ${t.volunteerCta}`}
+            {hasSavedPass ? `🎫 ${t.myPass}` : `🤝 ${t.volunteerCta}`}
           </button>
           <div className="langs" role="group" aria-label="Langue">
             {LANGS.map((l) => (
