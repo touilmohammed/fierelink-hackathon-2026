@@ -28,12 +28,13 @@ export default async function ({ base, newPage, clickText, shot }) {
     await shot(page, "carte-" + width);
   }
 
+  // Thème clair par défaut ; le bouton passe en sombre.
   await page.click(".theme-toggle");
-  await page.waitForSelector('html[data-theme="light"]');
-  await clickText(page, "EN", ".langs button");
+  await page.waitForSelector('html[data-theme="dark"]');
+  await page.select(".lang-select select", "en");
   assert.match(await page.$eval(".visitor-stand-directory h2", (el) => el.textContent), /Stalls/);
-  await shot(page, "carte-claire");
-  await clickText(page, "FR", ".langs button");
+  await shot(page, "carte-sombre");
+  await page.select(".lang-select select", "fr");
   await clickText(page, "Artisanat du bois", ".chips button");
   assert.ok(await page.$$eval(".stand-pin", (pins) => pins.length > 0 && pins.length < 26));
   await page.click(".visitor-stand-directory button");

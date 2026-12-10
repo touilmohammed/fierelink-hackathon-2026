@@ -6,6 +6,7 @@ import { ProgramView } from "./components/ProgramView";
 import { WeatherCard } from "./components/WeatherCard";
 import { demoKeyFrom, loadDemoFair } from "./demoFair";
 import { loadSavedRegistration } from "./features/volunteers/registration";
+import { MorePage } from "./features/visitor/MorePage";
 import { VisitorMap } from "./features/visitor/VisitorMap";
 import { useAsync, useOnline } from "./hooks";
 import { STRINGS } from "./i18n";
@@ -21,7 +22,7 @@ import { useFairData } from "./store";
 const OrganizerApp = lazy(() => import("./organizer/OrganizerApp").then((module) => ({ default: module.OrganizerApp })));
 const VolunteerJoinFlow = lazy(() => import("./features/volunteers/VolunteerJoinFlow").then((module) => ({ default: module.VolunteerJoinFlow })));
 
-const HASHES: Record<VisitorTab, string> = { plan: "#plan", program: "#programme", weather: "#meteo", organize: "#organiser" };
+const HASHES: Record<VisitorTab, string> = { plan: "#plan", program: "#programme", weather: "#meteo", more: "#plus", organize: "#organiser" };
 const tabFromHash = (hash: string): VisitorTab =>
   isOrganizerHash(hash) || hash === "#pro" ? "organize"
     : (Object.entries(HASHES).find(([, value]) => value === hash)?.[0] as VisitorTab | undefined) ?? "plan";
@@ -99,6 +100,16 @@ function FairExperience({ demo, location, navigate, lang, setLang, online }: Fai
     const u = new URL(window.location.href);
     u.searchParams.set("site", id);
     navigate(u, true);
+  };
+
+  /** Change de foire de démonstration (Festa ↔ Sagra) en repartant du plan. */
+  const switchFair = (key: string) => {
+    const url = new URL(location);
+    if (key === "festa") url.searchParams.delete("demo");
+    else url.searchParams.set("demo", key);
+    url.searchParams.delete("site");
+    url.hash = "";
+    navigate(url);
   };
 
   /** Programme → plan : sélectionne le stand du créneau, sinon met le lieu en avant. */
@@ -182,14 +193,7 @@ function FairExperience({ demo, location, navigate, lang, setLang, online }: Fai
       {tab === "plan" && (
         <VisitorMap fair={fair} data={data} site={site} lang={lang} selected={selected}
           showPoi={showPoi} highlight={highlight} onSite={switchSite}
-          onFair={(key) => {
-            const url = new URL(location);
-            if (key === "festa") url.searchParams.delete("demo");
-            else url.searchParams.set("demo", key);
-            url.searchParams.delete("site");
-            url.hash = "";
-            navigate(url);
-          }}
+          onFair={switchFair}
           onSelect={(stand) => {
             if (stand.siteId !== siteId) switchSite(stand.siteId);
             setHighlight(null);
@@ -204,6 +208,8 @@ function FairExperience({ demo, location, navigate, lang, setLang, online }: Fai
         />
       )}
       {tab === "program" && <ProgramView items={data.program} sites={fair.sites} fairName={fair.name} lang={lang} now={now} onShow={showOnMap} />}
+      {tab === "more" && <MorePage lang={lang} onLang={setLang} fair={fair} hasSavedRegistration={hasSavedRegistration}
+        onJoin={() => navigate("/join/" + fair.volunteerFairId + location.search)} onPro={() => setTab("organize")} onFair={switchFair} />}
       {tab === "weather" && <WeatherCard weather={weather.data} startDate={fair.startDate} lang={lang}
         loading={weather.loading} failed={!!weather.error} rules={fair.rules} />}
     </VisitorLayout>

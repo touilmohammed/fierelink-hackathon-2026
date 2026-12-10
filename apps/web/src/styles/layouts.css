@@ -67,11 +67,6 @@
   .volunteer-scroll .card { margin-inline: 0; }
   .pin-gate { width: min(100% - 32px, 430px); margin: var(--space-5) auto; align-self: center; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
   .pin-gate .pin-logo { width: 115px; }
-  .visitor .list { width: min(100%, 1180px); margin-inline: auto; padding-block: var(--space-4); }
-  .visitor .list .card { margin-block: 0; border-radius: 0; border-bottom: 0; }
-  .visitor .list .card:last-of-type { border-bottom: 1px solid var(--line); }
-  .visitor .list .program-item.live { background: var(--cyan-soft); box-shadow: none; }
-  .visitor .list .weather { min-height: 88px; }
 }
 @media screen and (min-width: 900px) {
   .org-shell { grid-template-columns: 232px minmax(0, 1fr); }
