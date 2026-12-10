@@ -214,11 +214,13 @@ export function App() {
             events={events.data ?? null}
             tourist={tourist.data ?? null}
             volunteerFairId={DEMO_FAIR_ID}
+            fairName={fair.name}
+            sites={fair.sites}
             lang={lang}
           />
         )}
         {tab === "program" && (
-          <ProgramView items={data.program} sites={fair.sites} lang={lang} now={now} onShow={showOnMap} />
+          <ProgramView items={data.program} sites={fair.sites} fairName={fair.name} lang={lang} now={now} onShow={showOnMap} />
         )}
         {tab === "around" && (
           <NearbyList
