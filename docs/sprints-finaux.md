@@ -15,7 +15,7 @@ Objectif : un prototype complet pour le pitch, qui déroule le scénario du cahi
 
 | # | Sprint | Durée | Priorité | Terminé quand |
 |---|---|---|---|---|
-| 0 | Filet de sécurité : `npm run check`, `npm run e2e` (6 scénarios, 9 depuis le sprint 4), ce plan | 30 min | indispensable | check + e2e verts sur `dev` |
+| 0 | Filet de sécurité : `npm run check`, `npm run e2e` (6 scénarios, 10 depuis le sprint 6), ce plan | 30 min | indispensable | check + e2e verts sur `dev` |
 | 1 | Bénévoles fiables : même score Python et repli TypeScript (test commun), remise à zéro des places pour la démo, e2e avec et sans Python | 1 h 30 | indispensable | scores identiques, e2e vert |
 | 2 | Programme de la foire (module 1) : type `ProgramItem`, données de démo, onglet visiteur « Programme » (en ce moment, à suivre, lien vers le plan), ajout et modification côté organisateur | 2 h 30 | indispensable | un créneau ajouté côté organisateur apparaît côté visiteur |
 | 3 | Planning des bénévoles côté organisateur (module 2) : tableau postes × créneaux, postes non pourvus dans la liste de vérification, export et impression | 2 h | indispensable | une inscription met à jour le tableau |

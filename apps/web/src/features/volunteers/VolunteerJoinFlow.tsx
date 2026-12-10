@@ -4,15 +4,18 @@
  * 2. Top 3 des missions matchées
  * 3. Pass Bénévole hors-ligne (localStorage) + intégration carte M3
  */
-import type {
-  ShiftMatch,
-  VolunteerPass,
-  VolunteerProfile,
-  VolunteerProfileInput,
+import {
+  LANGS,
+  type Lang,
+  type ShiftMatch,
+  type VolunteerPass,
+  type VolunteerProfile,
+  type VolunteerProfileInput,
 } from "@fierelink/shared";
 import { useEffect, useState } from "react";
 import { api } from "../../api";
 import { useOnline } from "../../hooks";
+import { VOL, volunteerError } from "./i18n";
 import { Step1ProfileForm } from "./Step1ProfileForm";
 import { Step2MissionMatch } from "./Step2MissionMatch";
 import { Step3VolunteerPass } from "./Step3VolunteerPass";
@@ -24,6 +27,8 @@ type Step = 1 | 2 | 3;
 interface Props {
   fairId: string;
   onBackToFair: (siteId?: string) => void;
+  lang: Lang;
+  onLang: (lang: Lang) => void;
 }
 
 function loadSavedPass(): VolunteerPass | null {
@@ -56,7 +61,8 @@ export function clearSavedVolunteerPass(): void {
   }
 }
 
-export function VolunteerJoinFlow({ fairId, onBackToFair }: Props) {
+export function VolunteerJoinFlow({ fairId, onBackToFair, lang, onLang }: Props) {
+  const t = VOL[lang];
   const online = useOnline();
   const [savedPass, setSavedPass] = useState<VolunteerPass | null>(() => loadSavedPass());
   const [step, setStep] = useState<Step>(() => (loadSavedPass() ? 3 : 1));
@@ -94,7 +100,7 @@ export function VolunteerJoinFlow({ fairId, onBackToFair }: Props) {
       setMatches(res.matches);
       setStep(2);
     } catch (err) {
-      setError((err as Error).message || "Impossible de contacter le serveur pour le matching.");
+      setError(volunteerError(err, lang));
     } finally {
       setLoading(false);
     }
@@ -117,7 +123,7 @@ export function VolunteerJoinFlow({ fairId, onBackToFair }: Props) {
       setSavedPass(pass);
       setStep(3);
     } catch (err) {
-      setError((err as Error).message || "Impossible de confirmer cette mission.");
+      setError(volunteerError(err, lang));
     } finally {
       setAcceptingShiftId(null);
     }
@@ -137,30 +143,38 @@ export function VolunteerJoinFlow({ fairId, onBackToFair }: Props) {
     <div className="app">
       <header className="top">
         <div>
-          <h1>FiereLink · Bénévoles</h1>
+          <h1>{t.title}</h1>
           <p className="muted small">Festa di u Legnu · Vezzani & Padula</p>
         </div>
-        <button type="button" className="back-btn" onClick={() => onBackToFair()}>
-          ← Foire
-        </button>
+        <div className="top-actions">
+          <button type="button" className="back-btn" onClick={() => onBackToFair()}>
+            {t.back}
+          </button>
+          <div className="langs" role="group" aria-label="Langue">
+            {LANGS.map((l) => (
+              <button key={l} type="button" className={l === lang ? "on" : ""} onClick={() => onLang(l)}>{l.toUpperCase()}</button>
+            ))}
+          </div>
+        </div>
       </header>
 
       {!online && (
         <div className="offline" role="status">
-          📴 Hors ligne : ton pass enregistré reste consultable.
+          {t.offline}
         </div>
       )}
 
-      <div className="step-bar" aria-label="Progression">
-        <div className={`step-pill ${step === 1 ? "on" : "done"}`}>1. Profil</div>
-        <div className={`step-pill ${step === 2 ? "on" : step > 2 ? "done" : ""}`}>2. Missions</div>
-        <div className={`step-pill ${step === 3 ? "on" : ""}`}>3. Mon Pass</div>
+      <div className="step-bar" aria-label={t.progress}>
+        <div className={`step-pill ${step === 1 ? "on" : "done"}`}>{t.stepProfile}</div>
+        <div className={`step-pill ${step === 2 ? "on" : step > 2 ? "done" : ""}`}>{t.stepMissions}</div>
+        <div className={`step-pill ${step === 3 ? "on" : ""}`}>{t.stepPass}</div>
       </div>
 
       <main className="volunteer-scroll">
         {step === 1 && (
           <Step1ProfileForm
             fairId={fairId}
+            lang={lang}
             initialValues={draftInput}
             submitting={loading}
             serverError={error}
@@ -171,6 +185,7 @@ export function VolunteerJoinFlow({ fairId, onBackToFair }: Props) {
         {step === 2 && volunteer && (
           <Step2MissionMatch
             volunteer={volunteer}
+            lang={lang}
             matches={matches}
             acceptingShiftId={acceptingShiftId}
             error={error}
@@ -185,6 +200,7 @@ export function VolunteerJoinFlow({ fairId, onBackToFair }: Props) {
         {step === 3 && savedPass && (
           <Step3VolunteerPass
             pass={savedPass}
+            lang={lang}
             onOpenMap={(siteId) => onBackToFair(siteId)}
             onReset={handleReset}
           />

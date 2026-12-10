@@ -76,9 +76,11 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 function makeHelpers(context, name) {
   const errors = [];
   let shotIndex = 0;
-  async function newPage({ mobile = true } = {}) {
+  /** organizerPin : PIN de démo déjà saisi (mode organisateur ouvert directement). false pour tester l'écran du PIN. */
+  async function newPage({ mobile = true, organizerPin = true } = {}) {
     const page = await context.newPage();
     if (mobile) await page.setViewport({ width: 412, height: 860, isMobile: true, hasTouch: true });
+    if (organizerPin) await page.evaluateOnNewDocument(() => sessionStorage.setItem("fierelink-organizer-pin", "2027"));
     page.on("pageerror", (e) => errors.push(e.message));
     page.on("console", (m) => {
       if (m.type() !== "error") return;

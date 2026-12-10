@@ -4,18 +4,21 @@
  */
 import { AcceptMissionInputSchema, VolunteerProfileInputSchema } from "@fierelink/shared";
 import { Router } from "express";
+import { requireOrganizer } from "../../lib/security";
 import { createVolunteerStore, getOrInitFairShifts, resetVolunteerStore, type VolunteerStore } from "./mockData";
 import {
   VolunteerConflictError,
   VolunteerNotFoundError,
+  VolunteerNotProposedError,
   acceptMission,
   getPassByAccessToken,
   getPlanning,
   registerAndMatch,
 } from "./service";
 
-export function volunteersRouter(store: VolunteerStore = createVolunteerStore()): Router {
+export function volunteersRouter(store: VolunteerStore = createVolunteerStore(), organizerPin = "2027"): Router {
   const r = Router();
+  const organizer = requireOrganizer(organizerPin);
 
   r.post("/register-and-match", async (req, res) => {
     const input = VolunteerProfileInputSchema.parse(req.body);
@@ -31,6 +34,9 @@ export function volunteersRouter(store: VolunteerStore = createVolunteerStore())
     } catch (err) {
       if (err instanceof VolunteerNotFoundError) {
         return void res.status(404).json({ error: "not_found", message: err.message });
+      }
+      if (err instanceof VolunteerNotProposedError) {
+        return void res.status(400).json({ error: "not_proposed", message: err.message });
       }
       if (err instanceof VolunteerConflictError) {
         return void res.status(409).json({ error: "shift_full", message: err.message });
@@ -53,14 +59,14 @@ export function volunteersRouter(store: VolunteerStore = createVolunteerStore())
 
   // Prototype : remise à zéro avant une démo (stockage en mémoire, aucune donnée réelle).
   // À retirer quand les données seront dans Supabase.
-  r.post("/demo/reset", (_req, res) => {
+  r.post("/demo/reset", organizer, (_req, res) => {
     resetVolunteerStore(store);
     res.status(204).end();
   });
 
-  // Planning de l'organisateur (prénoms seulement). Prototype : pas encore d'authentification organisateur.
-  r.get("/planning/:fairId", (req, res) => {
-    res.json(getPlanning(store, req.params.fairId));
+  // Planning de l'organisateur (prénoms seulement), protégé par le PIN organisateur.
+  r.get("/planning/:fairId", organizer, (req, res) => {
+    res.json(getPlanning(store, String(req.params.fairId)));
   });
 
   r.get("/shifts/:fairId", (req, res) => {

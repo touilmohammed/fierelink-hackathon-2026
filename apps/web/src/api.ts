@@ -19,6 +19,20 @@ async function get<T>(path: string, params: Record<string, string | number>): Pr
   return res.json() as Promise<T>;
 }
 
+/** Erreur HTTP de l'API (statut et code), pour afficher un message traduit. Une erreur réseau n'a pas de statut. */
+export class ApiError extends Error {
+  constructor(public status: number, public code?: string, message?: string) { super(message ?? `HTTP ${status}`); }
+}
+
+/** PIN organisateur : gardé le temps de l'onglet (sessionStorage), envoyé aux routes réservées. */
+const PIN_KEY = "fierelink-organizer-pin";
+export const organizerPin = {
+  get: () => { try { return sessionStorage.getItem(PIN_KEY); } catch { return null; } },
+  set: (pin: string) => { try { sessionStorage.setItem(PIN_KEY, pin); } catch { /* navigation privée */ } },
+  clear: () => { try { sessionStorage.removeItem(PIN_KEY); } catch { /* idem */ } },
+};
+const organizerHeaders = (): Record<string, string> => ({ "x-organizer-pin": organizerPin.get() ?? "" });
+
 async function postJson<T>(url: string, body: unknown): Promise<T> {
   const res = await fetch(url, {
     method: "POST",
@@ -26,8 +40,8 @@ async function postJson<T>(url: string, body: unknown): Promise<T> {
     body: JSON.stringify(body),
   });
   if (!res.ok) {
-    const errBody = await res.json().catch(() => ({}));
-    throw new Error((errBody as { message?: string }).message ?? `HTTP ${res.status}`);
+    const errBody = (await res.json().catch(() => ({}))) as { message?: string; error?: string };
+    throw new ApiError(res.status, errBody.error, errBody.message);
   }
   return res.json() as Promise<T>;
 }
@@ -45,14 +59,23 @@ export const api = {
     postJson<VolunteerPass>("/api/volunteers/accept", input),
   /** Démo : remet à zéro inscriptions et places (stockage en mémoire de l'API). */
   resetVolunteersDemo: async (): Promise<void> => {
-    const res = await fetch("/api/volunteers/demo/reset", { method: "POST" });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const res = await fetch("/api/volunteers/demo/reset", { method: "POST", headers: organizerHeaders() });
+    if (!res.ok) throw new ApiError(res.status);
   },
   /** Planning organisateur : postes, places et prénoms des inscrits. */
   volunteerPlanning: async (fairId: string): Promise<VolunteerPlanning> => {
-    const res = await fetch(`/api/volunteers/planning/${encodeURIComponent(fairId)}`);
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const res = await fetch(`/api/volunteers/planning/${encodeURIComponent(fairId)}`, { headers: organizerHeaders() });
+    if (!res.ok) throw new ApiError(res.status);
     return res.json() as Promise<VolunteerPlanning>;
+  },
+  /** « ok » ; « wrong » (PIN faux) ; « limited » (trop d'essais) ; « offline » (serveur injoignable). */
+  checkOrganizerPin: async (pin: string): Promise<"ok" | "wrong" | "limited" | "offline"> => {
+    try {
+      const res = await fetch("/api/organizer/check", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ pin }) });
+      return res.status === 204 ? "ok" : res.status === 429 ? "limited" : res.status === 401 ? "wrong" : "offline";
+    } catch {
+      return "offline";
+    }
   },
   getVolunteerPass: async (accessToken: string): Promise<VolunteerPass> => {
     const res = await fetch(`/api/volunteers/pass/${encodeURIComponent(accessToken)}`);

@@ -263,3 +263,15 @@ textarea.message { font: inherit; font-size: 0.95rem; line-height: 1.4; padding:
   .poster-qr { display: flex; align-items: center; gap: 5mm; margin: 4mm 0; font-size: 11pt; font-weight: 600; }
   .poster-qr .qr { flex-shrink: 0; }
 }
+
+/* Code PIN organisateur */
+.pin-gate { display: flex; flex-direction: column; align-items: center; gap: 0.6rem; padding: 1.2rem 1rem; overflow-y: auto; text-align: center; }
+.pin-gate h2 { margin: 0; }
+.pin-gate p { margin: 0; }
+.pin-dots { display: flex; gap: 0.8rem; margin: 0.4rem 0; }
+.pin-dots span { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--green); }
+.pin-dots span.on { background: var(--green); }
+.pin-pad { display: grid; grid-template-columns: repeat(3, 76px); gap: 0.7rem; }
+.pin-pad button { height: 64px; border-radius: 14px; border: 2px solid #cfc6b3; background: #fff; font-size: 1.6rem; font-weight: 700; color: var(--ink); }
+.pin-pad button:active { background: #e8f0e0; }
+.pin-pad .pin-erase { font-size: 1.3rem; }

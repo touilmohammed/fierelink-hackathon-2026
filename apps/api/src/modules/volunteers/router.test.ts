@@ -15,8 +15,9 @@ describe("routes bénévoles : remise à zéro de la démo", () => {
   });
   afterAll(() => { close(); process.env.MATCHING_SERVICE_URL = previousUrl; });
 
-  const post = (path: string, body?: unknown) =>
-    fetch(`${base}${path}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined });
+  const ORG = { "x-organizer-pin": "2027" };
+  const post = (path: string, body?: unknown, headers: Record<string, string> = {}) =>
+    fetch(`${base}${path}`, { method: "POST", headers: { "Content-Type": "application/json", ...headers }, body: body ? JSON.stringify(body) : undefined });
   const spots = async (shiftId: string) => {
     const { shifts } = (await (await fetch(`${base}/shifts/festa-legnu-demo`)).json()) as { shifts: { id: string; spotsRemaining: number }[] };
     return shifts.find((s) => s.id === shiftId)!.spotsRemaining;
@@ -39,7 +40,9 @@ describe("routes bénévoles : remise à zéro de la démo", () => {
     expect(await spots(shiftId)).toBe(before - 1);
 
     // Planning organisateur : le prénom apparaît sur le poste, et rien d'autre du profil
-    const planning = await (await fetch(`${base}/planning/festa-legnu-demo`)).json();
+    expect((await fetch(`${base}/planning/festa-legnu-demo`)).status).toBe(401); // réservé à l'organisateur
+    expect((await fetch(`${base}/planning/festa-legnu-demo`, { headers: { "x-organizer-pin": "0000" } })).status).toBe(401);
+    const planning = await (await fetch(`${base}/planning/festa-legnu-demo`, { headers: ORG })).json();
     const row = planning.rows.find((r: { shift: { id: string } }) => r.shift.id === shiftId);
     expect(row.volunteers.map((v: { firstName: string }) => v.firstName)).toEqual(["Ghjulia"]);
     expect(row.missing).toBe(before - 1);
@@ -48,10 +51,11 @@ describe("routes bénévoles : remise à zéro de la démo", () => {
     expect(raw).not.toContain(reg.volunteer.accessToken);
     expect(raw).not.toMatch(/"age"|"skills"/);
 
-    expect((await post("/demo/reset")).status).toBe(204);
+    expect((await post("/demo/reset")).status).toBe(401);
+    expect((await post("/demo/reset", undefined, ORG)).status).toBe(204);
     expect(await spots(shiftId)).toBe(before);
     expect((await fetch(`${base}/pass/${reg.volunteer.accessToken}`)).status).toBe(404); // le pass n'existe plus côté serveur
-    const after = await (await fetch(`${base}/planning/festa-legnu-demo`)).json();
+    const after = await (await fetch(`${base}/planning/festa-legnu-demo`, { headers: ORG })).json();
     expect(after.rows.every((r: { volunteers: unknown[] }) => r.volunteers.length === 0)).toBe(true);
   });
 });

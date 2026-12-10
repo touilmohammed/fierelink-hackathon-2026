@@ -35,7 +35,7 @@ Pour montrer le hors ligne sur un vrai téléphone, il faut une adresse **HTTPS*
 
 ## Scénario A : l'organisatrice prépare le plan (mode simplifié)
 
-1. Cliquer sur **🔧 Organiser**. Le résumé affiche ce qu'elle suit aujourd'hui dans ses tableurs : stands, électricité, barnums à prêter, mètres linéaires.
+1. Cliquer sur **🔧 Organiser**, puis taper le code **2027** sur le pavé (code de démonstration, demandé une fois par onglet ; `ORGANIZER_PIN` le remplace). Le résumé affiche ce qu'elle suit aujourd'hui dans ses tableurs : stands, électricité, barnums à prêter, mètres linéaires.
 2. **Plan papier** : prendre en photo le plan papier, puis faire glisser les 3 coins pour le poser sur la carte.
 3. **Ajouter un stand** :
    - choisir le type (gros boutons) ;
@@ -70,11 +70,13 @@ Pour montrer la mise à jour en direct, garder un second onglet ouvert sur `/#pl
 ## Fiabilité le jour du pitch
 
 - **Juste avant de passer devant le jury**, mode organisateur → « Réinitialiser la démo » → « Oui, tout remettre » : plan, inscriptions bénévoles (places restantes) et pass de l'appareil reviennent à l'état de départ, sans redémarrer l'API.
-- **Avant chaque démo**, `npm run e2e` rejoue en 1 minute les scénarios visiteur, organisateur, bénévole, programme, planning, communication et hors ligne dans un vrai navigateur (voir `docs/sprints-finaux.md`).
+- **Avant chaque démo**, `npm run e2e` rejoue en 1 minute les scénarios visiteur, organisateur, bénévole, programme, planning, communication, PIN et hors ligne dans un vrai navigateur (voir `docs/sprints-finaux.md`).
 
 - **La veille de la démo**, lancer `npm run snapshot:demo -w @fierelink/api`. La commande enregistre les réponses d'Overpass, data.corsica et Open-Meteo pour les deux sites dans `apps/api/data/demo-snapshot.json`. Si une API tombe pendant le pitch, l'API sert cet instantané au lieu d'une erreur. C'est la parade au risque « dépendance aux APIs externes » du PRD. Testé avec toutes les connexions sortantes de l'API coupées : le plan, les adresses et la météo de Vezzani restent servis.
 - **Hors ligne côté téléphone** : testé sur la version de production (`npm run build` puis `vite preview`). Après une visite en ligne, réseau coupé et rechargement, on retrouve les 26 stands, les tuiles déjà vues, 36 adresses, la météo et le bandeau « Hors ligne ». **Avant le pitch**, ouvrir une fois les trois onglets sur le téléphone de démo, avec du réseau.
 
 ## Limites du prototype
 - Les modifications sont stockées dans le navigateur (`localStorage`). Elles passeront par l'API et Supabase quand la table `fairs` (bloc A) sera prête.
-- Les textes corses sont à faire relire.
+- Les textes corses sont à faire relire. L'explication des missions proposées aux bénévoles (« 💡 … ») est rédigée en français par le serveur, quelle que soit la langue choisie.
+- **Accès organisateur** : un code PIN partagé (`ORGANIZER_PIN`, 2027 par défaut pour la démo), vérifié par l'API pour le planning des bénévoles et la remise à zéro. Le plan lui-même est modifié dans le navigateur : le PIN y est une simple porte d'entrée. De vrais comptes (Supabase Auth) le remplaceront.
+- **Protections en place** : en-têtes de sécurité et CSP stricte (aucun script externe ni inline), 60 inscriptions par IP et par 10 minutes, 10 essais de PIN par IP et par 10 minutes, score de la mission recalculé par le serveur (une mission non proposée est refusée). Derrière un tunnel ou un proxy HTTPS, définir `TRUST_PROXY=1` pour que la limite voie l'IP réelle.
