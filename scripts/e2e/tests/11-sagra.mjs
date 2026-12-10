@@ -30,7 +30,7 @@ export default async function ({ base, newPage, clickText, shot, wait }) {
   await org.evaluateOnNewDocument(() => {
     Object.defineProperty(navigator, "clipboard", { value: { writeText: async (t) => { window.__copied = t; } }, configurable: true });
   });
-  await org.goto(`${base}/?demo=sagra#organiser`, { waitUntil: "domcontentloaded" });
+  await org.goto(`${base}/?demo=sagra#organiser/carte`, { waitUntil: "domcontentloaded" });
   await org.waitForSelector(".org-panel");
   await org.waitForFunction(() => [...document.querySelectorAll(".org-panel button")].some((b) => b.textContent.includes("Bénévoles (7/21)")));
   assert.match(await org.$eval(".summary", (e) => e.textContent), /^16 stands/);

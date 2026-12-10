@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 export default async function ({ base, newPage, clickText, shot, wait }) {
   // --- PIN organisateur ---
   const page = await newPage({ organizerPin: false });
-  const res = await page.goto(`${base}/#organiser`, { waitUntil: "domcontentloaded" });
+  const res = await page.goto(`${base}/#organiser/carte`, { waitUntil: "domcontentloaded" });
   const csp = res.headers()["content-security-policy"];
   assert.match(csp, /script-src 'self'(;|$)/, "CSP sur la page");
   assert.equal(res.headers()["x-frame-options"], "DENY");
@@ -57,7 +57,7 @@ export default async function ({ base, newPage, clickText, shot, wait }) {
     Object.defineProperty(Navigator.prototype, "share", { value: undefined, configurable: true });
     document.execCommand = (cmd) => { window.__execCopy = cmd === "copy" ? document.activeElement?.value ?? "" : null; return cmd === "copy"; };
   });
-  await lan.goto(`${base}/#organiser`, { waitUntil: "domcontentloaded" });
+  await lan.goto(`${base}/#organiser/carte`, { waitUntil: "domcontentloaded" });
   await lan.waitForSelector(".org-panel");
   assert.equal(await lan.evaluate(() => typeof crypto.randomUUID), "undefined");
   await clickText(lan, "Ajouter un stand");
@@ -74,7 +74,7 @@ export default async function ({ base, newPage, clickText, shot, wait }) {
   await lan.waitForSelector(".toast");
   assert.equal(await lan.$eval(".toast", (e) => e.textContent), "Copié ✓");
   assert.match(await lan.evaluate(() => window.__execCopy), /^🌲 Festa di u Legnu/);
-  await clickText(lan, "Retour");
+  await clickText(lan, "Carte", ".side-nav button");
   await clickText(lan, "Réinitialiser la démo");
   await clickText(lan, "Oui, tout remettre");
 

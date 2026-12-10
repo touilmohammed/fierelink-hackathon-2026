@@ -41,7 +41,7 @@ export default async function ({ base, newPage, clickText, shot, wait }) {
 
   // --- Organisateur : ajouter un concert le dimanche soir ---
   const org = await newPage();
-  await open(org, `${base}/#organiser`);
+  await open(org, `${base}/#organiser/carte`);
   await org.waitForSelector(".org-panel");
   await wait(600);
   await clickText(org, "Programme (9)");

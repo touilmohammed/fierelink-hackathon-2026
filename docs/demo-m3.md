@@ -17,7 +17,8 @@ Puis ouvrir http://localhost:5173.
 | `/#autour` | Bonnes adresses |
 | `/#meteo` | Météo et infos pratiques |
 | `/#programme` | Programme (`?now=2027-07-10T11:00` fixe l'heure pour la démo) |
-| `/#organiser` | Mode organisateur (code 2027) |
+| `/#organiser` | Centre de contrôle organisateur (code 2027) : tableau de bord |
+| `/#organiser/carte` · `/#organiser/foires` · `/#organiser/equipe` | Sections Carte, Foires, Équipe & communication |
 | `/join/festa-legnu-demo` | Inscription bénévole |
 | `/?demo=sagra#plan` | Deuxième foire de démo : sagra en Sardaigne (fictive) |
 | `/?site=<id>#plan` | Plan d'un site précis (lien du QR code) |
@@ -39,7 +40,7 @@ Pour montrer le hors ligne sur un vrai téléphone, il faut une adresse **HTTPS*
 
 ## Scénario A : l'organisatrice prépare le plan (mode simplifié)
 
-1. Cliquer sur **🔧 Organiser**, puis taper le code **2027** sur le pavé (code de démonstration, demandé une fois par onglet ; `ORGANIZER_PIN` le remplace). Le résumé affiche ce qu'elle suit aujourd'hui dans ses tableurs : stands, électricité, barnums à prêter, mètres linéaires.
+1. Cliquer sur **🔧 Organiser**, puis taper le code **2027** sur le pavé (code de démonstration, demandé une fois par onglet ; `ORGANIZER_PIN` le remplace). Le **centre de contrôle** s'ouvre sur le tableau de bord : la foire ouverte en grand (compte à rebours), 4 chiffres clés (public potentiel estimé d'après les hébergements touristiques, foires à venir, places de bénévoles pourvues, points à vérifier), les foires à venir, une carte du territoire et les alertes. Navigation : barre latérale sur ordinateur, onglets en bas sur téléphone (**Tableau de bord**, **Carte**, **Foires**, **Équipe & communication**). La fréquentation réelle n'est pas mesurée : le tableau de bord ne l'invente pas. Dans **Carte**, le résumé affiche ce qu'elle suit aujourd'hui dans ses tableurs : stands, électricité, barnums à prêter, mètres linéaires.
 2. **Plan papier** : prendre en photo le plan papier, puis faire glisser les 3 coins pour le poser sur la carte.
 3. **Ajouter un stand** :
    - choisir le type (gros boutons) ;
@@ -56,8 +57,8 @@ Pour montrer le hors ligne sur un vrai téléphone, il faut une adresse **HTTPS*
    La même liste reprend la météo : rafales (barnums), chaleur, pluie et, pour un site en forêt l'été, le rappel « risque incendie » ; l'alerte devient rouge si chaleur, air sec et vent se cumulent. Tant que la foire est à plus de 15 jours, ce sont des repères de l'an dernier, signalés comme tels et jamais en rouge.
 7. **Exporter (Excel)** : télécharge la liste des stands du site (`stands-vezzani-village.csv`), triée par numéro du plan papier, avec électricité, barnums et mètres linéaires. Elle s'ouvre directement dans Excel. **Imprimer le plan** : une page A4 avec le plan et la liste des stands, à afficher à l'accueil le jour J.
 8. **📱 QR code du plan** : affiche le QR code du site sélectionné ; il est aussi imprimé sur la feuille A4. Le visiteur le scanne et arrive directement sur le plan de ce site (`/?site=…#plan`). Le QR code reprend l'adresse de la page : **pour le pitch, ouvrir l'application par son adresse publique** (ou l'adresse IP du PC sur le Wi-Fi), sinon un téléphone ne pourra pas joindre `localhost`.
-9. **🤝 Bénévoles (6/17)** : planning du site par créneau. Pour chaque poste : places pourvues, prénoms des inscrits par l'application (rien d'autre : ni âge, ni contact), inscrits « hors appli » (places déjà prises dans les données de départ) et places à pourvoir en rouge. Une inscription faite sur un téléphone apparaît après « Actualiser » (ou à la réouverture). **Partager le lien d'inscription** ouvre la feuille de partage du téléphone (sinon copie le lien). **Planning (Excel)** exporte toute la foire ; **Imprimer le planning** sort une feuille A4 avec des cases vides à remplir à la main. La liste de vérification signale aussi les places à pourvoir, avec un bouton Partager.
-10. **📣 Communiquer** : trois messages prêts à envoyer (programme, appel aux bénévoles, appel aux exposants), en français, corse ou anglais, modifiables avant envoi. **Partager** ouvre la feuille de partage du téléphone (SMS, WhatsApp, Facebook…), **Copier** met le texte dans le presse-papiers. L'appel aux bénévoles reprend les places à pourvoir du planning. L'appel aux exposants laisse « [contact à compléter] » : l'application n'invente pas de coordonnées. **Affiche A4** : programme des deux jours, QR code vers le programme et plan du site. **Agenda (.ics)** : tout le programme à importer dans un agenda. Les textes en corse sont à faire relire par un locuteur.
+9. **🤝 Bénévoles (6/17)** (ou section **Équipe & communication**) : planning du site par créneau, à côté des messages. Pour chaque poste : places pourvues, prénoms des inscrits par l'application (rien d'autre : ni âge, ni contact), inscrits « hors appli » (places déjà prises dans les données de départ) et places à pourvoir en rouge. Une inscription faite sur un téléphone apparaît après « Actualiser » (ou à la réouverture). **Partager le lien d'inscription** ouvre la feuille de partage du téléphone (sinon copie le lien). **Planning (Excel)** exporte toute la foire ; **Imprimer le planning** sort une feuille A4 avec des cases vides à remplir à la main. La liste de vérification signale aussi les places à pourvoir, avec un bouton Partager.
+10. **📣 Communiquer** (même section) : trois messages prêts à envoyer (programme, appel aux bénévoles, appel aux exposants), en français, corse ou anglais, modifiables avant envoi. **Partager** ouvre la feuille de partage du téléphone (SMS, WhatsApp, Facebook…), **Copier** met le texte dans le presse-papiers. L'appel aux bénévoles reprend les places à pourvoir du planning. L'appel aux exposants laisse « [contact à compléter] » : l'application n'invente pas de coordonnées. **Affiche A4** : programme des deux jours, QR code vers le programme et plan du site. **Agenda (.ics)** : tout le programme à importer dans un agenda. Les textes en corse sont à faire relire par un locuteur.
 
 Pour montrer la mise à jour en direct, garder un second onglet ouvert sur `/#plan` : il se met à jour à chaque modification. En production, ce rôle sera tenu par Supabase Realtime.
 
@@ -95,3 +96,10 @@ Idée de pitch : coopération Corse–Sardaigne (même langue de travail proche,
 - Les textes corses sont à faire relire. L'explication des missions proposées aux bénévoles (« 💡 … ») est rédigée en français par le serveur, quelle que soit la langue choisie.
 - **Accès organisateur** : un code PIN partagé (`ORGANIZER_PIN`, 2027 par défaut pour la démo), vérifié par l'API pour le planning des bénévoles et la remise à zéro. Le plan lui-même est modifié dans le navigateur : le PIN y est une simple porte d'entrée. De vrais comptes (Supabase Auth) le remplaceront.
 - **Protections en place** : en-têtes de sécurité et CSP stricte (aucun script externe ni inline), 60 inscriptions par IP et par 10 minutes, 10 essais de PIN par IP et par 10 minutes, score de la mission recalculé par le serveur (une mission non proposée est refusée). Derrière un tunnel ou un proxy HTTPS, définir `TRUST_PROXY=1` pour que la limite voie l'IP réelle.
+
+## Centre de contrôle : section Foires
+
+La section **Foires** liste les foires de l'espace (dates, lieux, statut à venir / en cours / terminée, nombre de stands et de rendez-vous) ; **Gérer cette foire** ouvre l'autre démo (Sagra) en gardant le code. La fiche de la foire ouverte regroupe le programme jour par jour (**Gérer le programme sur la carte** ouvre la liste du programme sur le plan), les sites (**Voir sur la carte**), les infos pratiques et les supports à diffuser (QR code, affiche A4, agenda .ics).
+
+Pas encore dans le prototype (base de données du bloc A) : créer une nouvelle foire, publier ou archiver, photos des lieux, envoi direct de messages aux bénévoles (le message se partage ou se copie). La génération de messages s'appuie sur les données de la foire (modèles FR/CO/EN), sans service d'IA externe.
+

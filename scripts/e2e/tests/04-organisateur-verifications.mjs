@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 
 export default async function ({ base, newPage, clickText, shot, wait }) {
   const page = await newPage();
-  await page.goto(`${base}/#organiser`, { waitUntil: "domcontentloaded" });
+  await page.goto(`${base}/#organiser/carte`, { waitUntil: "domcontentloaded" });
   await page.waitForSelector(".org-panel");
   await clickText(page, "Forêt de Padula");
   await page.waitForFunction(() => /à vérifier/.test(document.querySelector(".checks-toggle")?.textContent ?? ""), { timeout: 20000 });

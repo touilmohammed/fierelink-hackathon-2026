@@ -17,7 +17,7 @@ const stubs = () => {
 export default async function ({ base, newPage, clickText, shot, wait }) {
   const page = await newPage();
   await page.evaluateOnNewDocument(stubs);
-  await page.goto(`${base}/#organiser`, { waitUntil: "domcontentloaded" });
+  await page.goto(`${base}/#organiser/carte`, { waitUntil: "domcontentloaded" });
   await page.waitForSelector(".org-panel");
   await page.waitForFunction(() => [...document.querySelectorAll(".org-panel button")].some((b) => /Bénévoles \(\d+\/\d+\)/.test(b.textContent)));
 
@@ -51,7 +51,7 @@ export default async function ({ base, newPage, clickText, shot, wait }) {
   await page.waitForFunction(() => window.__copied);
   assert.ok((await page.evaluate(() => window.__copied)).endsWith("\nMerci !"), "texte modifié copié");
   await page.evaluate(() => { window.__copied = null; });
-  await clickText(page, "Partager");
+  await clickText(page, "Partager", "#messages button");
   await page.waitForFunction(() => window.__copied);
   assert.match(await page.evaluate(() => window.__copied), /accueille des exposants[\s\S]*Merci !$/, "sans feuille de partage : copie");
 
@@ -71,8 +71,8 @@ export default async function ({ base, newPage, clickText, shot, wait }) {
   await wait(500);
   assert.equal(await page.$$eval(".print-poster li", (l) => l.length), 16);
   assert.equal(await page.$$eval(".print-poster .poster-days section", (s) => s.length), 2);
-  assert.equal(await page.$eval(".top", (e) => getComputedStyle(e).display), "none");
-  assert.equal(await page.$eval(".print-list", (e) => getComputedStyle(e).display), "none");
+  assert.equal(await page.$eval(".org-top", (e) => getComputedStyle(e).display), "none", "en-tête de l'appli masqué");
+  assert.equal(await page.$eval(".team", (e) => getComputedStyle(e).display), "none", "écran Équipe masqué");
   assert.ok(await page.$(".print-poster .qr svg"), "QR code");
   await shot(page, "affiche");
   await page.evaluate(() => window.dispatchEvent(new Event("afterprint")));

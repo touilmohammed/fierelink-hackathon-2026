@@ -5,7 +5,7 @@ import { PNG } from "pngjs";
 
 export default async function ({ base, newPage, clickText, shot, wait }) {
   const page = await newPage();
-  await page.goto(`${base}/#organiser`, { waitUntil: "domcontentloaded" });
+  await page.goto(`${base}/#organiser/carte`, { waitUntil: "domcontentloaded" });
   await page.waitForSelector(".org-panel");
   await page.waitForSelector(".stand-pin");
 
