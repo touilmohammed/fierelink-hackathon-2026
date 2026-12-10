@@ -42,6 +42,8 @@ export default async function ({ base, newPage, clickText, shot, wait }) {
   });
   const spotsAfterSignup = await spots();
   await clickText(page, "Organiser"); // changer seulement le #fragment ne recharge pas l'onglet : on passe par le bouton
+  await page.waitForSelector(".org-shell .hero"); // le centre de contrôle s'ouvre sur le tableau de bord
+  await clickText(page, "Carte", ".side-nav button");
   await page.waitForSelector(".org-panel");
   await clickText(page, "Réinitialiser la démo");
   assert.ok(await page.$(".confirm-box"), "confirmation demandée avant d'effacer");
@@ -50,6 +52,8 @@ export default async function ({ base, newPage, clickText, shot, wait }) {
   await clickText(page, "Oui, tout remettre");
   await wait(500);
   assert.equal(await spots(), spotsAfterSignup + 1, "la place prise est rendue");
+  await clickText(page, "Vue visiteur", ".org-toggle");
+  await page.waitForSelector(".top-actions");
   assert.ok(await page.evaluate(() => [...document.querySelectorAll(".top-actions button")].some((b) => b.textContent.includes("Bénévole"))), "le pass de l'appareil est effacé");
   return `${cards} missions, pass enregistré, remise à zéro OK`;
 }

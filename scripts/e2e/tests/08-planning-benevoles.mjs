@@ -27,7 +27,7 @@ export default async function ({ base, newPage, clickText, shot, wait }) {
     Object.defineProperty(navigator, "clipboard", { value: { writeText: async (t) => { window.__copied = t; } }, configurable: true });
     window.print = () => { window.__printed = document.body.className; };
   });
-  await page.goto(`${base}/#organiser`, { waitUntil: "domcontentloaded" });
+  await page.goto(`${base}/#organiser/carte`, { waitUntil: "domcontentloaded" });
   await page.waitForSelector(".org-panel");
 
   // Vezzani : 17 places (4 postes), 5 déjà pourvues hors appli + Lucia
@@ -75,7 +75,7 @@ export default async function ({ base, newPage, clickText, shot, wait }) {
   await page.emulateMediaType("print");
   await wait(500);
   assert.equal(await page.$$eval(".print-planning tbody tr", (r) => r.length), 7);
-  assert.equal(await page.$eval(".map", (e) => getComputedStyle(e).display), "none", "carte masquée");
+  assert.equal(await page.$eval(".team", (e) => getComputedStyle(e).display), "none", "écran Équipe masqué");
   await shot(page, "impression-planning");
   await page.evaluate(() => window.dispatchEvent(new Event("afterprint")));
   assert.equal(await page.$eval(".print-planning", (e) => getComputedStyle(e).display), "none", "le plan redevient l'impression par défaut");
@@ -83,7 +83,7 @@ export default async function ({ base, newPage, clickText, shot, wait }) {
   await page.setViewport({ width: 412, height: 860, isMobile: true, hasTouch: true });
 
   // Remise à zéro : Lucia disparaît du planning
-  await clickText(page, "Retour");
+  await clickText(page, "Carte", ".side-nav button");
   await clickText(page, "Réinitialiser la démo");
   await clickText(page, "Oui, tout remettre");
   await page.waitForFunction(() => [...document.querySelectorAll(".org-panel button")].some((b) => b.textContent.includes("Bénévoles (5/17)")));

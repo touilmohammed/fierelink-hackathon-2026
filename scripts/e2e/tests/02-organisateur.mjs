@@ -5,7 +5,7 @@ import path from "node:path";
 export default async function ({ base, root, newPage, clickText, shot, wait }) {
   const page = await newPage();
   const count = () => page.$$eval(".stand-pin:not(.ghost)", (e) => e.length);
-  await page.goto(`${base}/#organiser`, { waitUntil: "domcontentloaded" });
+  await page.goto(`${base}/#organiser/carte`, { waitUntil: "domcontentloaded" });
   await page.waitForSelector(".org-panel");
   await page.waitForSelector(".stand-pin");
   await wait(800);

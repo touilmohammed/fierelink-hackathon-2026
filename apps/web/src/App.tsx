@@ -4,7 +4,6 @@
  * Mobile d'abord : gros boutons, navigation en bas d'écran, une action à la fois.
  */
 import { LANGS, label, type Lang, type ProgramItem, type Stand } from "@fierelink/shared";
-import { getTemplate } from "@fierelink/shared";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { api, organizerPin } from "./api";
 import { FairMapView, type Highlight } from "./components/FairMapView";
@@ -18,7 +17,7 @@ import { VOLUNTEER_PASS_STORAGE_KEY, VolunteerJoinFlow } from "./features/volunt
 import { useAsync, useOnline } from "./hooks";
 import { ORG, STRINGS } from "./i18n";
 import { demoNow, siteFromUrl } from "./lib";
-import { Organizer } from "./organizer/Organizer";
+import { OrganizerApp, isOrganizerHash } from "./organizer/OrganizerApp";
 import { PinGate } from "./organizer/PinGate";
 import { storageKey, useFairData } from "./store";
 
@@ -28,7 +27,8 @@ const POI_RADIUS_M = 10_000;
 /** Lien direct vers un onglet (ex. QR code « bonnes adresses » → /#autour). */
 const HASHES: Record<Tab, string> = { plan: "#plan", program: "#programme", around: "#autour", weather: "#meteo", organize: "#organiser" };
 const tabFromHash = (): Tab =>
-  (Object.entries(HASHES).find(([, h]) => h === window.location.hash)?.[0] as Tab | undefined) ?? "plan";
+  isOrganizerHash(window.location.hash) ? "organize"
+    : (Object.entries(HASHES).find(([, h]) => h === window.location.hash)?.[0] as Tab | undefined) ?? "plan";
 
 function joinFairIdFromPath(pathname: string): string | null {
   const match = pathname.match(/^\/join\/([^/]+)\/?$/);
@@ -103,6 +103,29 @@ export function App() {
     else { setSelected(null); setHighlight({ lat: item.lat, lng: item.lng, label: item.placeLabel ?? item.title }); }
     setTab("plan");
   };
+
+  if (tab === "organize" && organizerUnlocked && !joinFairId) {
+    return (
+      <OrganizerApp
+        fair={fair}
+        data={data}
+        store={store}
+        siteId={siteId}
+        onSite={switchSite}
+        access={access.data ?? null}
+        accessFailed={!!access.error}
+        weather={weather.data}
+        events={events.data ?? null}
+        tourist={tourist.data ?? null}
+        now={new Date(now)}
+        online={online}
+        offlineUnlock={organizerOffline}
+        lang={lang}
+        onLang={setLang}
+        onVisitorView={() => setTab("plan")}
+      />
+    );
+  }
 
   if (joinFairId) {
     return (
@@ -211,29 +234,6 @@ export function App() {
         )}
         {tab === "organize" && !organizerUnlocked && (
           <PinGate lang={lang} onUnlock={(offline) => { setOrganizerOffline(offline); setOrganizerUnlocked(true); }} />
-        )}
-        {tab === "organize" && organizerUnlocked && organizerOffline && (
-          <div className="offline" role="status">📴 {ORG[lang].pinOffline}</div>
-        )}
-        {tab === "organize" && organizerUnlocked && (
-          <Organizer
-            site={site}
-            categories={fair.categories}
-            zoneTypes={getTemplate(fair.templateId)?.zoneTypes}
-            data={data}
-            store={store}
-            access={access.data ?? null}
-            accessFailed={!!access.error}
-            weather={weather.data}
-            fairStart={fair.startDate}
-            fairEnd={fair.endDate}
-            events={events.data ?? null}
-            tourist={tourist.data ?? null}
-            volunteerFairId={fair.volunteerFairId}
-            fairName={fair.name}
-            sites={fair.sites}
-            lang={lang}
-          />
         )}
         {tab === "program" && (
           <ProgramView items={data.program} sites={fair.sites} fairName={fair.name} lang={lang} now={now} onShow={showOnMap} />
