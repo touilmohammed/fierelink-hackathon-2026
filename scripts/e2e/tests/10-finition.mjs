@@ -48,8 +48,38 @@ export default async function ({ base, newPage, clickText, shot, wait }) {
   assert.match(await vol.$eval(".pass-card", (e) => e.textContent), /Vuluntariu cunfirmatu/);
   await shot(vol, "pass-corse");
 
+  // --- Téléphone en HTTP sur le Wi-Fi local (http://IP-du-PC:3000) : pas de contexte sécurisé, donc
+  // ni crypto.randomUUID ni navigator.clipboard. Simulé ici ; ajouter un stand et copier doivent marcher.
+  const lan = await newPage();
+  await lan.evaluateOnNewDocument(() => {
+    Object.defineProperty(Crypto.prototype, "randomUUID", { value: undefined, configurable: true });
+    Object.defineProperty(Navigator.prototype, "clipboard", { get: () => undefined, configurable: true });
+    Object.defineProperty(Navigator.prototype, "share", { value: undefined, configurable: true });
+    document.execCommand = (cmd) => { window.__execCopy = cmd === "copy" ? document.activeElement?.value ?? "" : null; return cmd === "copy"; };
+  });
+  await lan.goto(`${base}/#organiser`, { waitUntil: "domcontentloaded" });
+  await lan.waitForSelector(".org-panel");
+  assert.equal(await lan.evaluate(() => typeof crypto.randomUUID), "undefined");
+  await clickText(lan, "Ajouter un stand");
+  await clickText(lan, "Produits du terroir");
+  await lan.tap(".map");
+  await wait(300);
+  await clickText(lan, "C'est le bon endroit");
+  await lan.type(".field input", "Stand ajouté en HTTP");
+  await clickText(lan, "Enregistrer");
+  await wait(400);
+  assert.equal(await lan.$$eval(".stand-pin:not(.ghost)", (e) => e.length), 27, "stand ajouté sans randomUUID");
+  await clickText(lan, "Communiquer");
+  await clickText(lan, "Copier");
+  await lan.waitForSelector(".toast");
+  assert.equal(await lan.$eval(".toast", (e) => e.textContent), "Copié ✓");
+  assert.match(await lan.evaluate(() => window.__execCopy), /^🌲 Festa di u Legnu/);
+  await clickText(lan, "Retour");
+  await clickText(lan, "Réinitialiser la démo");
+  await clickText(lan, "Oui, tout remettre");
+
   // Remise à l'état de départ pour les autres scénarios
   const reset = await fetch(`${base}/api/volunteers/demo/reset`, { method: "POST", headers: { "x-organizer-pin": "2027" } });
   assert.equal(reset.status, 204);
-  return "PIN, CSP, parcours bénévole EN/CO";
+  return "PIN, CSP, parcours bénévole EN/CO, HTTP sur Wi-Fi (sans contexte sécurisé)";
 }

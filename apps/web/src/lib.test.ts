@@ -33,3 +33,20 @@ describe("liens QR code", () => {
     expect(siteFromUrl("", ["a", "b"])).toBe("a");
   });
 });
+
+describe("newId", () => {
+  it("produit un UUID v4, même sans crypto.randomUUID (HTTP sur le Wi-Fi local)", async () => {
+    const { newId } = await import("./lib");
+    const re = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+    expect(newId()).toMatch(re);
+    const original = crypto.randomUUID;
+    Object.defineProperty(crypto, "randomUUID", { value: undefined, configurable: true });
+    try {
+      const ids = new Set(Array.from({ length: 200 }, () => newId()));
+      expect(ids.size).toBe(200);
+      for (const id of ids) expect(id).toMatch(re);
+    } finally {
+      Object.defineProperty(crypto, "randomUUID", { value: original, configurable: true });
+    }
+  });
+});

@@ -14,7 +14,7 @@ import { initialCorners, type Corners } from "../components/RotatedImage";
 import { ORG, PROGRAM_KIND_LABELS, STRINGS, ZONE_LABELS } from "../i18n";
 import { dayLabel, timeLabel } from "../components/ProgramView";
 import { PROGRAM_DURATIONS, PROGRAM_HOURS, PROGRAM_MINUTES, draftFromItem, draftToInput, fairDays, placeAt, type ProgramDraft } from "./programDraft";
-import { ZONE_COLORS, shortSlot, visitorUrl } from "../lib";
+import { ZONE_COLORS, newId, shortSlot, visitorUrl } from "../lib";
 import { QrCode } from "../components/QrCode";
 import { downloadText, exportFileName, standsCsv, compareSlots } from "../export";
 import { accessChecklist, eventConflicts, type CheckItem } from "../logistics";
@@ -157,14 +157,14 @@ export function Organizer({ site, categories, zoneTypes = ZONE_TYPES, data, stor
       setError(parsed.error.issues.some((i) => i.path[0] === "name") ? t.required : parsed.error.issues[0].message);
       return;
     }
-    store.upsertStand({ ...parsed.data, id: draft.id ?? crypto.randomUUID(), fairId: "demo" });
+    store.upsertStand({ ...parsed.data, id: draft.id ?? newId(), fairId: "demo" });
     done();
   }
 
   function saveZone(radiusM: number) {
     if (flow.kind !== "zone" || !flow.draft.type || flow.draft.lat === undefined || flow.draft.lng === undefined) return;
     store.upsertZone({
-      id: crypto.randomUUID(), fairId: "demo", siteId: site.id, type: flow.draft.type, label: flow.draft.label?.trim() || null,
+      id: newId(), fairId: "demo", siteId: site.id, type: flow.draft.type, label: flow.draft.label?.trim() || null,
       shape: { kind: "circle", lat: flow.draft.lat, lng: flow.draft.lng, radiusM },
     });
     done();
@@ -172,7 +172,7 @@ export function Organizer({ site, categories, zoneTypes = ZONE_TYPES, data, stor
 
   function savePhoto(d: PhotoDraft) {
     const overlay: PlanOverlay = {
-      id: d.id ?? crypto.randomUUID(), fairId: "demo", siteId: site.id, imagePath: "local", imageUrl: d.url, opacity: d.opacity, ...d.corners,
+      id: d.id ?? newId(), fairId: "demo", siteId: site.id, imagePath: "local", imageUrl: d.url, opacity: d.opacity, ...d.corners,
     };
     store.setOverlay(site.id, overlay);
     done();
@@ -184,7 +184,7 @@ export function Organizer({ site, categories, zoneTypes = ZONE_TYPES, data, stor
       setError(parsed.error.issues.some((i) => i.path[0] === "title") ? t.progRequired : parsed.error.issues[0].message);
       return;
     }
-    store.upsertProgram({ ...parsed.data, id: draft.id ?? crypto.randomUUID(), fairId: "demo" });
+    store.upsertProgram({ ...parsed.data, id: draft.id ?? newId(), fairId: "demo" });
     done();
   }
 
