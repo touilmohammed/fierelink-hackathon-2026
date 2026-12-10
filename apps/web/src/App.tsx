@@ -3,12 +3,13 @@
  * Mode organisateur (scénario A, #organiser) : placer stands, zones et photo du plan papier.
  * Mobile d'abord : gros boutons, navigation en bas d'écran, une action à la fois.
  */
-import { LANGS, label, type Lang, type Stand } from "@fierelink/shared";
+import { LANGS, label, type Lang, type ProgramItem, type Stand } from "@fierelink/shared";
 import { getTemplate } from "@fierelink/shared";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { api } from "./api";
-import { FairMapView } from "./components/FairMapView";
+import { FairMapView, type Highlight } from "./components/FairMapView";
 import { NearbyList } from "./components/NearbyList";
+import { ProgramView } from "./components/ProgramView";
 import { StandSearch } from "./components/StandSearch";
 import { StandSheet } from "./components/StandSheet";
 import { WeatherCard } from "./components/WeatherCard";
@@ -16,16 +17,16 @@ import { loadDemoFair } from "./demoFair";
 import { VOLUNTEER_PASS_STORAGE_KEY, VolunteerJoinFlow } from "./features/volunteers/VolunteerJoinFlow";
 import { useAsync, useOnline } from "./hooks";
 import { ORG, STRINGS } from "./i18n";
-import { siteFromUrl } from "./lib";
+import { demoNow, siteFromUrl } from "./lib";
 import { Organizer } from "./organizer/Organizer";
 import { useFairData } from "./store";
 
-type Tab = "plan" | "around" | "weather" | "organize";
+type Tab = "plan" | "program" | "around" | "weather" | "organize";
 const POI_RADIUS_M = 10_000;
 const DEMO_FAIR_ID = "festa-legnu-demo";
 
 /** Lien direct vers un onglet (ex. QR code « bonnes adresses » → /#autour). */
-const HASHES: Record<Tab, string> = { plan: "#plan", around: "#autour", weather: "#meteo", organize: "#organiser" };
+const HASHES: Record<Tab, string> = { plan: "#plan", program: "#programme", around: "#autour", weather: "#meteo", organize: "#organiser" };
 const tabFromHash = (): Tab =>
   (Object.entries(HASHES).find(([, h]) => h === window.location.hash)?.[0] as Tab | undefined) ?? "plan";
 
@@ -36,7 +37,7 @@ function joinFairIdFromPath(pathname: string): string | null {
 
 export function App() {
   const fair = useMemo(loadDemoFair, []);
-  const initialData = useCallback(() => ({ stands: fair.stands, zones: fair.zones, overlays: fair.overlays }), [fair]);
+  const initialData = useCallback(() => ({ stands: fair.stands, zones: fair.zones, overlays: fair.overlays, program: fair.program }), [fair]);
   const store = useFairData(initialData);
   const data = store.data;
   const [pathname, setPathname] = useState(() => window.location.pathname);
@@ -47,6 +48,8 @@ export function App() {
   const [category, setCategory] = useState<string | null>(null);
   const [showPoi, setShowPoi] = useState(false);
   const [selected, setSelected] = useState<Stand | null>(null);
+  const [highlight, setHighlight] = useState<Highlight | null>(null);
+  const now = useMemo(() => demoNow(window.location.search), []);
   const online = useOnline();
   const t = STRINGS[lang];
 
@@ -79,11 +82,21 @@ export function App() {
   const weather = useAsync(() => api.weather(site.lat, site.lng, fair.startDate, fair.endDate), `weather:${siteId}`);
 
   const switchSite = (id: string) => {
-    setSiteId(id); setCategory(null); setSelected(null);
+    setSiteId(id); setCategory(null); setSelected(null); setHighlight(null);
     // Garde le site dans l'URL : un rechargement ou un lien partagé rouvre le même site.
     const u = new URL(window.location.href);
     u.searchParams.set("site", id);
     history.replaceState(null, "", u);
+  };
+
+  /** Programme → plan : sélectionne le stand du créneau, sinon met le lieu en avant. */
+  const showOnMap = (item: ProgramItem) => {
+    if (item.siteId !== siteId) switchSite(item.siteId);
+    setCategory(null);
+    const stand = item.standId ? data.stands.find((s) => s.id === item.standId) : undefined;
+    if (stand) { setSelected(stand); setHighlight(null); }
+    else { setSelected(null); setHighlight({ lat: item.lat, lng: item.lng, label: item.placeLabel ?? item.title }); }
+    setTab("plan");
   };
 
   if (joinFairId) {
@@ -150,7 +163,7 @@ export function App() {
               sites={fair.sites}
               siteId={siteId}
               lang={lang}
-              onPick={(s) => { if (s.siteId !== siteId) switchSite(s.siteId); setCategory(null); setSelected(s); }}
+              onPick={(s) => { if (s.siteId !== siteId) switchSite(s.siteId); setCategory(null); setHighlight(null); setSelected(s); }}
             />
             <div className="chips" role="group" aria-label="Catégories">
               <button className={category === null ? "on" : ""} onClick={() => setCategory(null)}>
@@ -173,7 +186,8 @@ export function App() {
               pois={showPoi ? pois.data ?? [] : []}
               lang={lang}
               selectedId={selected?.id ?? null}
-              onSelect={setSelected}
+              onSelect={(s) => { setHighlight(null); setSelected(s); }}
+              highlight={highlight}
             />
             {selected && (
               <StandSheet
@@ -202,6 +216,9 @@ export function App() {
             lang={lang}
           />
         )}
+        {tab === "program" && (
+          <ProgramView items={data.program} sites={fair.sites} lang={lang} now={now} onShow={showOnMap} />
+        )}
         {tab === "around" && (
           <NearbyList
             pois={pois.data ?? []}
@@ -216,6 +233,7 @@ export function App() {
 
       {tab !== "organize" && <nav className="tabs" aria-label="Navigation">
         <button className={tab === "plan" ? "on" : ""} onClick={() => setTab("plan")}>🗺️<span>{t.plan}</span></button>
+        <button className={tab === "program" ? "on" : ""} onClick={() => setTab("program")}>🗓️<span>{t.program}</span></button>
         <button className={tab === "around" ? "on" : ""} onClick={() => setTab("around")}>🏡<span>{t.around}</span></button>
         <button className={tab === "weather" ? "on" : ""} onClick={() => setTab("weather")}>⛅<span>{t.weather}</span></button>
       </nav>}

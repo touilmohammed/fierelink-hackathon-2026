@@ -4,13 +4,14 @@
  * ce qui permet de montrer en démo la mise à jour du plan visiteur pendant que l'organisateur édite.
  * À remplacer par les routes /api/fairs/:id/... + Supabase Realtime (même interface).
  */
-import type { PlanOverlay, Stand, Zone } from "@fierelink/shared";
+import type { PlanOverlay, ProgramItem, Stand, Zone } from "@fierelink/shared";
 import { useCallback, useEffect, useState } from "react";
 
 export interface FairData {
   stands: Stand[];
   zones: Zone[];
   overlays: PlanOverlay[];
+  program: ProgramItem[];
 }
 
 const KEY = "fierelink:demo:v1";
@@ -37,7 +38,11 @@ const upsert = <T extends { id: string }>(list: T[], item: T) =>
   list.some((x) => x.id === item.id) ? list.map((x) => (x.id === item.id ? item : x)) : [...list, item];
 
 export function useFairData(initial: () => FairData) {
-  const [data, setData] = useState<FairData>(() => load() ?? initial());
+  // Données enregistrées avant l'ajout du programme : on complète avec le programme de départ.
+  const [data, setData] = useState<FairData>(() => {
+    const saved = load();
+    return saved ? { ...saved, program: saved.program ?? initial().program } : initial();
+  });
   const [saveFailed, setSaveFailed] = useState(false);
 
   useEffect(() => {
@@ -66,6 +71,8 @@ export function useFairData(initial: () => FairData) {
     /** Une seule photo de plan par site. */
     setOverlay: (siteId: string, overlay: PlanOverlay | null) =>
       commit((d) => ({ ...d, overlays: [...d.overlays.filter((o) => o.siteId !== siteId), ...(overlay ? [overlay] : [])] })),
+    upsertProgram: (p: ProgramItem) => commit((d) => ({ ...d, program: upsert(d.program, p) })),
+    removeProgram: (id: string) => commit((d) => ({ ...d, program: d.program.filter((p) => p.id !== id) })),
     reset: () => {
       localStorage.removeItem(KEY);
       setData(initial());

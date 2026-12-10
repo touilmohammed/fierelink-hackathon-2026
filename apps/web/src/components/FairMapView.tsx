@@ -39,7 +39,11 @@ interface Props {
   overlayEdit?: OverlayEdit | null;
   /** Donne accès à l'objet carte (calcul des coins initiaux de la photo). */
   onMapReady?: (map: L.Map) => void;
+  /** Lieu à montrer (créneau du programme sans stand) : repère pulsant + centrage. */
+  highlight?: Highlight | null;
 }
+
+export interface Highlight { lat: number; lng: number; label: string }
 
 /** Centre la carte sur les stands du site quand on change de site. */
 function FitSite({ site, stands }: { site: FairSite; stands: Stand[] }) {
@@ -68,6 +72,17 @@ function FocusSelected({ stand, zoom }: { stand: Stand | undefined; zoom: number
     if (pt.x < 0.1 * w || pt.x > 0.9 * w || pt.y < 0.1 * h || pt.y > 0.4 * h) map.panBy([pt.x - w / 2, pt.y - 0.25 * h]);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [map, stand?.id]);
+  return null;
+}
+
+/** Centre la carte sur un lieu mis en avant (programme → « Voir sur le plan »). */
+function FocusPoint({ point, zoom }: { point: Highlight | null | undefined; zoom: number }) {
+  const map = useMap();
+  useEffect(() => {
+    if (!point) return;
+    map.setView([point.lat, point.lng], Math.max(map.getZoom(), zoom), { animate: false });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [map, point?.lat, point?.lng]);
   return null;
 }
 
@@ -123,6 +138,7 @@ export function FairMapView(props: Props) {
       />
       <FitSite site={site} stands={siteStands} />
       <FocusSelected stand={siteStands.find((s) => s.id === selectedId)} zoom={site.zoom} />
+      <FocusPoint point={props.highlight} zoom={site.zoom} />
       <MapReady onMapReady={props.onMapReady} />
       <ClickToPlace onMapClick={props.onMapClick} />
 
@@ -179,6 +195,18 @@ export function FairMapView(props: Props) {
           title={`${s.name} — ${catLabel.get(s.category) ?? ""}`}
         />
       ))}
+
+      {props.highlight && (
+        <CircleMarker
+          center={[props.highlight.lat, props.highlight.lng]}
+          radius={16}
+          className="program-highlight"
+          pathOptions={{ color: "#c0392b", weight: 4, fillColor: "#c0392b", fillOpacity: 0.25 }}
+          interactive={false}
+        >
+          <Tooltip permanent direction="top" offset={[0, -14]}>{props.highlight.label}</Tooltip>
+        </CircleMarker>
+      )}
 
       {props.ghost && (
         <Marker position={[props.ghost.lat, props.ghost.lng]} icon={standIcon(props.ghost.color, props.ghost.text || "＋", true, true)} interactive={false} />

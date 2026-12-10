@@ -2,7 +2,7 @@
  * Textes de l'interface carte (M3). Provisoire : à fusionner dans l'i18n globale du bloc D.
  * Les textes corses (co) sont à faire relire par un locuteur avant la démo.
  */
-import type { AccessKind, Lang, PoiCategory, ZoneType } from "@fierelink/shared";
+import type { AccessKind, Lang, PoiCategory, ZoneType, ProgramKind } from "@fierelink/shared";
 
 const fr = {
   plan: "Plan", around: "Autour", weather: "Météo", all: "Tout",
@@ -13,6 +13,7 @@ const fr = {
   close: "Fermer", partner: "Partenaire", showOnMap: "Voir sur la carte", nearby: "Bonnes adresses autour de la foire",
   stands: "stands", rules: "Bon à savoir", measured: "relevé", gettingThere: "Venir à la foire", plannedParking: "Parking de la foire",
   searchPh: "Chercher un stand (fromage, 35…)", noResult: "Aucun stand trouvé.",
+  program: "Programme", happeningNow: "En ce moment", upNext: "À suivre", seeOnMap: "Voir sur le plan", noProgram: "Pas encore de programme pour ce jour.",
 };
 type Dict = typeof fr;
 
@@ -25,6 +26,7 @@ const en: Dict = {
   close: "Close", partner: "Partner", showOnMap: "Show on map", nearby: "Good places around the fair",
   stands: "stands", rules: "Good to know", measured: "recorded", gettingThere: "Getting to the fair", plannedParking: "Fair car park",
   searchPh: "Find a stall (cheese, 35…)", noResult: "No stall found.",
+  program: "Programme", happeningNow: "Happening now", upNext: "Up next", seeOnMap: "See on the map", noProgram: "No programme for this day yet.",
 };
 
 const co: Dict = {
@@ -36,6 +38,7 @@ const co: Dict = {
   close: "Chjode", partner: "Partenariu", showOnMap: "Vede nant'à a carta", nearby: "Bone indirizze intornu à a fiera",
   stands: "banchi", rules: "Bonu à sapè", measured: "rilevatu", gettingThere: "Vene à a fiera", plannedParking: "Parcheghju di a fiera",
   searchPh: "Circà un bancu (casgiu, 35…)", noResult: "Nisun bancu trovu.",
+  program: "Prugramma", happeningNow: "Avà", upNext: "Dopu", seeOnMap: "Vede nant'à u pianu", noProgram: "Ancu nisun prugramma per stu ghjornu.",
 };
 
 export const STRINGS: Record<Lang, Dict> = { fr, en, co };
@@ -57,6 +60,14 @@ export const ACCESS_LABELS: Record<AccessKind, Record<Lang, string>> = {
   drinking_water: { fr: "Fontaine", en: "Drinking water", co: "Funtana" },
   pharmacy: { fr: "Pharmacie", en: "Pharmacy", co: "Farmacia" },
   fuel: { fr: "Carburant", en: "Fuel", co: "Carburante" },
+};
+
+export const PROGRAM_KIND_LABELS: Record<ProgramKind, { icon: string } & Record<Lang, string>> = {
+  demonstration: { icon: "🪚", fr: "Démonstration", en: "Demonstration", co: "Dimustrazione" },
+  concert: { icon: "🎶", fr: "Concert", en: "Concert", co: "Cuncertu" },
+  animation: { icon: "🎈", fr: "Animation", en: "Activity", co: "Animazione" },
+  repas: { icon: "🍽️", fr: "Repas", en: "Meal", co: "Pastu" },
+  ceremonie: { icon: "🎉", fr: "Cérémonie", en: "Ceremony", co: "Ceremunia" },
 };
 
 export const ZONE_LABELS: Record<ZoneType, Record<Lang, string>> = {
@@ -92,6 +103,10 @@ const orgFr = {
   audience: (n: number, km: number, month: string) => `Public potentiel : environ ${n.toLocaleString("fr-FR")} touristes hébergés à moins de ${km} km en ${month}.`,
   audienceDetail: (beds: number, pct: number, top: string) => `${beds.toLocaleString("fr-FR")} lits touristiques, occupés à ${pct} % en moyenne ce mois-là (surtout ${top}). Source : data.corsica, INSEE 2015.`,
   qr: "QR code du plan", qrHint: "Les visiteurs scannent ce code pour ouvrir le plan de ce site sur leur téléphone.", qrPrint: "Scannez pour avoir le plan sur votre téléphone. Une fois ouvert, il reste consultable sans réseau.",
+  programBtn: "Programme", addProgram: "Ajouter au programme", stepProgramKind: "Quel type de rendez-vous ?",
+  tapMapProgram: "Touchez la carte à l'endroit du rendez-vous (sur un stand pour le lier).", progTitle: "Titre du rendez-vous", progDay: "Jour", progHour: "Heure",
+  progMinute: "Minutes", progDuration: "Durée", confirmDeleteProgram: "Retirer ce rendez-vous du programme ?", noProgramSite: "Aucun rendez-vous sur ce site pour l'instant.",
+  progRequired: "Indiquez un titre.", progAt: "Lieu", progFree: "Sur la carte",
 };
 type OrgDict = typeof orgFr;
 
@@ -115,6 +130,10 @@ const orgEn: OrgDict = {
   audience: (n: number, km: number, month: string) => `Potential audience: about ${n.toLocaleString("en-GB")} tourists staying within ${km} km in ${month}.`,
   audienceDetail: (beds: number, pct: number, top: string) => `${beds.toLocaleString("en-GB")} tourist beds, ${pct}% occupied on average that month (mostly ${top}). Source: data.corsica, INSEE 2015.`,
   qr: "Map QR code", qrHint: "Visitors scan this code to open this site's map on their phone.", qrPrint: "Scan to get the map on your phone. Once opened, it works without signal.",
+  programBtn: "Programme", addProgram: "Add to programme", stepProgramKind: "What kind of event?",
+  tapMapProgram: "Tap the map where it takes place (on a stall to link it).", progTitle: "Event title", progDay: "Day", progHour: "Hour",
+  progMinute: "Minutes", progDuration: "Duration", confirmDeleteProgram: "Remove this event from the programme?", noProgramSite: "No events on this site yet.",
+  progRequired: "Enter a title.", progAt: "Place", progFree: "On the map",
 };
 
 const orgCo: OrgDict = {
@@ -137,6 +156,10 @@ const orgCo: OrgDict = {
   audience: (n: number, km: number, month: string) => `Publicu putenziale : circa ${n.toLocaleString("fr-FR")} turisti alloghjati à menu di ${km} km in ${month}.`,
   audienceDetail: (beds: number, pct: number, top: string) => `${beds.toLocaleString("fr-FR")} letti turistichi, occupati à ${pct} % in media quellu mese (sopratuttu ${top}). Fonte : data.corsica, INSEE 2015.`,
   qr: "Codice QR di u pianu", qrHint: "I visitatori scanneghjanu stu codice per apre u pianu nant'à u telefuninu.", qrPrint: "Scannate per avè u pianu nant'à u vostru telefuninu. Una volta apertu, si pò cunsultà senza reta.",
+  programBtn: "Prugramma", addProgram: "Aghjunghje à u prugramma", stepProgramKind: "Chì tipu d'appuntamentu ?",
+  tapMapProgram: "Toccu a carta induve si face (nant'à un bancu per ligallu).", progTitle: "Titulu di l'appuntamentu", progDay: "Ghjornu", progHour: "Ora",
+  progMinute: "Minuti", progDuration: "Durata", confirmDeleteProgram: "Caccià st'appuntamentu da u prugramma ?", noProgramSite: "Nisun appuntamentu nant'à stu situ per avà.",
+  progRequired: "Indicate un titulu.", progAt: "Locu", progFree: "Nant'à a carta",
 };
 
 export const ORG: Record<Lang, OrgDict> = { fr: orgFr, en: orgEn, co: orgCo };

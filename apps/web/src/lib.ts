@@ -62,3 +62,14 @@ export function siteFromUrl(search: string, siteIds: string[]): string {
   const id = new URLSearchParams(search).get("site");
   return id && siteIds.includes(id) ? id : siteIds[0];
 }
+
+/**
+ * Heure « courante » du programme. `?now=2027-07-10T11:00` la fixe pour la démo (le jury voit
+ * « En ce moment » même en décembre) ; sinon, l'heure de l'appareil.
+ */
+export function demoNow(search: string, device: Date = new Date()): string {
+  const forced = new URLSearchParams(search).get("now");
+  if (forced && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(forced)) return forced;
+  const p = (n: number) => String(n).padStart(2, "0");
+  return `${device.getFullYear()}-${p(device.getMonth() + 1)}-${p(device.getDate())}T${p(device.getHours())}:${p(device.getMinutes())}`;
+}

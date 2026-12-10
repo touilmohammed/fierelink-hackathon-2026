@@ -26,6 +26,16 @@ describe("seed démo Festa di u Legnu", () => {
     }
   });
 
+  it("a un programme cohérent : dates de la foire, stand ou zone existant sur le même site", () => {
+    expect(seed.program.length).toBeGreaterThan(10);
+    for (const p of seed.program) {
+      expect(p.start.slice(0, 10) >= seed.fair.startDate && p.end.slice(0, 10) <= seed.fair.endDate, p.title).toBe(true);
+      expect(p.end > p.start, p.title).toBe(true);
+      if ("standSlot" in p) expect(seed.stands.some((s) => s.siteId === p.siteId && s.slot === p.standSlot), p.title).toBe(true);
+      else expect(seed.zones.some((z) => z.siteId === p.siteId && z.type === (p as { zoneType: string }).zoneType), p.title).toBe(true);
+    }
+  });
+
   it("ne contient aucune donnée personnelle", () => {
     const text = JSON.stringify(seed);
     expect(seed.stands.every((s) => s.exhibitor === null)).toBe(true);
