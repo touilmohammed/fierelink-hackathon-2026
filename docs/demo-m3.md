@@ -17,6 +17,21 @@ Puis ouvrir http://localhost:5173.
 | `/#autour` | Bonnes adresses |
 | `/#meteo` | Météo et infos pratiques |
 | `/#organiser` | Mode organisateur |
+| `/?site=<id>#plan` | Plan d'un site précis (lien du QR code) |
+
+### Sur téléphone (démo devant le jury)
+
+```
+npm run demo
+```
+
+Construit le front puis lance **un seul serveur** (API + application) sur le port 3000, ouvert au réseau local. La console affiche l'adresse à utiliser depuis un téléphone sur le même Wi-Fi (`http://<IP du PC>:3000`). **Ouvrir le mode organisateur depuis cette adresse**, pas depuis `localhost`, pour que le QR code pointe vers une adresse que les téléphones peuvent joindre.
+
+Limites en `http://` sur le réseau local :
+- tout fonctionne (plan, recherche, autour, météo, organisateur), mais **le mode hors ligne et l'installation sur l'écran d'accueil sont désactivés** : les navigateurs n'activent le service worker qu'en HTTPS (ou sur `localhost`) ;
+- le Wi-Fi du lieu peut isoler les appareils entre eux : prévoir le partage de connexion du téléphone de démo.
+
+Pour montrer le hors ligne sur un vrai téléphone, il faut une adresse **HTTPS** : un hébergement (le serveur `npm run demo` se déploie tel quel, un seul processus Node) ou un tunnel HTTPS vers le PC. Choix à faire en équipe : cela rend la démo accessible publiquement.
 
 ## Scénario A : l'organisatrice prépare le plan (mode simplifié)
 

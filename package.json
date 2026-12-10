@@ -7,7 +7,8 @@
   ],
   "scripts": {
     "test": "npm run test --workspaces --if-present",
-    "typecheck": "npm run typecheck --workspaces --if-present"
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "demo": "npm run build -w @fierelink/web && npm run start:demo -w @fierelink/api"
   },
   "overrides": {
     "rollup": "npm:@rollup/wasm-node@^4"
