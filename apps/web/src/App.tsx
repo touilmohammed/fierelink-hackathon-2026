@@ -5,7 +5,7 @@
  */
 import { LANGS, label, type Lang, type Stand } from "@fierelink/shared";
 import { getTemplate } from "@fierelink/shared";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { api } from "./api";
 import { FairMapView } from "./components/FairMapView";
 import { NearbyList } from "./components/NearbyList";
@@ -13,6 +13,7 @@ import { StandSearch } from "./components/StandSearch";
 import { StandSheet } from "./components/StandSheet";
 import { WeatherCard } from "./components/WeatherCard";
 import { loadDemoFair } from "./demoFair";
+import { VOLUNTEER_PASS_STORAGE_KEY, VolunteerJoinFlow } from "./features/volunteers/VolunteerJoinFlow";
 import { useAsync, useOnline } from "./hooks";
 import { ORG, STRINGS } from "./i18n";
 import { siteFromUrl } from "./lib";
@@ -21,17 +22,24 @@ import { useFairData } from "./store";
 
 type Tab = "plan" | "around" | "weather" | "organize";
 const POI_RADIUS_M = 10_000;
+const DEMO_FAIR_ID = "festa-legnu-demo";
 
 /** Lien direct vers un onglet (ex. QR code « bonnes adresses » → /#autour). */
 const HASHES: Record<Tab, string> = { plan: "#plan", around: "#autour", weather: "#meteo", organize: "#organiser" };
 const tabFromHash = (): Tab =>
   (Object.entries(HASHES).find(([, h]) => h === window.location.hash)?.[0] as Tab | undefined) ?? "plan";
 
+function joinFairIdFromPath(pathname: string): string | null {
+  const match = pathname.match(/^\/join\/([^/]+)\/?$/);
+  return match ? decodeURIComponent(match[1]) : null;
+}
+
 export function App() {
   const fair = useMemo(loadDemoFair, []);
   const initialData = useCallback(() => ({ stands: fair.stands, zones: fair.zones, overlays: fair.overlays }), [fair]);
   const store = useFairData(initialData);
   const data = store.data;
+  const [pathname, setPathname] = useState(() => window.location.pathname);
   const [lang, setLang] = useState<Lang>("fr");
   const [tab, setTabState] = useState<Tab>(tabFromHash);
   const setTab = (next: Tab) => { setTabState(next); history.replaceState(null, "", HASHES[next]); };
@@ -41,6 +49,22 @@ export function App() {
   const [selected, setSelected] = useState<Stand | null>(null);
   const online = useOnline();
   const t = STRINGS[lang];
+
+  useEffect(() => {
+    const onPop = () => setPathname(window.location.pathname);
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
+
+  const navigate = (to: string) => {
+    if (window.location.pathname !== to) {
+      history.pushState(null, "", to);
+      setPathname(to);
+    }
+  };
+
+  const joinFairId = joinFairIdFromPath(pathname);
+  const hasSavedPass = typeof window !== "undefined" && Boolean(localStorage.getItem(VOLUNTEER_PASS_STORAGE_KEY));
 
   const site = fair.sites.find((s) => s.id === siteId)!;
   const siteStands = data.stands.filter((s) => s.siteId === siteId);
@@ -62,6 +86,21 @@ export function App() {
     history.replaceState(null, "", u);
   };
 
+  if (joinFairId) {
+    return (
+      <VolunteerJoinFlow
+        fairId={joinFairId}
+        onBackToFair={(targetSiteId) => {
+          if (targetSiteId && fair.sites.some((s) => s.id === targetSiteId)) {
+            switchSite(targetSiteId);
+          }
+          setTabState("plan");
+          navigate("/");
+        }}
+      />
+    );
+  }
+
   return (
     <div className="app">
       <header className="top">
@@ -74,14 +113,21 @@ export function App() {
           </p>
         </div>
         <div className="top-actions">
-        <button className="org-toggle" onClick={() => setTab(tab === "organize" ? "plan" : "organize")}>
-          {tab === "organize" ? `👁️ ${ORG[lang].visitorView}` : `🔧 ${ORG[lang].organizer}`}
-        </button>
-        <div className="langs" role="group" aria-label="Langue">
-          {LANGS.map((l) => (
-            <button key={l} className={l === lang ? "on" : ""} onClick={() => setLang(l)}>{l.toUpperCase()}</button>
-          ))}
-        </div>
+          <button className="org-toggle" onClick={() => setTab(tab === "organize" ? "plan" : "organize")}>
+            {tab === "organize" ? `👁️ ${ORG[lang].visitorView}` : `🔧 ${ORG[lang].organizer}`}
+          </button>
+          <button
+            type="button"
+            className="join-cta"
+            onClick={() => navigate(`/join/${DEMO_FAIR_ID}`)}
+          >
+            {hasSavedPass ? "🎫 Mon Pass" : "🤝 Bénévole"}
+          </button>
+          <div className="langs" role="group" aria-label="Langue">
+            {LANGS.map((l) => (
+              <button key={l} className={l === lang ? "on" : ""} onClick={() => setLang(l)}>{l.toUpperCase()}</button>
+            ))}
+          </div>
         </div>
       </header>
 
