@@ -6,7 +6,7 @@
 import { LANGS, label, type Lang, type ProgramItem, type Stand } from "@fierelink/shared";
 import { getTemplate } from "@fierelink/shared";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { api } from "./api";
+import { api, organizerPin } from "./api";
 import { FairMapView, type Highlight } from "./components/FairMapView";
 import { NearbyList } from "./components/NearbyList";
 import { ProgramView } from "./components/ProgramView";
@@ -19,6 +19,7 @@ import { useAsync, useOnline } from "./hooks";
 import { ORG, STRINGS } from "./i18n";
 import { demoNow, siteFromUrl } from "./lib";
 import { Organizer } from "./organizer/Organizer";
+import { PinGate } from "./organizer/PinGate";
 import { useFairData } from "./store";
 
 type Tab = "plan" | "program" | "around" | "weather" | "organize";
@@ -52,6 +53,9 @@ export function App() {
   const now = useMemo(() => demoNow(window.location.search), []);
   const online = useOnline();
   const t = STRINGS[lang];
+  // Mode organisateur : PIN demandé une fois par onglet. organizerOffline = entré sans pouvoir vérifier.
+  const [organizerUnlocked, setOrganizerUnlocked] = useState(() => organizerPin.get() !== null);
+  const [organizerOffline, setOrganizerOffline] = useState(false);
 
   useEffect(() => {
     const onPop = () => setPathname(window.location.pathname);
@@ -103,6 +107,8 @@ export function App() {
     return (
       <VolunteerJoinFlow
         fairId={joinFairId}
+        lang={lang}
+        onLang={setLang}
         onBackToFair={(targetSiteId) => {
           if (targetSiteId && fair.sites.some((s) => s.id === targetSiteId)) {
             switchSite(targetSiteId);
@@ -134,7 +140,7 @@ export function App() {
             className="join-cta"
             onClick={() => navigate(`/join/${DEMO_FAIR_ID}`)}
           >
-            {hasSavedPass ? "🎫 Mon Pass" : "🤝 Bénévole"}
+            {hasSavedPass ? `🎫 ${t.myPass}` : `🤝 ${t.volunteerCta}`}
           </button>
           <div className="langs" role="group" aria-label="Langue">
             {LANGS.map((l) => (
@@ -199,7 +205,13 @@ export function App() {
             )}
           </>
         )}
-        {tab === "organize" && (
+        {tab === "organize" && !organizerUnlocked && (
+          <PinGate lang={lang} onUnlock={(offline) => { setOrganizerOffline(offline); setOrganizerUnlocked(true); }} />
+        )}
+        {tab === "organize" && organizerUnlocked && organizerOffline && (
+          <div className="offline" role="status">📴 {ORG[lang].pinOffline}</div>
+        )}
+        {tab === "organize" && organizerUnlocked && (
           <Organizer
             site={site}
             categories={fair.categories}

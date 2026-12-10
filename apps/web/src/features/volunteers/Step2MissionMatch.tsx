@@ -1,15 +1,12 @@
 /**
  * Écran 2 (M2) — Top 3 des missions matchées avec score et explication naturelle.
  */
-import {
-  VOLUNTEER_SKILL_LABELS,
-  VOLUNTEER_TIME_SLOT_LABELS,
-  type ShiftMatch,
-  type VolunteerProfile,
-} from "@fierelink/shared";
+import type { Lang, ShiftMatch, VolunteerProfile } from "@fierelink/shared";
+import { SKILL_LABELS, VOL, slotLabel } from "./i18n";
 
 interface Props {
   volunteer: VolunteerProfile;
+  lang: Lang;
   matches: ShiftMatch[];
   acceptingShiftId: string | null;
   error?: string | null;
@@ -17,15 +14,16 @@ interface Props {
   onBack: () => void;
 }
 
-export function Step2MissionMatch({ volunteer, matches, acceptingShiftId, error, onAccept, onBack }: Props) {
+export function Step2MissionMatch({ volunteer, lang, matches, acceptingShiftId, error, onAccept, onBack }: Props) {
+  const t = VOL[lang];
   return (
     <div className="volunteer-form">
       <div>
-        <h2>Missions pour {volunteer.firstName}</h2>
+        <h2>{t.missionsFor(volunteer.firstName)}</h2>
         <p className="muted small">
           {matches.length > 0
-            ? "Voici les créneaux qui te correspondent le mieux. Choisis-en un en un geste :"
-            : "Aucun créneau ouvert ne correspond encore à ces disponibilités."}
+            ? t.missionsIntro
+            : t.noMatch}
         </p>
       </div>
 
@@ -37,9 +35,9 @@ export function Step2MissionMatch({ volunteer, matches, acceptingShiftId, error,
 
       {matches.length === 0 ? (
         <div className="card">
-          <p>Essaie d'ajouter un créneau horaire supplémentaire pour voir les postes disponibles.</p>
+          <p>{t.noMatchHint}</p>
           <button type="button" className="btn-secondary" onClick={onBack}>
-            ← Modifier mes disponibilités
+            {t.editSlots}
           </button>
         </div>
       ) : (
@@ -50,18 +48,14 @@ export function Step2MissionMatch({ volunteer, matches, acceptingShiftId, error,
           return (
             <article key={shift.id} className="card match-card" style={{ margin: 0 }}>
               <div className="match-head">
-                <span className="score-badge">{score} % compatible</span>
-                <span className="slot-badge">{VOLUNTEER_TIME_SLOT_LABELS[shift.timeSlot]}</span>
+                <span className="score-badge">{t.compatible(score)}</span>
+                <span className="slot-badge">{slotLabel(shift.timeSlot, lang)}</span>
               </div>
 
               <h3 style={{ margin: 0 }}>{shift.title}</h3>
 
               <div className="muted small">
-                📍 {shift.zone} · {VOLUNTEER_SKILL_LABELS[shift.requiredSkill]} ·{" "}
-                <strong>
-                  {shift.spotsRemaining} place{shift.spotsRemaining > 1 ? "s" : ""} restante
-                  {shift.spotsRemaining > 1 ? "s" : ""}
-                </strong>
+                📍 {shift.zone} · {SKILL_LABELS[shift.requiredSkill][lang]} · <strong>{t.spotsLeft(shift.spotsRemaining)}</strong>
               </div>
 
               <p className="match-reason">💡 {matchReason}</p>
@@ -72,7 +66,7 @@ export function Step2MissionMatch({ volunteer, matches, acceptingShiftId, error,
                 disabled={acceptingShiftId !== null}
                 onClick={() => onAccept(match)}
               >
-                {isAccepting ? "Validation en cours…" : "Accepter cette mission"}
+                {isAccepting ? t.accepting : t.accept}
               </button>
             </article>
           );
@@ -80,7 +74,7 @@ export function Step2MissionMatch({ volunteer, matches, acceptingShiftId, error,
       )}
 
       <button type="button" className="btn-ghost" disabled={acceptingShiftId !== null} onClick={onBack}>
-        ← Modifier mon profil
+        {t.editProfile}
       </button>
     </div>
   );

@@ -8,12 +8,12 @@ const fr = {
   plan: "Plan", around: "Autour", weather: "Météo", all: "Tout",
   offline: "Hors ligne : vous consultez la dernière version enregistrée.",
   slot: "Emplacement", demonstration: "Démonstration", call: "Appeler", directions: "Itinéraire", website: "Site web",
-  loading: "Chargement…", unavailable: "Informations indisponibles pour le moment.",
+  loading: "Chargement…", unavailable: "Informations indisponibles pour le moment.", noNearby: "Aucune adresse recensée à moins de 10 km.",
   forecast: "Prévisions", climate: "Pas encore de prévision : voici le temps aux mêmes dates l'an dernier.",
   close: "Fermer", partner: "Partenaire", showOnMap: "Voir sur la carte", nearby: "Bonnes adresses autour de la foire",
   stands: "stands", rules: "Bon à savoir", measured: "relevé", gettingThere: "Venir à la foire", plannedParking: "Parking de la foire",
   searchPh: "Chercher un stand (fromage, 35…)", noResult: "Aucun stand trouvé.",
-  program: "Programme", happeningNow: "En ce moment", upNext: "À suivre", seeOnMap: "Voir sur le plan", noProgram: "Pas encore de programme pour ce jour.", addToCalendar: "Agenda", addAllToCalendar: "Tout le programme dans mon agenda",
+  program: "Programme", happeningNow: "En ce moment", upNext: "À suivre", seeOnMap: "Voir sur le plan", noProgram: "Pas encore de programme pour ce jour.", addToCalendar: "Agenda", addAllToCalendar: "Tout le programme dans mon agenda", myPass: "Mon Pass", volunteerCta: "Bénévole",
 };
 type Dict = typeof fr;
 
@@ -21,24 +21,24 @@ const en: Dict = {
   plan: "Map", around: "Nearby", weather: "Weather", all: "All",
   offline: "Offline: you are viewing the last saved version.",
   slot: "Pitch", demonstration: "Demonstration", call: "Call", directions: "Directions", website: "Website",
-  loading: "Loading…", unavailable: "Information unavailable right now.",
+  loading: "Loading…", unavailable: "Information unavailable right now.", noNearby: "No places listed within 10 km.",
   forecast: "Forecast", climate: "No forecast yet: here is the weather on the same dates last year.",
   close: "Close", partner: "Partner", showOnMap: "Show on map", nearby: "Good places around the fair",
   stands: "stands", rules: "Good to know", measured: "recorded", gettingThere: "Getting to the fair", plannedParking: "Fair car park",
   searchPh: "Find a stall (cheese, 35…)", noResult: "No stall found.",
-  program: "Programme", happeningNow: "Happening now", upNext: "Up next", seeOnMap: "See on the map", noProgram: "No programme for this day yet.", addToCalendar: "Calendar", addAllToCalendar: "Add the whole programme to my calendar",
+  program: "Programme", happeningNow: "Happening now", upNext: "Up next", seeOnMap: "See on the map", noProgram: "No programme for this day yet.", addToCalendar: "Calendar", addAllToCalendar: "Add the whole programme to my calendar", myPass: "My pass", volunteerCta: "Volunteer",
 };
 
 const co: Dict = {
   plan: "Pianu", around: "Intornu", weather: "Tempu", all: "Tuttu",
   offline: "Senza reta : fighjate l'ultima versione arregistrata.",
   slot: "Piazza", demonstration: "Dimustrazione", call: "Chjamà", directions: "Itinerariu", website: "Situ web",
-  loading: "Caricamentu…", unavailable: "Infurmazioni micca dispunibule per avà.",
+  loading: "Caricamentu…", unavailable: "Infurmazioni micca dispunibule per avà.", noNearby: "Nisun indirizzu arregistratu à menu di 10 km.",
   forecast: "Privisioni", climate: "Ancu nisuna privisione : eccu u tempu à e listesse date l'annu scorsu.",
   close: "Chjode", partner: "Partenariu", showOnMap: "Vede nant'à a carta", nearby: "Bone indirizze intornu à a fiera",
   stands: "banchi", rules: "Bonu à sapè", measured: "rilevatu", gettingThere: "Vene à a fiera", plannedParking: "Parcheghju di a fiera",
   searchPh: "Circà un bancu (casgiu, 35…)", noResult: "Nisun bancu trovu.",
-  program: "Prugramma", happeningNow: "Avà", upNext: "Dopu", seeOnMap: "Vede nant'à u pianu", noProgram: "Ancu nisun prugramma per stu ghjornu.", addToCalendar: "Agenda", addAllToCalendar: "Tuttu u prugramma in a mo agenda",
+  program: "Prugramma", happeningNow: "Avà", upNext: "Dopu", seeOnMap: "Vede nant'à u pianu", noProgram: "Ancu nisun prugramma per stu ghjornu.", addToCalendar: "Agenda", addAllToCalendar: "Tuttu u prugramma in a mo agenda", myPass: "U mo pass", volunteerCta: "Vuluntariu",
 };
 
 export const STRINGS: Record<Lang, Dict> = { fr, en, co };
@@ -111,7 +111,7 @@ const orgFr = {
   offApp: "inscrit(s) hors appli", shareJoin: "Partager le lien d'inscription", share: "Partager", linkCopied: "Lien copié ✓",
   shareJoinTitle: "Appel aux bénévoles", shareJoinText: "Devenez bénévole à la foire : choisissez votre mission en 1 minute.",
   refresh: "Actualiser", printPlanning: "Imprimer le planning", planningOffline: "Planning indisponible : il est tenu par le serveur, vérifiez la connexion.",
-  noShifts: "Aucun poste de bénévole sur ce site.", printVolunteers: "Bénévoles", printSlot: "Créneau", printPost: "Poste", freeSpot: "place libre", exportPlanning: "Planning (Excel)",
+  noShifts: "Aucun poste de bénévole sur ce site.", printVolunteers: "Bénévoles", printSlot: "Créneau", printPost: "Poste", freeSpot: "place libre", exportPlanning: "Planning (Excel)", pinTitle: "Espace organisateur", pinIntro: "Entrez le code à 4 chiffres du comité.", pinWrong: "Code incorrect.", pinLimited: "Trop d'essais : réessayez dans 10 minutes.", pinOffline: "Serveur injoignable : le plan reste modifiable, mais le planning des bénévoles ne sera pas disponible.", pinOk: "Valider", pinErase: "Effacer",
   communicate: "Communiquer", msgKind: "Quel message ?", msgProgram: "Programme", msgVolunteers: "Appel aux bénévoles", msgExhibitors: "Appel aux exposants",
   msgLang: "Langue du message", msgHint: "Vous pouvez modifier le texte avant de l'envoyer.", copy: "Copier", copied: "Copié ✓", copyFailed: "Copie impossible : sélectionnez le texte à la main.",
   poster: "Affiche A4", icsExport: "Agenda (.ics)", posterScan: "Scannez : programme, plan des stands et bonnes adresses sur votre téléphone, même sans réseau.", posterProgram: "Au programme",
@@ -146,7 +146,7 @@ const orgEn: OrgDict = {
   offApp: "signed up outside the app", shareJoin: "Share the sign-up link", share: "Share", linkCopied: "Link copied ✓",
   shareJoinTitle: "Volunteers wanted", shareJoinText: "Volunteer at the fair: pick your task in 1 minute.",
   refresh: "Refresh", printPlanning: "Print the schedule", planningOffline: "Schedule unavailable: it is kept on the server, check the connection.",
-  noShifts: "No volunteer posts on this site.", printVolunteers: "Volunteers", printSlot: "Time slot", printPost: "Post", freeSpot: "free spot", exportPlanning: "Schedule (Excel)",
+  noShifts: "No volunteer posts on this site.", printVolunteers: "Volunteers", printSlot: "Time slot", printPost: "Post", freeSpot: "free spot", exportPlanning: "Schedule (Excel)", pinTitle: "Organiser area", pinIntro: "Enter the committee's 4-digit code.", pinWrong: "Wrong code.", pinLimited: "Too many attempts: try again in 10 minutes.", pinOffline: "Server unreachable: the map can still be edited, but the volunteer schedule will not be available.", pinOk: "Confirm", pinErase: "Delete",
   communicate: "Communicate", msgKind: "Which message?", msgProgram: "Programme", msgVolunteers: "Call for volunteers", msgExhibitors: "Call for exhibitors",
   msgLang: "Message language", msgHint: "You can edit the text before sending it.", copy: "Copy", copied: "Copied ✓", copyFailed: "Copy failed: select the text by hand.",
   poster: "A4 poster", icsExport: "Calendar (.ics)", posterScan: "Scan: programme, stall map and local tips on your phone, even without signal.", posterProgram: "Programme",
@@ -180,7 +180,7 @@ const orgCo: OrgDict = {
   offApp: "iscrittu(i) fora di l'appli", shareJoin: "Sparte u ligame d'iscrizzione", share: "Sparte", linkCopied: "Ligame cupiatu ✓",
   shareJoinTitle: "Chjama à i vuluntarii", shareJoinText: "Diventate vuluntariu à a fiera : sceglite a vostra missione in 1 minutu.",
   refresh: "Rinfriscà", printPlanning: "Stampà a pianificazione", planningOffline: "Pianificazione indispunibule : hè tenuta da u servitore, verificate a cunnessione.",
-  noShifts: "Nisun postu di vuluntariu nant'à stu situ.", printVolunteers: "Vuluntarii", printSlot: "Fascia", printPost: "Postu", freeSpot: "piazza libera", exportPlanning: "Pianificazione (Excel)",
+  noShifts: "Nisun postu di vuluntariu nant'à stu situ.", printVolunteers: "Vuluntarii", printSlot: "Fascia", printPost: "Postu", freeSpot: "piazza libera", exportPlanning: "Pianificazione (Excel)", pinTitle: "Spaziu urganizatore", pinIntro: "Scrivite u codice di 4 cifre di u cumitatu.", pinWrong: "Codice sbagliatu.", pinLimited: "Troppu prove : turnate à pruvà da quì à 10 minuti.", pinOffline: "Servitore inghjunghjibule : u pianu ferma mudificabile, ma a pianificazione di i vuluntarii ùn serà micca dispunibule.", pinOk: "Cunvalidà", pinErase: "Cancellà",
   communicate: "Cumunicà", msgKind: "Chì messaghju ?", msgProgram: "Prugramma", msgVolunteers: "Chjama à i vuluntarii", msgExhibitors: "Chjama à l'espusitori",
   msgLang: "Lingua di u messaghju", msgHint: "Pudete mudificà u testu nanzu di mandallu.", copy: "Cupià", copied: "Cupiatu ✓", copyFailed: "Copia impussibule : selezziunate u testu à a manu.",
   poster: "Affissu A4", icsExport: "Agenda (.ics)", posterScan: "Scannate : prugramma, pianu di i banchi è boni indirizzi nant'à u telefuninu, ancu senza reta.", posterProgram: "À u prugramma",

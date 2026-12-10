@@ -1,9 +1,10 @@
 import { ShiftSchema, VolunteerProfileInputSchema, type Shift } from "@fierelink/shared";
 import { describe, expect, it } from "vitest";
 import seedShifts from "../../../../../supabase/seed/demo-volunteers-shifts.json";
-import { createVolunteerStore } from "./mockData";
+import { createVolunteerStore, getOrInitFairShifts } from "./mockData";
 import {
   VolunteerConflictError,
+  VolunteerNotProposedError,
   acceptMission,
   computeTopMatchesFallback,
   getPassByAccessToken,
@@ -166,10 +167,29 @@ describe("volunteers validation & fallback matching", () => {
 
     expect(pass.shift.spotsRemaining).toBe(initialRemaining - 1);
     expect(pass.assignment.status).toBe("accepted");
+    expect(pass.assignment.matchScore).toBe(chosen.score);
 
     const loaded = getPassByAccessToken(store, reg.volunteer.accessToken);
     expect(loaded.volunteer.firstName).toBe("Matteo");
     expect(loaded.shift.id).toBe(chosen.shift.id);
+  });
+
+  it("ignore le score envoyé par le client et refuse une mission non proposée", async () => {
+    const store = createVolunteerStore();
+    const reg = await registerAndMatch(store, {
+      fairId: "festa-legnu-demo", firstName: "Petru", age: 30, skills: ["animation"], availabilities: ["samedi_matin"], interests: [], languages: ["fr"],
+    }, "http://127.0.0.1:59999");
+    const chosen = reg.matches[0];
+    const base = { fairId: "festa-legnu-demo", volunteerId: reg.volunteer.id, accessToken: reg.volunteer.accessToken };
+
+    const pass = acceptMission(store, { ...base, shiftId: chosen.shift.id, matchScore: 100, matchReason: "falsifié" });
+    expect(pass.assignment.matchScore).toBe(chosen.score);
+    expect(pass.assignment.matchReason).toBe(chosen.matchReason);
+
+    const notProposed = getOrInitFairShifts(store, "festa-legnu-demo").find((s) => !reg.matches.some((m) => m.shift.id === s.id))!;
+    const before = notProposed.spotsRemaining;
+    expect(() => acceptMission(store, { ...base, shiftId: notProposed.id, matchScore: 100, matchReason: "x" })).toThrow(VolunteerNotProposedError);
+    expect(notProposed.spotsRemaining).toBe(before);
   });
 
   it("refuse l'acceptation d'un créneau complet", async () => {

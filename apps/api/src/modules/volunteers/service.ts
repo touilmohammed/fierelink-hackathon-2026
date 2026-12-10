@@ -218,12 +218,15 @@ export async function registerAndMatch(
   store.volunteersByToken.set(volunteer.accessToken, volunteer);
   const shifts = getOrInitFairShifts(store, input.fairId);
   const { matches, source } = await matchVolunteerToShifts(volunteer, shifts, matchingUrl);
+  store.matchesByVolunteerId.set(volunteer.id, matches);
 
   return { volunteer, matches, source };
 }
 
 export class VolunteerConflictError extends Error {}
 export class VolunteerNotFoundError extends Error {}
+/** Mission qui n'a pas été proposée à ce bénévole par le matching. */
+export class VolunteerNotProposedError extends Error {}
 
 export function acceptMission(store: VolunteerStore, input: AcceptMissionInput): VolunteerPass {
   const volunteer = store.volunteersByToken.get(input.accessToken);
@@ -246,6 +249,13 @@ export function acceptMission(store: VolunteerStore, input: AcceptMissionInput):
     throw new VolunteerConflictError("Plus aucune place disponible sur ce créneau");
   }
 
+  // Le score et la raison viennent du matching fait ici, pas de la requête : un client ne peut ni
+  // les falsifier ni choisir une mission qui ne lui a pas été proposée.
+  const proposed = store.matchesByVolunteerId.get(volunteer.id)?.find((m) => m.shift.id === shift.id);
+  if (!proposed) {
+    throw new VolunteerNotProposedError("Cette mission ne vous a pas été proposée");
+  }
+
   // Si le bénévole change de mission avant confirmation finale, libérer l'ancien créneau
   if (previous && previous.status === "accepted") {
     const prevShift = shifts.find((s) => s.id === previous.shiftId);
@@ -262,8 +272,8 @@ export function acceptMission(store: VolunteerStore, input: AcceptMissionInput):
     volunteerId: volunteer.id,
     shiftId: shift.id,
     status: "accepted",
-    matchScore: input.matchScore,
-    matchReason: input.matchReason,
+    matchScore: proposed.score,
+    matchReason: proposed.matchReason,
     createdAt: new Date().toISOString(),
   };
 

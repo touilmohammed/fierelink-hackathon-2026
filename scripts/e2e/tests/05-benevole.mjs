@@ -12,10 +12,11 @@ export default async function ({ base, newPage, clickText, shot, wait }) {
   await page.type("#vol-firstname", "Ghjulia");
   await page.type("#vol-age", "22");
   await page.evaluate(() => {
-    const g = (l) => [...document.querySelectorAll(`[aria-label="${l}"] button`)];
-    g("Compétences")[0].click();
-    g("Disponibilités")[0].click();
-    g("Disponibilités")[1].click();
+    // Groupes dans l'ordre : compétences, disponibilités, langues (libellés traduits)
+    const g = (i) => [...document.querySelectorAll(".chips-grid")[i].querySelectorAll("button")];
+    g(0)[0].click();
+    g(1)[0].click();
+    g(1)[1].click();
   });
   await wait(300);
   await page.click("button[type=submit]");

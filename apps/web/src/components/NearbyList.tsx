@@ -17,6 +17,9 @@ interface Props {
 /** Ce qui intéresse le visiteur pour venir (le reste sert à l'organisateur). */
 const GETTING_THERE: AccessKind[] = ["train_station", "bus_stop", "parking", "fuel", "pharmacy"];
 
+/** Lien externe issu des données ouvertes : seulement http(s), jamais javascript: ou data:. */
+const isWebUrl = (u: string) => /^https?:\/\//i.test(u);
+
 export function NearbyList({ pois, access, parkingZones, center, lang, loading, failed }: Props) {
   const t = STRINGS[lang];
   if (loading) return <p className="pad">{t.loading}</p>;
@@ -49,6 +52,7 @@ export function NearbyList({ pois, access, parkingZones, center, lang, loading, 
         </section>
       )}
       <h2 className="pad">{t.nearby}</h2>
+      {pois.length === 0 && <p className="pad muted">{t.noNearby}</p>}
       {POI_CATEGORIES.map((cat) => {
         const items = pois.filter((p) => p.category === cat).slice(0, 15);
         if (items.length === 0) return null;
@@ -64,7 +68,7 @@ export function NearbyList({ pois, access, parkingZones, center, lang, loading, 
                 <div className="actions">
                   {p.phone && <a className="btn" href={`tel:${p.phone.replace(/\s/g, "")}`}>📞 {t.call}</a>}
                   <a className="btn" href={directionsUrl(p)} target="_blank" rel="noreferrer">🧭 {t.directions}</a>
-                  {p.website && <a className="btn" href={p.website} target="_blank" rel="noreferrer">🌐 {t.website}</a>}
+                  {p.website && isWebUrl(p.website) && <a className="btn" href={p.website} target="_blank" rel="noreferrer">🌐 {t.website}</a>}
                 </div>
               </article>
             ))}

@@ -20,7 +20,7 @@ import { downloadText, exportFileName, standsCsv, compareSlots } from "../export
 import { accessChecklist, eventConflicts, type CheckItem } from "../logistics";
 import { weatherAlerts } from "../weatherAlerts";
 import { downscaleImage, type FairData, type useFairData } from "../store";
-import { api } from "../api";
+import { ApiError, api } from "../api";
 import { useAsync } from "../hooks";
 import { MESSAGE_KINDS, buildMessage, fairDates, type MessageKind } from "../communication";
 import { icsFileName, programIcs } from "../ics";
@@ -424,7 +424,7 @@ export function Organizer({ site, categories, zoneTypes = ZONE_TYPES, data, stor
           {flow.kind === "volunteers" && (
             <>
               <h2>🤝 {t.volunteersTitle}</h2>
-              {planning.error ? <p className="error">{t.planningOffline}</p> : planning.data && (
+              {planning.error ? <p className="error">{planning.error instanceof ApiError && planning.error.status === 401 ? t.pinWrong : t.planningOffline}</p> : planning.data && (
                 <>
                   <p className="summary">
                     <strong>{staff.filled}</strong>/{staff.total} {t.spotsFilled} · <strong>{staff.missing}</strong> {t.toFill}
