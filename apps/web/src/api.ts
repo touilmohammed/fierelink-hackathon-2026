@@ -1,16 +1,19 @@
 /** Appels à l'API FiereLink (modules M3 géo et M2 bénévoles). En dev, /api est proxifié vers apps/api. */
 import type {
   AccessPoint,
-  AcceptMissionInput,
   FairWeather,
   LocalEvent,
   Poi,
-  RegisterAndMatchResponse,
-  VolunteerPass,
   VolunteerPlanning,
-  VolunteerProfileInput,
   TouristIndex,
+  VolunteerRegistration,
+  VolunteerRegistrationInput,
 } from "@fierelink/shared";
+
+export interface VolunteerRoster {
+  fairId: string;
+  volunteers: VolunteerRegistration[];
+}
 
 async function get<T>(path: string, params: Record<string, string | number>): Promise<T> {
   const qs = new URLSearchParams(Object.entries(params).map(([k, v]) => [k, String(v)]));
@@ -53,10 +56,13 @@ export const api = {
   /** Corse uniquement (data.corsica) : 404 ailleurs. */
   tourist: (lat: number, lng: number, month: number) => get<TouristIndex>("tourist-index", { lat, lng, month }),
   events: (lat: number, lng: number, from: string) => get<LocalEvent[]>("events", { lat, lng, from }),
-  registerAndMatch: (input: VolunteerProfileInput) =>
-    postJson<RegisterAndMatchResponse>("/api/volunteers/register-and-match", input),
-  acceptMission: (input: AcceptMissionInput) =>
-    postJson<VolunteerPass>("/api/volunteers/accept", input),
+  registerVolunteer: (input: VolunteerRegistrationInput) =>
+    postJson<{ volunteer: VolunteerRegistration }>("/api/volunteers/register", input),
+  listVolunteers: async (fairId: string): Promise<VolunteerRoster> => {
+    const res = await fetch(`/api/volunteers/${encodeURIComponent(fairId)}`, { headers: organizerHeaders() });
+    if (!res.ok) throw new ApiError(res.status);
+    return res.json() as Promise<VolunteerRoster>;
+  },
   /** Démo : remet à zéro inscriptions et places (stockage en mémoire de l'API). */
   resetVolunteersDemo: async (): Promise<void> => {
     const res = await fetch("/api/volunteers/demo/reset", { method: "POST", headers: organizerHeaders() });
@@ -76,10 +82,5 @@ export const api = {
     } catch {
       return "offline";
     }
-  },
-  getVolunteerPass: async (accessToken: string): Promise<VolunteerPass> => {
-    const res = await fetch(`/api/volunteers/pass/${encodeURIComponent(accessToken)}`);
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    return res.json() as Promise<VolunteerPass>;
   },
 };

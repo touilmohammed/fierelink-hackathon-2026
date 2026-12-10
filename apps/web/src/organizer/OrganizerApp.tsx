@@ -58,8 +58,13 @@ export function OrganizerApp({ fair, data, store, siteId, onSite, access, access
 
   // Planning des bénévoles : tenu par l'API (inscriptions depuis les téléphones), partagé par les sections.
   const [planningKey, setPlanningKey] = useState(0);
+  const [rosterKey, setRosterKey] = useState(0);
   const planning = useAsync(() => api.volunteerPlanning(fair.volunteerFairId), `planning:${fair.volunteerFairId}:${planningKey}`);
-  const refreshPlanning = () => setPlanningKey((k) => k + 1);
+  const roster = useAsync(() => api.listVolunteers(fair.volunteerFairId), `roster:${fair.volunteerFairId}:${rosterKey}`);
+  const refreshPlanning = () => {
+    setPlanningKey((k) => k + 1);
+    setRosterKey((k) => k + 1);
+  };
 
   const fairs = useMemo(() => (Object.keys(DEMOS) as DemoKey[]).map((k) => (k === fair.key ? fair : loadDemoFair(k))), [fair]);
   const site = fair.sites.find((x) => x.id === siteId)!;
@@ -195,7 +200,8 @@ export function OrganizerApp({ fair, data, store, siteId, onSite, access, access
 
         {section === "team" && (
           <Team site={site} sites={fair.sites} fairName={fair.name} fairStart={fair.startDate} fairEnd={fair.endDate} program={data.program}
-            volunteerFairId={fair.volunteerFairId} planning={planning} onRefresh={refreshPlanning} onPrint={printAs} onSite={onSite}
+            volunteerFairId={fair.volunteerFairId} planning={planning} roster={roster}
+            onRefresh={refreshPlanning} onPrint={printAs} onSite={onSite}
             focusMessages={teamFocus} toast={setToast} lang={lang} />
         )}
 
