@@ -54,8 +54,8 @@ export default async function ({ base, newPage, clickText, shot, wait }) {
       return { fill: css.backgroundColor, font: css.fontSize, width: rect.width, height: rect.height, x: rect.x, y: rect.y };
     }));
     assert.equal(buttons.length, 2);
-    assert.deepEqual(buttons.map(({ fill }) => fill), ["rgb(47, 93, 70)", "rgb(239, 235, 226)"]);
-    assert.ok(buttons.every(({ height: size, font }) => size >= 38 && size <= 42 && font === "14px"));
+    assert.deepEqual(buttons.map(({ fill }) => fill), ["rgb(35, 28, 20)", "rgb(247, 241, 227)"]);
+    assert.ok(buttons.every(({ height: size, font }) => size >= 46 && size <= 50 && font === "16px"));
     assert.equal(buttons[1].y, buttons[0].y);
     assert.equal(buttons[1].x - buttons[0].x - buttons[0].width, 8);
     assert.ok(await page.evaluate(() => {

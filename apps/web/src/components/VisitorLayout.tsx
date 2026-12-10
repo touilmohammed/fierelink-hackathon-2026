@@ -10,7 +10,6 @@ import type { DemoFair } from "../demoFair";
 import { STRINGS } from "../i18n";
 import { PRO } from "../pro/i18n";
 import { UI } from "../uiI18n";
-import { useTheme } from "../theme";
 import { Icon, type IconName } from "./Icon";
 
 export type VisitorTab = "plan" | "program" | "weather" | "more" | "organize";
@@ -30,9 +29,6 @@ interface Props {
 export function VisitorLayout({ lang, onLang, fair, tab, onTab, onJoin, hasSavedRegistration, online, children }: Props) {
   const t = STRINGS[lang];
   const d = UI[lang];
-  const { theme, setTheme } = useTheme();
-  const nextTheme = theme === "dark" ? "light" : "dark";
-  const themeLabel = nextTheme === "light" ? d.switchToLight : d.switchToDark;
   const pages: { key: VisitorTab; icon: IconName; label: string; mobileOnly?: boolean }[] = [
     { key: "plan", icon: "map", label: t.plan },
     { key: "program", icon: "program", label: t.program },
@@ -56,10 +52,6 @@ export function VisitorLayout({ lang, onLang, fair, tab, onTab, onJoin, hasSaved
           <button type="button" className="join-cta" onClick={onJoin}>{hasSavedRegistration ? t.myPass : t.volunteerCta}</button>
         </div>
         <div className="header-tools">
-          <button type="button" className="theme-toggle icon-btn" aria-label={themeLabel} title={themeLabel}
-            onClick={() => setTheme(nextTheme)}>
-            <Icon name={nextTheme === "light" ? "sun" : "moon"} />
-          </button>
           <label className="lang-select">
             <span className="visually-hidden">{d.language}</span>
             <Icon name="globe" />

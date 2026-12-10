@@ -42,16 +42,65 @@ export function shortSlot(slot: string | null): string {
   return parts.length > 1 ? `${parts[0]}-${parts[parts.length - 1]}` : parts[0];
 }
 
-/** Mêmes tons « terre et forêt » que les catégories de stands. */
+/**
+ * Couleurs de la carte : elles viennent des tokens (styles/tokens.css), jamais de valeurs en dur.
+ * Les zones et points d'intérêt pointent vers --zone-* et --poi-*.
+ */
 export const POI_COLORS: Record<PoiCategory, string> = {
-  hebergement: "#36627A", restauration: "#B5712F", activite: "#85506A", producteur: "#4E6B3A", service: "#56606B",
+  hebergement: "var(--poi-hebergement)", restauration: "var(--poi-restauration)", activite: "var(--poi-activite)",
+  producteur: "var(--poi-producteur)", service: "var(--poi-service)",
 };
 
-/** Zones : aplats discrets ; seuls la sécurité et les secours restent en rouge. */
 export const ZONE_COLORS: Record<ZoneType, string> = {
-  cuisine: "#B5712F", bar: "#8C6A28", concerts: "#85506A", accueil: "#2F5D46", parking: "#6B6F6A",
-  securite: "#A3332E", secours: "#A3332E", toilettes: "#56606B", installation: "#8A7A66",
+  cuisine: "var(--zone-cuisine)", bar: "var(--zone-bar)", concerts: "var(--zone-concerts)", accueil: "var(--zone-accueil)",
+  parking: "var(--zone-parking)", securite: "var(--zone-securite)", secours: "var(--zone-secours)",
+  toilettes: "var(--zone-toilettes)", installation: "var(--zone-installation)",
 };
+
+/** Valeur réelle d'une couleur « var(--x) » (les tracés SVG de Leaflet n'acceptent pas var()). */
+export function resolveColor(value: string, fallback = "#4f4434"): string {
+  const m = /^var\((--[\w-]+)\)$/.exec(value);
+  if (!m) return value;
+  if (typeof document === "undefined") return fallback;
+  return getComputedStyle(document.documentElement).getPropertyValue(m[1]).trim() || fallback;
+}
+
+function rgbOf(hex: string): [number, number, number] | null {
+  const m = /^#?([0-9a-f]{6})$/i.exec(hex.trim());
+  if (!m) return null;
+  const n = parseInt(m[1], 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+
+let palette: { name: string; rgb: [number, number, number] }[] | null = null;
+function categoryPalette() {
+  if (palette || typeof document === "undefined") return palette ?? [];
+  const style = getComputedStyle(document.documentElement);
+  const list = [1, 2, 3, 4, 5, 6].flatMap((i) => {
+    const rgb = rgbOf(style.getPropertyValue(`--cat-${i}`));
+    return rgb ? [{ name: `--cat-${i}`, rgb }] : [];
+  });
+  if (list.length === 6) palette = list;
+  return list;
+}
+
+/**
+ * Couleur d'affichage d'une catégorie de stand : la plus proche des 6 couleurs de la palette
+ * (les foires déjà enregistrées gardent leurs couleurs d'origine, l'affichage reste cohérent).
+ */
+export function categoryColor(hex: string | undefined): string {
+  if (!hex) return "var(--cat-none)";
+  const rgb = rgbOf(hex);
+  const list = categoryPalette();
+  if (!rgb || list.length === 0) return hex;
+  let best = list[0];
+  let bestDistance = Infinity;
+  for (const entry of list) {
+    const distance = entry.rgb.reduce((sum, v, i) => sum + (v - rgb[i]) ** 2, 0);
+    if (distance < bestDistance) { best = entry; bestDistance = distance; }
+  }
+  return `var(${best.name})`;
+}
 
 /** Lien visiteur vers le plan d'un site (encodé dans le QR code de l'affiche). */
 export function visitorUrl(base: string, siteId: string): string {

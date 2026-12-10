@@ -1,100 +1,153 @@
 /*
- * Palette FiereLink : clair « forêt » par défaut (papier, vert forêt, brun bois), sombre sobre en option.
+ * FiereLink : tokens de style (seul fichier où figurent couleurs, rayons, épaisseurs et tailles).
+ * Référence : un programme de foire imprimé (papier, encre, filets, aplats). Une seule apparence, claire.
+ *
+ * Contrastes mesurés (WCAG) :
+ *   encre / papier 13,3   encre / surface 14,9   texte secondaire / papier 7,5
+ *   blanc / terre cuite 6,35   terre cuite / papier 5,0 (liens, boutons ; jamais le texte courant)
+ *   bleu / papier 7,0   châtaigne / papier 7,1   erreur / papier 6,6   olive / papier 6,0
+ *   chiffres blancs sur les 6 couleurs de catégories : 6,3 à 9,0
+ *
  * Noms historiques conservés pour ne pas toucher tous les composants :
- *   --cyan*  = couleur principale (vert forêt)   --gold* = accent bois, à utiliser avec parcimonie.
+ *   --cyan*  = action principale (terre cuite)   --gold* = châtaigne (titres de section)
  */
+
+@font-face {
+  font-family: "Atkinson Hyperlegible Next";
+  src: url("/fonts/atkinson-hyperlegible-next.woff2") format("woff2");
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Bitter";
+  src: url("/fonts/bitter.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   color-scheme: light;
-  --bg: #f4f1ea;
-  --surface: #fffdf8;
-  --surface-2: #efebe2;
-  --line: #e0d9cc;
-  --line-strong: #b3aa98;
-  --text: #1e2622;
-  --muted: #5e665f;
 
-  --cyan: #2f5d46;
-  --cyan-hover: #264d3a;
-  --cyan-active: #1d3d2e;
-  --cyan-soft: #e4ece4;
-  --cyan-fill: #2f5d46;
-  --cyan-fill-hover: #3a6b52;
-  --cyan-fill-active: #264d3a;
-  --on-accent: #fffdf8;
+  /* Papier et encre */
+  --paper: #ede4d0;
+  --paper-deep: #e2d6bb;
+  --ink: #231c14;
+  --ink-soft: #4f4434;
+  --rule-color: rgb(35 28 20 / 25%);
 
-  --gold: #8a5a2b;
-  --gold-soft: #f3e9dc;
-  --gold-fill: #2f5d46;
-  --gold-fill-hover: #3a6b52;
-  --gold-fill-active: #264d3a;
+  /* Couleurs d'usage */
+  --terracotta: #a63d1e;
+  --terracotta-hover: #8f3418;
+  --terracotta-active: #7a2c14;
+  --olive: #4a5a23;
+  --blue: #1f4e6b;
+  --chestnut: #6b3e1f;
+  --error: #8e2a1e;
+  --white: #ffffff;
 
-  --brand-bg: #2f5d46;
-  --map-marker-preview: #2f5d46;
-  --map-tiles: saturate(.45) sepia(.14) brightness(1.03) contrast(.92);
-  --danger: #a3332e;
-  --danger-bg: #f8e6e3;
-  --danger-hover: #f2d5d0;
-  --danger-fill: #e8a59d;
-  --ok: #2f6a45;
-  --ok-soft: #e3efe5;
+  /* Rôles (noms historiques) */
+  --bg: var(--paper);
+  --surface: #f7f1e3;
+  --surface-2: var(--paper-deep);
+  --line: var(--rule-color);
+  --line-strong: var(--ink);
+  --text: var(--ink);
+  --muted: var(--ink-soft);
 
-  --radius: 8px;
-  --radius-lg: 14px;
-  --shadow: 0 1px 2px rgb(30 38 34 / 6%), 0 6px 18px rgb(30 38 34 / 8%);
-  --backdrop: rgb(30 38 34 / 40%);
+  --cyan: var(--terracotta);
+  --cyan-hover: var(--terracotta-hover);
+  --cyan-active: var(--terracotta-active);
+  --cyan-soft: var(--paper-deep);
+  --cyan-fill: var(--terracotta);
+  --cyan-fill-hover: var(--terracotta-hover);
+  --cyan-fill-active: var(--terracotta-active);
+  --on-accent: var(--white);
+
+  --gold: var(--chestnut);
+  --gold-soft: var(--paper-deep);
+  --gold-fill: var(--terracotta);
+  --gold-fill-hover: var(--terracotta-hover);
+  --gold-fill-active: var(--terracotta-active);
+
+  --brand-bg: var(--ink);
+  --map-marker-preview: var(--terracotta);
+  --map-tiles: sepia(.3) saturate(.5) brightness(.97) contrast(.92);
+  --danger: var(--error);
+  --danger-bg: var(--surface);
+  --danger-hover: var(--paper-deep);
+  --danger-fill: var(--error);
+  --ok: var(--olive);
+  --ok-soft: var(--paper-deep);
+  --info: var(--blue);
+  --focus: var(--blue);
+  --section-title: var(--chestnut);
+
+  /* Catégories de stands : palette fixe de 6 couleurs (chiffres blancs lisibles). */
+  --cat-1: #a63d1e; /* terre cuite */
+  --cat-2: #4a5a23; /* olive */
+  --cat-3: #1f4e6b; /* bleu */
+  --cat-4: #6b3e1f; /* châtaigne */
+  --cat-5: #7d5a10; /* ocre */
+  --cat-6: #4b5560; /* ardoise */
+  --cat-none: var(--ink-soft);
+
+  /* Zones et points d'intérêt de la carte (mêmes 6 couleurs ; rouge réservé aux secours). */
+  --zone-cuisine: var(--cat-5);
+  --zone-bar: var(--cat-4);
+  --zone-concerts: var(--cat-3);
+  --zone-accueil: var(--cat-2);
+  --zone-parking: var(--cat-6);
+  --zone-securite: var(--error);
+  --zone-secours: var(--error);
+  --zone-toilettes: var(--cat-6);
+  --zone-installation: var(--cat-6);
+  --poi-hebergement: var(--cat-3);
+  --poi-restauration: var(--cat-5);
+  --poi-activite: var(--cat-1);
+  --poi-producteur: var(--cat-2);
+  --poi-service: var(--cat-6);
+
+  /* Formes */
+  --radius: 2px;
+  --radius-lg: 2px;
+  --border: 2px;
+  --rule: 1px solid var(--rule-color);
+  --frame: var(--border) solid var(--ink);
+  --tab-mark: 4px;
+  --shadow: 3px 3px 0 var(--ink);
+  --backdrop: rgb(35 28 20 / 45%);
+  --focus-ring: 3px solid var(--focus);
+  --focus-offset: 2px;
+
+  /* Espaces et tailles */
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
   --space-4: 16px;
   --space-5: 24px;
   --space-6: 32px;
-  --control: 40px;
-  --size-small: 0.875rem;
-  --size-section: 1.2rem;
-  --size-page: 1.6rem;
-  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  --control: 48px;
+  --size-body: 18px;
+  --size-small: 15px;
+  --size-label: 16px;
+  --size-section: 1.375rem;
+  --size-page: 1.75rem;
+  --size-time: 1.375rem;
+
+  /* Polices */
+  --sans: "Atkinson Hyperlegible Next", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --serif: "Bitter", "Rockwell", Georgia, serif;
+  --slab: var(--serif);
   --display: var(--sans);
-  font: 16px/1.5 var(--sans);
+
+  font: var(--size-body)/1.5 var(--sans);
   color: var(--text);
   background: var(--bg);
   -webkit-font-smoothing: antialiased;
 }
 
-:root[data-theme="dark"] {
-  color-scheme: dark;
-  --bg: #121614;
-  --surface: #191e1b;
-  --surface-2: #212823;
-  --line: #2d3530;
-  --line-strong: #4b554e;
-  --text: #ebe8e1;
-  --muted: #a3aaa4;
-
-  --cyan: #93c1a2;
-  --cyan-hover: #a8cfb5;
-  --cyan-active: #7fb08f;
-  --cyan-soft: #1f2d25;
-  --cyan-fill: #93c1a2;
-  --cyan-fill-hover: #a8cfb5;
-  --cyan-fill-active: #7fb08f;
-  --on-accent: #121614;
-
-  --gold: #c9a36e;
-  --gold-soft: #2b251c;
-  --gold-fill: #93c1a2;
-  --gold-fill-hover: #a8cfb5;
-  --gold-fill-active: #7fb08f;
-
-  --brand-bg: #2f5d46;
-  --map-marker-preview: #93c1a2;
-  --map-tiles: invert(1) hue-rotate(180deg) brightness(.8) contrast(.88) saturate(.35);
-  --danger: #ec9a92;
-  --danger-bg: #33201e;
-  --danger-hover: #452825;
-  --danger-fill: #ec9a92;
-  --ok: #93c1a2;
-  --ok-soft: #1f2d25;
-  --shadow: 0 1px 2px rgb(0 0 0 / 30%), 0 8px 22px rgb(0 0 0 / 28%);
-  --backdrop: rgb(0 0 0 / 55%);
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
