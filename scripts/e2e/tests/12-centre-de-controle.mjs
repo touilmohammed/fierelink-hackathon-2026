@@ -14,24 +14,12 @@ export default async function ({ base, newPage, clickText, shot }) {
   await page.waitForFunction(() => /\d+\/\d+/.test(document.querySelector(".stats").textContent));
   assert.equal(await page.$(".dash-grid .territory"), null, "encart territoire supprimé");
   assert.match(await page.$eval(".side-nav button[aria-current=page]", (el) => el.textContent), /Tableau de bord/);
-  assert.equal(await page.$eval(".hero-actions .big-btn", (el) => getComputedStyle(el).backgroundColor), "rgb(47, 93, 70)");
+  assert.equal(await page.$eval(".hero-actions .big-btn", (el) => getComputedStyle(el).backgroundColor), "rgb(166, 61, 30)");
   await shot(page, "tableau-de-bord");
 
-  const visitor = await newPage({ login: false });
-  await visitor.goto(base + "/#plan", { waitUntil: "domcontentloaded" });
-  await visitor.waitForSelector(".theme-toggle");
-  await page.bringToFront();
-  await page.click(".theme-toggle");
-  await page.waitForSelector('html[data-theme="dark"]');
-  assert.equal(await page.$eval(".org-top", (el) => getComputedStyle(el).backgroundColor), "rgb(25, 30, 27)");
-  await shot(page, "tableau-de-bord-sombre");
-  await visitor.bringToFront();
-  await visitor.waitForSelector('html[data-theme="dark"]');
-  await visitor.click(".theme-toggle");
-  await visitor.waitForSelector('html[data-theme="light"]');
-  await visitor.close();
-  await page.bringToFront();
-  await page.waitForSelector('html[data-theme="light"]');
+  // Une seule apparence, claire : pas de bascule de thème dans le centre de contrôle.
+  assert.equal(await page.$(".theme-toggle"), null);
+  assert.equal(await page.$eval(".org-top", (el) => getComputedStyle(el).backgroundColor), "rgb(247, 241, 227)");
 
   for (const [width, height] of desktopSizes) {
     await page.setViewport({ width, height });
@@ -56,7 +44,7 @@ export default async function ({ base, newPage, clickText, shot }) {
         background: getComputedStyle(document.body).backgroundColor,
         scheme: getComputedStyle(document.documentElement).colorScheme,
       }));
-      assert.equal(background, "rgb(244, 241, 234)", hash);
+      assert.equal(background, "rgb(237, 228, 208)", hash);
       assert.equal(scheme, "light", hash);
       assert.ok(scroll <= client, `débordement horizontal (${width} × ${height}, ${hash})`);
       if (hash === "#organiser/carte") {

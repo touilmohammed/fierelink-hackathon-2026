@@ -4,12 +4,12 @@
    (react-leaflet n'applique pas le changement d'option "interactive" après création). */
 .map.placing .leaflet-marker-icon, .map.placing path.leaflet-interactive { pointer-events: none; }
 .stand-pin.ghost { opacity: 0.9; outline: 3px dashed var(--cyan); }
-.corner-handle { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; background: var(--cyan-fill); color: var(--on-accent); font-size: 22px; font-weight: 800; border: 3px solid #fff; box-shadow: var(--shadow); }
+.corner-handle { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: var(--radius); background: var(--cyan-fill); color: var(--on-accent); font-size: 22px; font-weight: 800; border: 3px solid var(--ink); box-shadow: var(--shadow); }
 .plan-photo { position: absolute; left: 0; top: 0; transform-origin: 0 0; pointer-events: none; max-width: none; }
 
 .org-panel { position: relative; z-index: 1000; background: var(--surface); border-top: 2px solid var(--gold); padding: 0.8rem 1rem calc(0.8rem + env(safe-area-inset-bottom)); max-height: 60%; overflow-y: auto; }
 .org-panel h2 { font-size: 1.4rem; }
-.org-banner { position: absolute; top: 0; left: 0; right: 0; z-index: 1000; background: var(--surface); border-bottom: 2px solid var(--cyan); padding: 0.7rem 1rem; box-shadow: var(--shadow); }
+.org-banner { position: absolute; top: 0; left: 0; right: 0; z-index: 1000; background: var(--surface); border-bottom: var(--frame); padding: 0.7rem 1rem; }
 .org-banner p { margin: 0 0 0.5rem; }
 .row { display: flex; gap: 0.5rem; margin: 0.5rem 0; }
 .row > * { flex: 1; }
@@ -29,7 +29,7 @@
 .error { color: var(--danger); font-weight: 700; margin: 0; }
 .slider { display: flex; align-items: center; gap: 0.6rem; font-weight: 600; }
 .slider input { flex: 1; height: 32px; accent-color: var(--cyan); }
-.toast { position: absolute; top: 0.8rem; left: 50%; transform: translateX(-50%); z-index: 1100; background: var(--gold-fill); color: var(--on-accent); padding: 0.7rem 1.2rem; border-radius: var(--radius); font-weight: 700; box-shadow: var(--shadow); }
+.toast { position: absolute; top: 0.8rem; left: 50%; transform: translateX(-50%); z-index: 1100; background: var(--ink); color: var(--paper); border: var(--frame); padding: 0.7rem 1.2rem; border-radius: var(--radius); font-weight: 700; box-shadow: var(--shadow); }
 
 /* ---------- Accès et sécurité ---------- */
 .row-card { flex-direction: row; align-items: center; justify-content: space-between; }
@@ -41,7 +41,7 @@
 .checks li.ok { border-left-color: var(--ok); }
 
 .qr-box { display: flex; flex-direction: column; align-items: center; gap: 0.4rem; margin: 0.6rem 0; text-align: center; }
-.qr-box .qr { background: #fff; padding: 8px; border-radius: var(--radius); }
+.qr-box .qr { background: var(--white); padding: 8px; border-radius: var(--radius); }
 .qr-box p { margin: 0; font-size: 0.95rem; }
 .qr svg { width: 100%; height: 100%; display: block; }
 .print-head { display: flex; justify-content: space-between; align-items: center; gap: 4mm; margin-top: 4mm; }

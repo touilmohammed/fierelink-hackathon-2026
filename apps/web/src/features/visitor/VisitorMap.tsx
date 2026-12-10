@@ -9,7 +9,7 @@ import { StandSheet } from "../../components/StandSheet";
 import { DEMOS, type DemoFair, type DemoKey } from "../../demoFair";
 import { useAsync } from "../../hooks";
 import { STRINGS } from "../../i18n";
-import { shortSlot } from "../../lib";
+import { categoryColor, shortSlot } from "../../lib";
 import type { FairData } from "../../store";
 import { UI } from "../../uiI18n";
 import { NearbyPlaces } from "./NearbyPlaces";
@@ -95,7 +95,7 @@ export function VisitorMap({ fair, data, site, lang, selected, highlight, showPo
             {categories.map((option) => (
               <button key={option.key} type="button" className={category === option.key ? "on" : ""}
                 aria-pressed={category === option.key} onClick={() => chooseCategory(option.key)}>
-                <span className="dot" style={{ backgroundColor: option.color }} />{label(option.labels, lang)}
+                <span className="dot" style={{ backgroundColor: categoryColor(option.color) }} />{label(option.labels, lang)}
               </button>
             ))}
           </div>
@@ -110,7 +110,7 @@ export function VisitorMap({ fair, data, site, lang, selected, highlight, showPo
               return (
                 <li key={stand.id}>
                   <button type="button" aria-pressed={stand.id === selected?.id} onClick={() => onSelect(stand)}>
-                    <span className="visitor-directory-slot" style={{ "--slot": info?.color } as CSSProperties}>{shortSlot(stand.slot) || "—"}</span>
+                    <span className="visitor-directory-slot" style={{ "--slot": categoryColor(info?.color) } as CSSProperties}>{shortSlot(stand.slot) || "—"}</span>
                     <span className="visitor-directory-description">
                       <strong>{stand.name}</strong>
                       {info && <small>{label(info.labels, lang)}</small>}

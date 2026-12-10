@@ -27,13 +27,10 @@ export default async function ({ base, newPage, clickText, shot, wait }) {
   assert.match(page.url(), /#plus$/);
   await shot(page, "plus");
 
-  // Langue et thème depuis « Plus ».
+  // Langue depuis « Plus » (une seule apparence : pas de réglage de thème).
   await clickText(page, "EN", ".more-row .seg button");
   await page.waitForFunction(() => document.querySelector(".more-volunteer h2")?.textContent === "Volunteer");
-  await clickText(page, "Dark", ".more-row .seg button");
-  await page.waitForSelector('html[data-theme="dark"]');
-  await clickText(page, "Light", ".more-row .seg button");
-  await page.waitForSelector('html[data-theme="light"]');
+  assert.equal(await page.$$eval(".more-row", (rows) => rows.length), 2);
   await clickText(page, "FR", ".more-row .seg button");
 
   // Espace pro puis retour, et inscription bénévole.
@@ -54,5 +51,5 @@ export default async function ({ base, newPage, clickText, shot, wait }) {
   await wait(300);
   assert.equal(await page.$$eval(".stand-pin", (pins) => pins.length), 16);
 
-  return "onglets en bas, « Plus » : langue, thème, espace pro, bénévole, changement de foire";
+  return "onglets en bas, « Plus » : langue, espace pro, bénévole, changement de foire";
 }

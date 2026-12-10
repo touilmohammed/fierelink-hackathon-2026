@@ -2,7 +2,7 @@
 import { label, type CategoryDef, type FairSite, type Lang, type Stand } from "@fierelink/shared";
 import { useMemo, useState } from "react";
 import { STRINGS } from "../i18n";
-import { shortSlot } from "../lib";
+import { categoryColor, shortSlot } from "../lib";
 import { searchStands } from "../search";
 import { Icon } from "./Icon";
 
@@ -36,7 +36,7 @@ export function StandSearch({ stands, categories, sites, siteId, lang, onPick }:
             return (
               <li key={s.id}>
                 <button onClick={() => { onPick(s); setQ(""); }}>
-                  <span className="slot" style={{ background: cat?.color }}>{shortSlot(s.slot) || "•"}</span>
+                  <span className="slot" style={{ background: categoryColor(cat?.color) }}>{shortSlot(s.slot) || "•"}</span>
                   <span>
                     <strong>{s.name}</strong>
                     <small>{cat ? label(cat.labels, lang) : ""}{s.siteId !== siteId ? ` · ${siteName(s.siteId)}` : ""}</small>
