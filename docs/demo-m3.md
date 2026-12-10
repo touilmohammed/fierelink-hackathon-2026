@@ -41,6 +41,7 @@ Pour montrer la mise à jour en direct, garder un second onglet ouvert sur `/#pl
 ## Scénario C : le visiteur prépare sa venue
 
 1. Basculer entre les sites **Vezzani** et **Forêt de Padula**, filtrer par catégorie, toucher un stand pour voir sa fiche (démonstrations).
+   **Rechercher** : taper « fromage », « sciage » ou un numéro du plan (« 35 »). Les accents et le pluriel sont ignorés. Un résultat situé sur l'autre site est signalé par 📍 : le toucher bascule sur ce site et centre le plan sur le stand, au-dessus de sa fiche.
 2. **Autour** : la section « Venir à la foire » (parkings prévus, gares, carburant, pharmacies), puis hébergements, restauration et activités à proximité (OSM et data.corsica), avec les boutons Appeler et Itinéraire.
 3. **Météo** : prévision, ou relevé des mêmes dates l'an dernier si la foire est à plus de 16 jours. Puis les règles pratiques.
 4. **Hors ligne** : consulter une fois, passer en mode avion, recharger. Le plan, les adresses et la météo restent consultables, avec un bandeau qui signale l'absence de réseau.

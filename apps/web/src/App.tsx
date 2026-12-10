@@ -9,6 +9,7 @@ import { useCallback, useMemo, useState } from "react";
 import { api } from "./api";
 import { FairMapView } from "./components/FairMapView";
 import { NearbyList } from "./components/NearbyList";
+import { StandSearch } from "./components/StandSearch";
 import { StandSheet } from "./components/StandSheet";
 import { WeatherCard } from "./components/WeatherCard";
 import { loadDemoFair } from "./demoFair";
@@ -94,6 +95,14 @@ export function App() {
       <main className="content">
         {tab === "plan" && (
           <>
+            <StandSearch
+              stands={data.stands}
+              categories={fair.categories}
+              sites={fair.sites}
+              siteId={siteId}
+              lang={lang}
+              onPick={(s) => { if (s.siteId !== siteId) switchSite(s.siteId); setCategory(null); setSelected(s); }}
+            />
             <div className="chips" role="group" aria-label="Catégories">
               <button className={category === null ? "on" : ""} onClick={() => setCategory(null)}>
                 {t.all} ({siteStands.length})

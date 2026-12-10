@@ -12,6 +12,7 @@ const fr = {
   forecast: "Prévisions", climate: "Pas encore de prévision : voici le temps aux mêmes dates l'an dernier.",
   close: "Fermer", partner: "Partenaire", showOnMap: "Voir sur la carte", nearby: "Bonnes adresses autour de la foire",
   stands: "stands", rules: "Bon à savoir", measured: "relevé", gettingThere: "Venir à la foire", plannedParking: "Parking de la foire",
+  searchPh: "Chercher un stand (fromage, 35…)", noResult: "Aucun stand trouvé.",
 };
 type Dict = typeof fr;
 
@@ -23,6 +24,7 @@ const en: Dict = {
   forecast: "Forecast", climate: "No forecast yet: here is the weather on the same dates last year.",
   close: "Close", partner: "Partner", showOnMap: "Show on map", nearby: "Good places around the fair",
   stands: "stands", rules: "Good to know", measured: "recorded", gettingThere: "Getting to the fair", plannedParking: "Fair car park",
+  searchPh: "Find a stall (cheese, 35…)", noResult: "No stall found.",
 };
 
 const co: Dict = {
@@ -33,6 +35,7 @@ const co: Dict = {
   forecast: "Privisioni", climate: "Ancu nisuna privisione : eccu u tempu à e listesse date l'annu scorsu.",
   close: "Chjode", partner: "Partenariu", showOnMap: "Vede nant'à a carta", nearby: "Bone indirizze intornu à a fiera",
   stands: "banchi", rules: "Bonu à sapè", measured: "rilevatu", gettingThere: "Vene à a fiera", plannedParking: "Parcheghju di a fiera",
+  searchPh: "Circà un bancu (casgiu, 35…)", noResult: "Nisun bancu trovu.",
 };
 
 export const STRINGS: Record<Lang, Dict> = { fr, en, co };
