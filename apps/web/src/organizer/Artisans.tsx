@@ -148,7 +148,7 @@ export function Artisans({ lang, toast }: Props) {
                       onClick={() => setDraft({ ...draft, fields: draft.fields.map((x, j) => (j === i ? { ...x, type } : x)) })}>{typeLabel[type]}</button>
                   ))}
                   {draft.fields.length > 1 && (
-                    <button type="button" onClick={() => setDraft({ ...draft, fields: draft.fields.filter((_, j) => j !== i) })}>✕ {t.removeQuestion}</button>
+                    <button type="button" className="small-btn danger" onClick={() => setDraft({ ...draft, fields: draft.fields.filter((_, j) => j !== i) })}>✕ {t.removeQuestion}</button>
                   )}
                 </div>
               </div>

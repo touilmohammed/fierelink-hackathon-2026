@@ -13,10 +13,8 @@
 }
 
 /* Communication */
-textarea.message { font: inherit; font-size: 0.95rem; line-height: 1.4; padding: 0.6rem 0.8rem; border: 1px solid var(--line-strong); border-radius: var(--radius); resize: vertical; width: 100%; box-sizing: border-box; background: var(--surface-2); color: var(--text); }
-textarea.message:focus { outline: 2px solid var(--cyan); outline-offset: 1px; border-color: var(--cyan); box-shadow: 0 0 0 3px var(--cyan-soft); }
+textarea.message { resize: vertical; }
 .row-inline { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.3rem; }
-.small-btn.secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--line-strong); }
 .program-ics { margin: 0.6rem 1rem 0; }
 .print-poster { display: none; }
 @media print {
@@ -41,15 +39,17 @@ textarea.message:focus { outline: 2px solid var(--cyan); outline-offset: 1px; bo
 .pin-gate h2 { margin: 0; }
 .pin-gate p { margin: 0; }
 .pin-pad { display: grid; grid-template-columns: repeat(3, 76px); gap: 0.7rem; }
-.pin-pad button { height: 64px; border-radius: var(--radius); border: 1px solid var(--line-strong); background: var(--surface); font-size: 1.6rem; font-weight: 700; color: var(--text); font-family: var(--display); }
-.pin-pad button:active, .pin-pad button:hover { border-color: var(--cyan); background: var(--cyan-soft); }
+.pin-pad button { font-size: 1.3rem; }
 .pin-pad .pin-erase { font-size: 1.3rem; }
 
 /* Contrôles et attributions Leaflet */
 .leaflet-container { background: var(--surface); font-family: inherit; }
-.leaflet-bar a, .leaflet-bar a:hover { background: var(--surface-2); color: var(--text); border-bottom-color: var(--line); }
-.leaflet-control-attribution { background: var(--surface); color: var(--muted); }
-.leaflet-control-attribution a { color: var(--cyan); }
+.leaflet-bar a { background: var(--surface-2); color: var(--text); border-bottom-color: var(--line); }
+.leaflet-bar a:not(.leaflet-disabled):hover { background: var(--cyan-soft); color: var(--cyan); }
+.leaflet-bar a:not(.leaflet-disabled):active { background: var(--cyan-fill); color: var(--on-accent); }
+.leaflet-bar a.leaflet-disabled { background: var(--surface); color: var(--muted); opacity: .6; }
+.leaflet-container .leaflet-control-attribution { background: var(--surface); color: var(--muted); }
+.leaflet-container .leaflet-control-attribution a { color: var(--cyan); }
 .leaflet-popup-content-wrapper, .leaflet-popup-tip { background: var(--surface-2); color: var(--text); }
 .leaflet-tooltip { background: var(--surface-2); color: var(--text); border-color: var(--line); }
 
@@ -60,10 +60,9 @@ textarea.message:focus { outline: 2px solid var(--cyan); outline-offset: 1px; bo
 .side-brand img { width: 150px; height: auto; }
 .side-brand span { font-family: var(--display); letter-spacing: 0.22em; font-size: 0.72rem; color: var(--gold); }
 .side-nav { display: flex; flex-direction: column; gap: 0.3rem; }
-.side-nav button { display: flex; align-items: center; gap: 0.75rem; min-height: 52px; padding: 0 0.9rem; border: none; border-radius: var(--radius); background: transparent; color: var(--muted); font-weight: 600; text-align: left; position: relative; }
-.side-nav button:hover { background: var(--surface); color: var(--text); }
-.side-nav button.on { background: var(--gold-soft); color: var(--gold); }
-.side-nav button.on::before { content: ""; position: absolute; left: -0.9rem; top: 10px; bottom: 10px; width: 3px; border-radius: 0 3px 3px 0; background: var(--gold); }
+.side-nav button { --control-bg: transparent; --control-fg: var(--muted); --control-active: var(--cyan-soft); --control-active-fg: var(--cyan); justify-content: flex-start; min-height: 42px; border: 0; text-align: left; position: relative; }
+.side-nav button.on { --control-bg: var(--cyan-soft); --control-fg: var(--cyan); }
+.side-nav button.on::before { content: ""; position: absolute; left: -0.9rem; top: 10px; bottom: 10px; width: 3px; border-radius: 0 3px 3px 0; background: var(--cyan); }
 .nav-icon { font-size: 1.25rem; width: 1.6rem; text-align: center; }
 .nav-short { display: none; }
 
@@ -73,11 +72,11 @@ textarea.message:focus { outline: 2px solid var(--cyan); outline-offset: 1px; bo
 .org-top-title h1 { font-size: 1.6rem; letter-spacing: 0.02em; }
 .org-top-title p { margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .org-top-actions { display: flex; align-items: center; gap: 0.5rem; }
-.bell { position: relative; width: 44px; height: 44px; border-radius: var(--radius); border: 1px solid var(--line-strong); background: var(--surface); font-size: 1.15rem; }
-.bell-count { position: absolute; top: -6px; right: -6px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: var(--radius); background: var(--gold); color: var(--on-gold); font-size: 0.72rem; font-weight: 800; line-height: 20px; }
+.bell { position: relative; flex: none; }
+.bell-count { position: absolute; top: -6px; right: -6px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: var(--radius); background: var(--gold-fill); color: var(--on-accent); font-size: 0.72rem; font-weight: 800; line-height: 20px; }
 .shell-toast { top: 4.6rem; }
 .alert-dialog { position: fixed; margin: auto; width: min(760px, calc(100vw - 32px)); max-height: min(80dvh, 720px); padding: 0; overflow: hidden; color: var(--text); border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); }
-.alert-dialog::backdrop { background: rgb(37 43 39 / 48%); }
+.alert-dialog::backdrop { background: var(--backdrop); }
 .alert-dialog-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem 1.2rem; border-bottom: 1px solid var(--line); }
 .alert-dialog-header h2, .alert-dialog-header p { margin: 0; }
 .alert-list { display: grid; gap: 0.65rem; max-height: calc(80dvh - 92px); overflow-y: auto; margin: 0; padding: 1rem; list-style: none; }
@@ -109,7 +108,7 @@ textarea.message:focus { outline: 2px solid var(--cyan); outline-offset: 1px; bo
 .hero-body { position: relative; z-index: 1; padding: 1.6rem 1.8rem; max-width: 720px; }
 .hero-title { margin: 0; font-size: clamp(2rem, 4.6vw, 3.4rem); line-height: 1; font-weight: 700; }
 .hero-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; margin: 0.8rem 0 1.1rem; color: var(--muted); }
-.countdown { padding: 0.25rem 0.7rem; border-radius: var(--radius); background: var(--gold); color: var(--on-gold); font-family: var(--display); font-weight: 700; letter-spacing: 0.05em; }
+.countdown { padding: 0.25rem 0.7rem; border-radius: var(--radius); background: var(--gold-fill); color: var(--on-accent); font-family: var(--display); font-weight: 700; letter-spacing: 0.05em; }
 .hero-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; }
 .hero-actions .big-btn { width: auto; padding: 0 1.3rem; }
 

@@ -17,6 +17,7 @@
   .leaflet-marker-icon, .leaflet-interactive, .leaflet-tile { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .leaflet-control-attribution { background: #fff !important; color: #000 !important; }
   .leaflet-container { background: #fff !important; }
+  .leaflet-container .leaflet-control-attribution a { color: #333; }
 }
 @media print {
   .org-shell { display: block; height: auto; overflow: visible; }
