@@ -4,14 +4,14 @@
  * possibilité de corriger à chaque étape, confirmation avant suppression.
  */
 import {
-  BARNUM, ELECTRICITY, PROGRAM_KINDS, ProgramItemInputSchema, StandInputSchema, VOLUNTEER_TIME_SLOTS, ZONE_TYPES, label, planningTotals, sortProgram,
-  type AccessPoint, type CategoryDef, type FairWeather, type PlanningRow, type LocalEvent, type TouristIndex, type FairSite, type LatLng, type Lang, type PlanOverlay, type Stand, type StandInput, type Zone, type ZoneType,
+  BARNUM, ELECTRICITY, LANGS, PROGRAM_KINDS, programDays, ProgramItemInputSchema, StandInputSchema, VOLUNTEER_TIME_SLOTS, ZONE_TYPES, label, planningTotals, sortProgram,
+  type AccessPoint, type CategoryDef, type FairWeather, type PlanningRow, type ProgramItem, type LocalEvent, type TouristIndex, type FairSite, type LatLng, type Lang, type PlanOverlay, type Stand, type StandInput, type Zone, type ZoneType,
 } from "@fierelink/shared";
 import type L from "leaflet";
 import { useCallback, useEffect, useState } from "react";
 import { FairMapView } from "../components/FairMapView";
 import { initialCorners, type Corners } from "../components/RotatedImage";
-import { ORG, PROGRAM_KIND_LABELS, ZONE_LABELS } from "../i18n";
+import { ORG, PROGRAM_KIND_LABELS, STRINGS, ZONE_LABELS } from "../i18n";
 import { dayLabel, timeLabel } from "../components/ProgramView";
 import { PROGRAM_DURATIONS, PROGRAM_HOURS, PROGRAM_MINUTES, draftFromItem, draftToInput, fairDays, placeAt, type ProgramDraft } from "./programDraft";
 import { ZONE_COLORS, shortSlot, visitorUrl } from "../lib";
@@ -22,6 +22,9 @@ import { weatherAlerts } from "../weatherAlerts";
 import { downscaleImage, type FairData, type useFairData } from "../store";
 import { api } from "../api";
 import { useAsync } from "../hooks";
+import { MESSAGE_KINDS, buildMessage, fairDates, type MessageKind } from "../communication";
+import { icsFileName, programIcs } from "../ics";
+import { copyText, shareOrCopy } from "../share";
 import { SLOT_LABELS, joinUrl, planningCsv, siteRows, volunteerChecks } from "../planning";
 import { VOLUNTEER_PASS_STORAGE_KEY } from "../features/volunteers/VolunteerJoinFlow";
 
@@ -37,6 +40,7 @@ type Flow =
   | { kind: "standMenu"; stand: Stand; confirmDelete?: boolean }
   | { kind: "zoneMenu"; zone: Zone; confirmDelete?: boolean }
   | { kind: "volunteers" }
+  | { kind: "communicate"; msg: MessageKind; msgLang: Lang; text: string }
   | { kind: "program"; step: "list" | "kind" | "place" | "details" | "item"; draft: ProgramDraft; moveOnly?: boolean; confirmDelete?: boolean };
 
 const LEVEL_ORDER: Record<CheckItem["level"], number> = { warn: 0, info: 1, ok: 2 };
@@ -63,10 +67,12 @@ interface Props {
   tourist?: TouristIndex | null;
   /** Foire côté API bénévoles (planning, lien d'inscription). */
   volunteerFairId: string;
+  fairName: string;
+  sites: FairSite[];
   lang: Lang;
 }
 
-export function Organizer({ site, categories, zoneTypes = ZONE_TYPES, data, store, access, accessFailed = false, weather, fairStart, fairEnd, events = null, tourist = null, volunteerFairId, lang }: Props) {
+export function Organizer({ site, categories, zoneTypes = ZONE_TYPES, data, store, access, accessFailed = false, weather, fairStart, fairEnd, events = null, tourist = null, volunteerFairId, fairName, sites, lang }: Props) {
   const t = ORG[lang];
   const [flow, setFlow] = useState<Flow>({ kind: "idle" });
   const [toast, setToast] = useState<string | null>(null);
@@ -92,21 +98,34 @@ export function Organizer({ site, categories, zoneTypes = ZONE_TYPES, data, stor
   /** Lien d'inscription : partage natif sur téléphone, sinon copie dans le presse-papiers. */
   async function shareJoinLink() {
     const url = joinUrl(window.location.href, volunteerFairId);
-    if (navigator.share) {
-      try { await navigator.share({ title: t.shareJoinTitle, text: t.shareJoinText, url }); return; }
-      catch (e) { if ((e as Error).name === "AbortError") return; }
-    }
-    try { await navigator.clipboard.writeText(`${t.shareJoinText} ${url}`); setToast(t.linkCopied); }
-    catch { setToast(url); }
+    report(await shareOrCopy({ title: t.shareJoinTitle, text: t.shareJoinText, url }), url);
+  }
+  function report(r: "shared" | "copied" | "cancelled" | "failed", fallback?: string) {
+    if (r === "copied") setToast(t.linkCopied);
+    else if (r === "failed") setToast(fallback ?? t.copyFailed);
   }
 
-  /** Impression du planning seul (la feuille du plan reste l'impression par défaut). */
-  function printPlanning() {
-    document.body.classList.add("printing-planning");
+  /** Messages prêts à partager : programme, bénévoles, exposants (FR/CO/EN). */
+  const messageText = (msg: MessageKind, msgLang: Lang) => buildMessage(msg, {
+    fairName, startDate: fairStart, endDate: fairEnd, sites, program: data.program,
+    appUrl: new URL(msg === "program" ? "/#programme" : "/", window.location.href).href,
+    joinUrl: joinUrl(window.location.href, volunteerFairId),
+    planning: planning.data?.rows ?? null,
+  }, msgLang);
+  const openCommunicate = (msg: MessageKind = "program", msgLang: Lang = lang) =>
+    setFlow({ kind: "communicate", msg, msgLang, text: messageText(msg, msgLang) });
+  const downloadIcs = () => {
+    downloadText(programIcs(data.program, { fairName, sites, url: new URL("/#programme", window.location.href).href }), icsFileName(`programme ${fairName}`), "text/calendar;charset=utf-8");
+    setToast(t.exported);
+  };
+
+  /** Impression du planning ou de l'affiche (la feuille du plan reste l'impression par défaut). */
+  function printAs(mode: "printing-planning" | "printing-poster") {
+    document.body.classList.add(mode);
     window.print();
   }
   useEffect(() => {
-    const after = () => document.body.classList.remove("printing-planning");
+    const after = () => document.body.classList.remove("printing-planning", "printing-poster");
     window.addEventListener("afterprint", after);
     return () => window.removeEventListener("afterprint", after);
   }, []);
@@ -275,6 +294,7 @@ export function Organizer({ site, categories, zoneTypes = ZONE_TYPES, data, stor
 
       <PrintList site={site} stands={siteStands} categories={categories} lang={lang} />
       {planning.data && <PrintPlanning rows={planning.data.rows} lang={lang} />}
+      <PrintPoster fairName={fairName} fairStart={fairStart} fairEnd={fairEnd} sites={sites} program={data.program} lang={lang} />
 
       {toast && <div className="toast" role="status">{toast}</div>}
       {store.saveFailed && <div className="offline">{t.storageFull}</div>}
@@ -365,6 +385,9 @@ export function Organizer({ site, categories, zoneTypes = ZONE_TYPES, data, stor
                   `🤝 ${t.volunteersBtn}${planning.data ? ` (${staff.filled}/${staff.total})` : ""}`, "secondary")}
               </div>
               <div className="row">
+                {big(() => openCommunicate(), `📣 ${t.communicate}`, "secondary")}
+              </div>
+              <div className="row">
                 {big(
                   () => setFlow(siteOverlay
                     ? { kind: "photo", step: "adjust", draft: { url: siteOverlay.imageUrl, corners: siteOverlay, opacity: siteOverlay.opacity, id: siteOverlay.id } }
@@ -415,12 +438,37 @@ export function Organizer({ site, categories, zoneTypes = ZONE_TYPES, data, stor
               </div>
               <div className="row">
                 {big(() => { if (planning.data) { downloadText(planningCsv(planning.data.rows, lang), "planning-benevoles.csv"); setToast(t.exported); } }, `📊 ${t.exportPlanning}`, "secondary")}
-                {big(printPlanning, `🖨️ ${t.printPlanning}`, "secondary")}
+                {big(() => printAs("printing-planning"), `🖨️ ${t.printPlanning}`, "secondary")}
               </div>
               <div className="row">
                 {big(refreshPlanning, `🔄 ${t.refresh}`, "secondary")}
                 {big(() => setFlow({ kind: "idle" }), t.back, "secondary")}
               </div>
+            </>
+          )}
+
+          {flow.kind === "communicate" && (
+            <>
+              <h2>📣 {t.communicate}</h2>
+              <Choice label={t.msgKind} value={flow.msg}
+                options={MESSAGE_KINDS.map((k) => ({ value: k, text: { program: t.msgProgram, volunteers: t.msgVolunteers, exhibitors: t.msgExhibitors }[k] }))}
+                onChange={(v) => openCommunicate(v, flow.msgLang)} />
+              <Choice label={t.msgLang} value={flow.msgLang}
+                options={LANGS.map((l) => ({ value: l, text: l === "co" ? "Corsu" : l === "en" ? "English" : "Français" }))}
+                onChange={(v) => openCommunicate(flow.msg, v)} />
+              <label className="field">
+                <span className="muted small">{t.msgHint}</span>
+                <textarea className="message" rows={9} value={flow.text} onChange={(e) => setFlow({ ...flow, text: e.target.value })} />
+              </label>
+              <div className="row">
+                {big(async () => report(await shareOrCopy({ title: fairName, text: flow.text })), `📤 ${t.share}`)}
+                {big(async () => { const r = await copyText(flow.text); setToast(r === "copied" ? t.copied : t.copyFailed); }, `📋 ${t.copy}`, "secondary")}
+              </div>
+              <div className="row">
+                {big(() => printAs("printing-poster"), `🖨️ ${t.poster}`, "secondary")}
+                {big(downloadIcs, `📅 ${t.icsExport}`, "secondary")}
+              </div>
+              {big(() => setFlow({ kind: "idle" }), t.back, "secondary")}
             </>
           )}
 
@@ -720,6 +768,37 @@ function PrintPlanning({ rows, lang }: { rows: PlanningRow[]; lang: Lang }) {
           ))}
         </tbody>
       </table>
+    </div>
+  );
+}
+
+/** Affiche A4 : titre, dates, lieux, programme jour par jour, plan du site et QR code vers l'application. */
+function PrintPoster({ fairName, fairStart, fairEnd, sites, program, lang }: {
+  fairName: string; fairStart: string; fairEnd: string; sites: FairSite[]; program: ProgramItem[]; lang: Lang;
+}) {
+  const t = ORG[lang];
+  const siteName = (id: string) => sites.find((s) => s.id === id)?.name ?? "";
+  return (
+    <div className="print-poster">
+      <h1>{fairName}</h1>
+      <p className="poster-when">{fairDates(fairStart, fairEnd, lang)} · {sites.map((s) => s.name).join(" · ")}</p>
+      <h2>{t.posterProgram}</h2>
+      <div className="poster-days">
+        {programDays(program).map((d) => (
+          <section key={d}>
+            <h3>{dayLabel(d, lang)}</h3>
+            <ul>
+              {sortProgram(program.filter((p) => p.start.startsWith(d))).map((p) => (
+                <li key={p.id}><strong>{timeLabel(p.start, lang)}</strong> {PROGRAM_KIND_LABELS[p.kind].icon} {p.title} <span>· {siteName(p.siteId)}</span></li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </div>
+      <div className="poster-qr">
+        <QrCode text={new URL("/#programme", window.location.href).href} size={150} title={STRINGS[lang].program} />
+        <p>{t.posterScan}</p>
+      </div>
     </div>
   );
 }

@@ -4,11 +4,14 @@
  */
 import { nowAndNext, programDays, sortProgram, type FairSite, type Lang, type ProgramItem } from "@fierelink/shared";
 import { useState } from "react";
+import { downloadText } from "../export";
 import { PROGRAM_KIND_LABELS, STRINGS } from "../i18n";
+import { icsFileName, programIcs } from "../ics";
 
 interface Props {
   items: ProgramItem[];
   sites: FairSite[];
+  fairName: string;
   lang: Lang;
   /** Heure courante au format du programme (AAAA-MM-JJTHH:mm). */
   now: string;
@@ -20,13 +23,16 @@ export const dayLabel = (day: string, lang: Lang) =>
   new Date(`${day}T12:00:00`).toLocaleDateString(locale(lang), { weekday: "long", day: "numeric", month: "long" });
 export const timeLabel = (iso: string, lang: Lang) => (lang === "en" ? iso.slice(11, 16) : iso.slice(11, 16).replace(":", "h"));
 
-export function ProgramView({ items, sites, lang: l, now, onShow }: Props) {
+export function ProgramView({ items, sites, fairName, lang: l, now, onShow }: Props) {
   const t = STRINGS[l];
   const days = programDays(items);
   const today = now.slice(0, 10);
   const [day, setDay] = useState(() => (days.includes(today) ? today : days[0]));
   const { now: current, next } = nowAndNext(items, now);
   const siteName = (id: string) => sites.find((s) => s.id === id)?.name ?? "";
+  /** Fichier .ics : le téléphone propose de l'ajouter à son agenda. */
+  const toCalendar = (list: ProgramItem[], name: string) =>
+    downloadText(programIcs(list, { fairName, sites, url: window.location.href.split("?")[0] }), icsFileName(name), "text/calendar;charset=utf-8");
 
   const card = (item: ProgramItem, live = false) => {
     const kind = PROGRAM_KIND_LABELS[item.kind];
@@ -40,7 +46,10 @@ export function ProgramView({ items, sites, lang: l, now, onShow }: Props) {
           <span className="muted small">{kind.icon} {kind[l]}</span>
           <h3>{item.title}</h3>
           <p className="muted small">📍 {siteName(item.siteId)}{item.placeLabel ? ` · ${item.placeLabel}` : ""}</p>
-          <button className="small-btn" onClick={() => onShow(item)}>🗺️ {t.seeOnMap}</button>
+          <div className="row-inline">
+            <button className="small-btn" onClick={() => onShow(item)}>🗺️ {t.seeOnMap}</button>
+            <button className="small-btn secondary" onClick={() => toCalendar([item], item.title)}>📅 {t.addToCalendar}</button>
+          </div>
         </div>
       </article>
     );
@@ -61,6 +70,9 @@ export function ProgramView({ items, sites, lang: l, now, onShow }: Props) {
           <button key={d} className={d === day ? "on" : ""} onClick={() => setDay(d)}>{dayLabel(d, l)}</button>
         ))}
       </div>
+      {items.length > 0 && (
+        <button className="link program-ics" onClick={() => toCalendar(items, `programme ${fairName}`)}>📅 {t.addAllToCalendar}</button>
+      )}
       <section className="program-day">
         {sortProgram(items.filter((i) => i.start.startsWith(day ?? ""))).map((i) => card(i))}
         {!items.some((i) => i.start.startsWith(day ?? "")) && <p className="muted">{t.noProgram}</p>}

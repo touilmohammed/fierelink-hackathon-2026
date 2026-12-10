@@ -240,3 +240,26 @@ button { font: inherit; cursor: pointer; }
   .print-planning tr { break-inside: avoid; }
   .print-planning .blank { display: block; color: #555; margin-top: 1.5mm; }
 }
+
+/* Communication */
+textarea.message { font: inherit; font-size: 0.95rem; line-height: 1.4; padding: 0.6rem 0.8rem; border: 2px solid #b8ad97; border-radius: 12px; resize: vertical; width: 100%; box-sizing: border-box; }
+.row-inline { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.3rem; }
+.small-btn.secondary { background: #fff; color: var(--green); border: 2px solid var(--green); }
+.program-ics { margin: 0.6rem 1rem 0; }
+.print-poster { display: none; }
+@media print {
+  body.printing-poster .print-list, body.printing-poster .print-planning, body.printing-poster .top { display: none !important; }
+  body.printing-poster .print-poster { display: block; order: -1; }
+  body.printing-poster .map { height: 80mm; }
+  .print-poster h1 { font-size: 26pt; margin: 0; color: #2f4a1e; }
+  .print-poster .poster-when { font-size: 13pt; margin: 1mm 0 4mm; }
+  .print-poster h2 { font-size: 15pt; margin: 0 0 2mm; }
+  .poster-days { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; font-size: 9.5pt; }
+  .poster-days h3 { font-size: 11pt; margin: 0 0 1mm; }
+  .poster-days h3::first-letter { text-transform: uppercase; }
+  .poster-days ul { list-style: none; margin: 0; padding: 0; }
+  .poster-days li { margin-bottom: 0.8mm; }
+  .poster-days li span { color: #555; }
+  .poster-qr { display: flex; align-items: center; gap: 5mm; margin: 4mm 0; font-size: 11pt; font-weight: 600; }
+  .poster-qr .qr { flex-shrink: 0; }
+}
