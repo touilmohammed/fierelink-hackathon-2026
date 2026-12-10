@@ -38,4 +38,14 @@ describe("comptes au démarrage", () => {
     expect(warn).toHaveBeenCalled();
     warn.mockRestore();
   });
+
+  it("production : un ADMIN_EMAIL de démo reste suspendu, avec un avertissement", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const store = createMemoryAuthStore();
+    await seedAccounts(store);
+    await seedAccounts(store, { adminEmail: DEMO_ADMIN.email, adminPassword: DEMO_ADMIN.password, seedDemo: false });
+    expect((await store.findByEmail(DEMO_ADMIN.email))!.status).toBe("suspended");
+    expect(warn.mock.calls.flat().join(" ")).toMatch(/compte de démo/);
+    warn.mockRestore();
+  });
 });
