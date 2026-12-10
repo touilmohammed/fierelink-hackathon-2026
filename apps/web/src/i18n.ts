@@ -85,6 +85,7 @@ const orgFr = {
   resetDemo: "Réinitialiser la démo", storageFull: "Mémoire pleine : la photo ne sera pas gardée après fermeture.",
   required: "Indiquez un nom.", zoneLabel: "Nom de la zone (facultatif)", dragHint: "Astuce : faites glisser un stand pour le déplacer.",
   checkTitle: "Accès et sécurité", toCheck: "à vérifier", add: "Ajouter",
+  exportCsv: "Exporter (Excel)", print: "Imprimer le plan", exported: "Fichier téléchargé ✓",
 };
 type OrgDict = typeof orgFr;
 
@@ -104,6 +105,7 @@ const orgEn: OrgDict = {
   resetDemo: "Reset demo", storageFull: "Storage full: the photo will not be kept after closing.",
   required: "Please enter a name.", zoneLabel: "Area name (optional)", dragHint: "Tip: drag a stall to move it.",
   checkTitle: "Access & safety", toCheck: "to check", add: "Add",
+  exportCsv: "Export (Excel)", print: "Print the map", exported: "File downloaded ✓",
 };
 
 const orgCo: OrgDict = {
@@ -122,6 +124,7 @@ const orgCo: OrgDict = {
   resetDemo: "Rimette a dimustrazione", storageFull: "Memoria piena : a foto ùn serà micca guardata.",
   required: "Indicate un nome.", zoneLabel: "Nome di a zona (facultativu)", dragHint: "Cunsigliu : fate sculiscià un bancu per movelu.",
   checkTitle: "Accessu è sicurità", toCheck: "da verificà", add: "Aghjunghje",
+  exportCsv: "Espurtà (Excel)", print: "Stampà u pianu", exported: "Schedariu scaricatu ✓",
 };
 
 export const ORG: Record<Lang, OrgDict> = { fr: orgFr, en: orgEn, co: orgCo };

@@ -13,6 +13,7 @@ import { FairMapView } from "../components/FairMapView";
 import { initialCorners, type Corners } from "../components/RotatedImage";
 import { ORG, ZONE_LABELS } from "../i18n";
 import { ZONE_COLORS, shortSlot } from "../lib";
+import { downloadText, exportFileName, standsCsv, compareSlots } from "../export";
 import { accessChecklist } from "../logistics";
 import { downscaleImage, type FairData, type useFairData } from "../store";
 
@@ -162,6 +163,8 @@ export function Organizer({ site, categories, zoneTypes = ZONE_TYPES, data, stor
         onMapReady={onMapReady}
       />
 
+      <PrintList site={site} stands={siteStands} categories={categories} lang={lang} />
+
       {toast && <div className="toast" role="status">{toast}</div>}
       {store.saveFailed && <div className="offline">{t.storageFull}</div>}
 
@@ -240,6 +243,10 @@ export function Organizer({ site, categories, zoneTypes = ZONE_TYPES, data, stor
                     : { kind: "photo", step: "pick" }),
                   `🖼️ ${t.planPhoto}`, "secondary",
                 )}
+              </div>
+              <div className="row">
+                {big(() => { downloadText(standsCsv(siteStands, categories, lang), exportFileName(site.name)); setToast(t.exported); }, `📊 ${t.exportCsv}`, "secondary")}
+                {big(() => window.print(), `🖨️ ${t.print}`, "secondary")}
               </div>
               <p className="muted small">{t.dragHint} · <button className="link" onClick={store.reset}>{t.resetDemo}</button></p>
             </>
@@ -405,5 +412,32 @@ function Choice<T extends string | number>({ label: text, value, options, onChan
         <button type="button" key={String(o.value)} className={o.value === value ? "on" : ""} onClick={() => onChange(o.value)}>{o.text}</button>
       ))}
     </fieldset>
+  );
+}
+
+/** Liste des stands, visible uniquement à l'impression (sous le plan), pour l'affichage le jour J. */
+function PrintList({ site, stands, categories, lang }: { site: FairSite; stands: Stand[]; categories: CategoryDef[]; lang: Lang }) {
+  const t = ORG[lang];
+  const sorted = [...stands].sort((a, b) => compareSlots(a.slot, b.slot) || a.name.localeCompare(b.name, "fr"));
+  return (
+    <section className="print-only print-list">
+      <h2>{site.name} · {stands.length} {t.sumStands}</h2>
+      <table>
+        <thead><tr><th>N°</th><th>{t.name}</th><th>{t.electricity}</th><th>{t.barnum}</th></tr></thead>
+        <tbody>
+          {sorted.map((s) => {
+            const cat = categories.find((c) => c.key === s.category);
+            return (
+              <tr key={s.id}>
+                <td>{s.slot ? shortSlot(s.slot) : "–"}</td>
+                <td><span className="dot" style={{ background: cat?.color }} /> {s.name}{cat ? ` · ${label(cat.labels, lang)}` : ""}</td>
+                <td>{s.electricity === "none" ? "" : s.electricity.replace("v", " V")}</td>
+                <td>{s.barnum === "needed" ? t.barnumNeeded : s.barnum === "own" ? t.barnumOwn : ""}</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </section>
   );
 }
