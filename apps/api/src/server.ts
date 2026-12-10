@@ -4,6 +4,10 @@ import { fileURLToPath } from "node:url";
 import { createApp } from "./app";
 import { MemoryCache, setFallbackSnapshot } from "./lib/cache";
 
+// .env à la racine du dépôt (SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, ADMIN_EMAIL…). Absent en production :
+// l'hébergeur fournit les variables directement.
+try { process.loadEnvFile(fileURLToPath(new URL("../../../.env", import.meta.url))); } catch { /* pas de fichier .env */ }
+
 const SNAPSHOT = new URL("../data/demo-snapshot.json", import.meta.url);
 if (existsSync(SNAPSHOT)) {
   const snapshot = JSON.parse(readFileSync(SNAPSHOT, "utf-8")) as Record<string, unknown>;

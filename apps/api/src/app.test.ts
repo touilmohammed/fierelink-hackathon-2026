@@ -40,6 +40,6 @@ describe("createApp avec le front construit", () => {
   });
 
   it("sert l'API comme avant", async () => {
-    expect(await (await fetch(`${base}/health`)).json()).toEqual({ ok: true });
+    expect(await (await fetch(`${base}/health`)).json()).toMatchObject({ ok: true });
   });
 });

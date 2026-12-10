@@ -57,15 +57,16 @@ export const MARCHE_DE_NOEL: FairTemplate = {
 
 export const SAGRA: FairTemplate = {
   id: "sagra",
-  labels: { fr: "Sagra (Italie)", en: "Sagra (Italian food festival)" },
-  languages: ["fr", "en"],
+  labels: { fr: "Sagra (Italie)", en: "Sagra (Italian food festival)", co: "Sagra (Italia)" },
+  languages: ["fr", "en", "co"],
   poiRadiusM: 8_000,
   zoneTypes: ["cuisine", "bar", "concerts", ...LOGISTIQUE],
   categories: [
-    { key: "piatti-tipici", icon: "utensils", color: "#C1440E", labels: { fr: "Plats typiques", en: "Typical dishes" } },
-    { key: "vini", icon: "wine", color: "#7A1F2B", labels: { fr: "Vins", en: "Wines" } },
-    { key: "prodotti", icon: "cheese", color: "#B5651D", labels: { fr: "Produits locaux", en: "Local produce" } },
-    { key: "musica", icon: "music", color: "#3A5BA0", labels: { fr: "Musique et danse", en: "Music & dance" } },
+    { key: "piatti-tipici", icon: "utensils", color: "#C1440E", labels: { fr: "Plats typiques", en: "Typical dishes", co: "Piatti tipichi" } },
+    { key: "vini", icon: "wine", color: "#7A1F2B", labels: { fr: "Vins", en: "Wines", co: "Vini" } },
+    { key: "prodotti", icon: "cheese", color: "#B5651D", labels: { fr: "Produits locaux", en: "Local produce", co: "Prudutti lucali" } },
+    { key: "musica", icon: "music", color: "#3A5BA0", labels: { fr: "Musique et danse", en: "Music & dance", co: "Musica è ballu" } },
+    { key: "artigianato", icon: "palette", color: "#4A6B2F", labels: { fr: "Artisanat", en: "Crafts", co: "Artigianatu" } },
   ],
 };
 

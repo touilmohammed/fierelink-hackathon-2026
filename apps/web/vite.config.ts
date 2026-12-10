@@ -7,14 +7,14 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: "autoUpdate",
-      includeAssets: ["icon.svg"],
+      includeAssets: ["favicon.png", "emblem.png", "logo-full.png"],
       manifest: {
         name: "FiereLink",
         short_name: "FiereLink",
-        description: "Programme, plan des stands et bonnes adresses des foires de Corse",
+        description: "Programme, plan des stands et points d'intérêt des foires de Corse",
         lang: "fr",
-        theme_color: "#4A6B2F",
-        background_color: "#FBF7EF",
+        theme_color: "#304b3b",
+        background_color: "#f6f7f5",
         display: "standalone",
         start_url: "/",
         icons: [
@@ -24,7 +24,7 @@ export default defineConfig({
         ],
       },
       workbox: {
-        // Hors-ligne léger : on consulte sans réseau, on modifie seulement en ligne.
+        // Cache borné des services publics consultés.
         runtimeCaching: [
           {
             urlPattern: ({ url }) => url.pathname.startsWith("/api/geo/"),

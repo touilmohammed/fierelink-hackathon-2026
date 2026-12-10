@@ -1,6 +1,6 @@
 /**
  * Carte d'un site de la foire : photo du plan papier, zones, stands numérotés comme sur
- * le plan papier, et (en option) les bonnes adresses autour. Leaflet + tuiles OpenStreetMap.
+ * le plan papier, et (en option) les points d'intérêt à proximité. Leaflet + tuiles OpenStreetMap.
  * En mode organisateur : toucher la carte pour placer, glisser un stand pour le déplacer,
  * poignées pour caler la photo du plan.
  */
@@ -39,7 +39,11 @@ interface Props {
   overlayEdit?: OverlayEdit | null;
   /** Donne accès à l'objet carte (calcul des coins initiaux de la photo). */
   onMapReady?: (map: L.Map) => void;
+  /** Lieu à montrer (créneau du programme sans stand) : repère pulsant + centrage. */
+  highlight?: Highlight | null;
 }
+
+export interface Highlight { lat: number; lng: number; label: string }
 
 /** Centre la carte sur les stands du site quand on change de site. */
 function FitSite({ site, stands }: { site: FairSite; stands: Stand[] }) {
@@ -71,12 +75,33 @@ function FocusSelected({ stand, zoom }: { stand: Stand | undefined; zoom: number
   return null;
 }
 
+/** Centre la carte sur un lieu mis en avant (programme → « Voir sur le plan »). */
+function FocusPoint({ point, zoom }: { point: Highlight | null | undefined; zoom: number }) {
+  const map = useMap();
+  useEffect(() => {
+    if (!point) return;
+    map.setView([point.lat, point.lng], Math.max(map.getZoom(), zoom), { animate: false });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [map, point?.lat, point?.lng]);
+  return null;
+}
+
 function ClickToPlace({ onMapClick }: { onMapClick?: (p: LatLng) => void }) {
   const map = useMapEvents({ click: (e) => onMapClick?.({ lat: e.latlng.lat, lng: e.latlng.lng }) });
   // react-leaflet n'applique className qu'à la création : on pose la classe nous-mêmes.
   // Elle rend stands et zones « transparents » au toucher pendant le placement (voir styles.css).
   useEffect(() => {
-    map.getContainer().classList.toggle("placing", !!onMapClick);
+    const container = map.getContainer();
+    container.classList.toggle("placing", !!onMapClick);
+    if (!onMapClick) return;
+    const placeAtCenter = (event: KeyboardEvent) => {
+      if (event.target !== container || event.key !== "Enter") return;
+      event.preventDefault();
+      const { lat, lng } = map.getCenter();
+      onMapClick({ lat, lng });
+    };
+    container.addEventListener("keydown", placeAtCenter);
+    return () => container.removeEventListener("keydown", placeAtCenter);
   }, [map, onMapClick]);
   return null;
 }
@@ -95,11 +120,16 @@ function MapReady({ onMapReady }: { onMapReady?: (map: L.Map) => void }) {
 }
 
 function standIcon(color: string, text: string, selected: boolean, ghost = false) {
+  const marker = document.createElement("span");
   const w = text.length > 3 ? 48 : 34; // "51-53" a besoin de plus de place que "4"
   const cls = `stand-pin${selected ? " selected" : ""}${ghost ? " ghost" : ""}`;
+  marker.className = cls;
+  marker.style.backgroundColor = color;
+  marker.style.width = `${w}px`;
+  marker.textContent = text;
   return L.divIcon({
     className: "",
-    html: `<span class="${cls}" style="background:${color};width:${w}px">${text}</span>`,
+    html: marker,
     iconSize: [w, 24],
     iconAnchor: [w / 2, 12],
   });
@@ -115,7 +145,7 @@ export function FairMapView(props: Props) {
   const placing = !!props.onMapClick;
 
   return (
-    <MapContainer center={[site.lat, site.lng]} zoom={site.zoom} className="map" zoomControl={false}>
+    <MapContainer center={[site.lat, site.lng]} zoom={site.zoom} className="map" zoomControl>
       <TileLayer
         url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">contributeurs OpenStreetMap</a>'
@@ -123,6 +153,7 @@ export function FairMapView(props: Props) {
       />
       <FitSite site={site} stands={siteStands} />
       <FocusSelected stand={siteStands.find((s) => s.id === selectedId)} zoom={site.zoom} />
+      <FocusPoint point={props.highlight} zoom={site.zoom} />
       <MapReady onMapReady={props.onMapReady} />
       <ClickToPlace onMapClick={props.onMapClick} />
 
@@ -180,6 +211,18 @@ export function FairMapView(props: Props) {
         />
       ))}
 
+      {props.highlight && (
+        <CircleMarker
+          center={[props.highlight.lat, props.highlight.lng]}
+          radius={16}
+          className="program-highlight"
+          pathOptions={{ color: "#47634f", weight: 4, fillColor: "#47634f", fillOpacity: 0.25 }}
+          interactive={false}
+        >
+          <Tooltip permanent direction="top" offset={[0, -14]}>{props.highlight.label}</Tooltip>
+        </CircleMarker>
+      )}
+
       {props.ghost && (
         <Marker position={[props.ghost.lat, props.ghost.lng]} icon={standIcon(props.ghost.color, props.ghost.text || "＋", true, true)} interactive={false} />
       )}
@@ -190,7 +233,7 @@ export function FairMapView(props: Props) {
             <Marker
               key={corner}
               position={[props.overlayEdit!.corners[corner].lat, props.overlayEdit!.corners[corner].lng]}
-              icon={handleIcon(corner === "topLeft" ? "↖" : corner === "topRight" ? "↗" : "↙")}
+              icon={handleIcon(corner === "topLeft" ? "1" : corner === "topRight" ? "2" : "3")}
               draggable
               eventHandlers={{
                 drag: (e) => {

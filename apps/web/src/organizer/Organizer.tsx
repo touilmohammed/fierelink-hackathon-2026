@@ -1,23 +1,29 @@
-/**
- * Mode organisateur, pensé pour des personnes peu à l'aise avec le numérique (scénario A) :
- * une seule question par écran, gros boutons, toucher la carte plutôt que saisir des coordonnées,
- * possibilité de corriger à chaque étape, confirmation avant suppression.
- */
 import {
-  BARNUM, ELECTRICITY, StandInputSchema, ZONE_TYPES, label,
-  type AccessPoint, type CategoryDef, type FairWeather, type LocalEvent, type TouristIndex, type FairSite, type LatLng, type Lang, type PlanOverlay, type Stand, type StandInput, type Zone, type ZoneType,
+  BARNUM, ELECTRICITY, ProgramItemInputSchema, StandInputSchema, ZONE_TYPES, label, planningTotals, sortProgram,
+  type AccessPoint, type CategoryDef, type FairWeather, type LocalEvent, type TouristIndex, type FairSite, type LatLng, type Lang, type PlanOverlay, type Stand, type StandInput, type VolunteerPlanning, type Zone, type ZoneType, type ProgramItem,
 } from "@fierelink/shared";
 import type L from "leaflet";
 import { useCallback, useEffect, useState } from "react";
+import { ConfirmDialog } from "../components/ConfirmDialog";
+import { UI } from "../uiI18n";
+import { LocationDirectory } from "./LocationDirectory";
 import { FairMapView } from "../components/FairMapView";
 import { initialCorners, type Corners } from "../components/RotatedImage";
-import { ORG, ZONE_LABELS } from "../i18n";
-import { ZONE_COLORS, shortSlot, visitorUrl } from "../lib";
+import { ORG, PROGRAM_KIND_LABELS, ZONE_LABELS } from "../i18n";
+import { ProgramPanel, type ProgramFlow } from "./ProgramPanel";
+import { dayLabel, timeLabel } from "../components/ProgramView";
+import { PROGRAM_DURATIONS, PROGRAM_HOURS, PROGRAM_MINUTES, draftFromItem, draftToInput, fairDays, placeAt, type ProgramDraft } from "./programDraft";
+import { ZONE_COLORS, newId, shortSlot, localeOf, visitorUrl } from "../lib";
 import { QrCode } from "../components/QrCode";
-import { downloadText, exportFileName, standsCsv, compareSlots } from "../export";
-import { accessChecklist, eventConflicts, type CheckItem } from "../logistics";
-import { weatherAlerts } from "../weatherAlerts";
+import { downloadText, exportFileName, standsCsv } from "../export";
 import { downscaleImage, type FairData, type useFairData } from "../store";
+import { api } from "../api";
+import { shareOrCopy } from "../share";
+import { joinUrl, siteRows } from "../planning";
+import { siteChecks } from "./checks";
+import { Choice } from "./parts";
+import { PrintList } from "./PrintStandList";
+import { clearSavedRegistration } from "../features/volunteers/registration";
 
 type Store = ReturnType<typeof useFairData>;
 type StandDraft = Partial<StandInput> & { id?: string };
@@ -26,12 +32,12 @@ interface PhotoDraft { url: string; corners: Corners; opacity: number; id?: stri
 type Flow =
   | { kind: "idle" }
   | { kind: "stand"; step: "category" | "place" | "details"; draft: StandDraft; moveOnly?: boolean }
-  | { kind: "zone"; step: "type" | "place" | "size"; draft: { type?: ZoneType; lat?: number; lng?: number; label?: string } }
+  | { kind: "zone"; step: "type" | "place" | "size"; draft: { type?: ZoneType; lat?: number; lng?: number; label?: string; original?: Zone }; moveOnly?: boolean }
   | { kind: "photo"; step: "pick" | "adjust"; draft?: PhotoDraft }
   | { kind: "standMenu"; stand: Stand; confirmDelete?: boolean }
-  | { kind: "zoneMenu"; zone: Zone; confirmDelete?: boolean };
+  | { kind: "zoneMenu"; zone: Zone; confirmDelete?: boolean }
+  | ProgramFlow;
 
-const LEVEL_ORDER: Record<CheckItem["level"], number> = { warn: 0, info: 1, ok: 2 };
 const ZONE_SIZES = [{ key: "small", radiusM: 6 }, { key: "medium", radiusM: 12 }, { key: "large", radiusM: 25 }] as const;
 const METERS = [3, 6, 9, 12];
 
@@ -43,7 +49,7 @@ interface Props {
   store: Store;
   /** Points d'accès et de sécurité recensés autour du site (OSM). */
   /** null tant que la recherche n'a pas abouti. */
-  access: AccessPoint[] | null;
+  access?: AccessPoint[] | null;
   accessFailed?: boolean;
   /** Météo des dates de la foire (prévision ou repère de l'an dernier). */
   weather?: FairWeather | null;
@@ -53,33 +59,87 @@ interface Props {
   events?: LocalEvent[] | null;
   /** Public potentiel : touristes hébergés autour du site ce mois-là (null : indisponible ou hors Corse). */
   tourist?: TouristIndex | null;
+  /** Foire côté API bénévoles (planning, lien d'inscription). */
+  volunteerFairId?: string;
+  /** Planning des bénévoles (tenu par l'API), chargé par le centre de contrôle. */
+  planning?: { data?: VolunteerPlanning; error?: unknown };
+  onPlanningChanged?: () => void;
+  /** Ouvre la section Équipe & communication (raccourcis du panneau). */
+  onOpenTeam?: (focus: "team" | "communicate") => void;
+  programSession?: { item: ProgramItem | null; action: "add" | "edit" | "view"; onClose: (message?: string) => void };
   lang: Lang;
 }
 
-export function Organizer({ site, categories, zoneTypes = ZONE_TYPES, data, store, access, accessFailed = false, weather, fairStart, fairEnd, events = null, tourist = null, lang }: Props) {
+export function Organizer({ site, categories, zoneTypes = ZONE_TYPES, data, store, access = null, accessFailed = false, weather, fairStart, fairEnd, events = null, tourist = null, volunteerFairId, planning = {}, onPlanningChanged, onOpenTeam, programSession, lang }: Props) {
   const t = ORG[lang];
-  const [flow, setFlow] = useState<Flow>({ kind: "idle" });
+  const d = UI[lang];
+  const [flow, setFlow] = useState<Flow>(() => {
+    if (!programSession) return { kind: "idle" };
+    const { item, action } = programSession;
+    if (!item) return { kind: "program", step: "kind", draft: {} };
+    return {
+      kind: "program",
+      step: action === "edit" ? "details" : "item",
+      draft: draftFromItem(item),
+    };
+  });
   const [toast, setToast] = useState<string | null>(null);
   const [map, setMap] = useState<L.Map | null>(null);
   const [showMore, setShowMore] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [showChecks, setShowChecks] = useState(false);
   const [showQr, setShowQr] = useState(false);
+  const [confirmReset, setConfirmReset] = useState(false);
+  const [confirmPhoto, setConfirmPhoto] = useState(false);
+
+  /** Remet toute la démo dans son état de départ : plan, inscriptions bénévoles (API) et pass de cet appareil. */
+  const resetDemo = () => {
+    store.reset();
+    clearSavedRegistration();
+    api.resetVolunteersDemo().then(onPlanningChanged, () => { /* hors ligne : le plan est tout de même remis à zéro */ });
+    setConfirmReset(false);
+    setToast(t.demoReset);
+  };
+  /** Lien d'inscription : partage natif sur téléphone, sinon copie dans le presse-papiers. */
+  async function shareJoinLink() {
+    if (!volunteerFairId) return;
+    const url = joinUrl(window.location.href, volunteerFairId);
+    report(await shareOrCopy({ title: t.shareJoinTitle, text: t.shareJoinText, url }), url);
+  }
+  function report(r: "shared" | "copied" | "cancelled" | "failed", fallback?: string) {
+    if (r === "copied") setToast(t.linkCopied);
+    else if (r === "failed") setToast(fallback ?? t.copyFailed);
+  }
+
+
   const onMapReady = useCallback((m: L.Map) => setMap(m), []);
 
   const siteStands = data.stands.filter((s) => s.siteId === site.id);
   const siteZones = data.zones.filter((z) => z.siteId === site.id);
   const siteOverlay = data.overlays.find((o) => o.siteId === site.id) ?? null;
   const catOf = (key?: string) => categories.find((c) => c.key === key);
+  const siteProgram = sortProgram(data.program.filter((p) => p.siteId === site.id));
+  const zoneName = (z: Zone) => z.label ?? ZONE_LABELS[z.type][lang];
+  const days = fairDays(fairStart, fairEnd);
 
-  useEffect(() => { setFlow({ kind: "idle" }); }, [site.id]);
   useEffect(() => {
     if (!toast) return;
     const id = setTimeout(() => setToast(null), 2500);
     return () => clearTimeout(id);
   }, [toast]);
 
-  const done = (msg = t.saved) => { setFlow({ kind: "idle" }); setToast(msg); setShowMore(false); setError(null); };
+  const done = (msg = t.saved) => {
+    if (programSession) { programSession.onClose(msg); return; }
+    setFlow({ kind: "idle" });
+    setToast(msg);
+    setShowMore(false);
+    setError(null);
+  };
+  const cancel = () => {
+    if (programSession) { programSession.onClose(); return; }
+    setError(null);
+    setFlow({ kind: "idle" });
+  };
 
   // ---------- Enregistrements ----------
 
@@ -89,47 +149,95 @@ export function Organizer({ site, categories, zoneTypes = ZONE_TYPES, data, stor
       setError(parsed.error.issues.some((i) => i.path[0] === "name") ? t.required : parsed.error.issues[0].message);
       return;
     }
-    store.upsertStand({ ...parsed.data, id: draft.id ?? crypto.randomUUID(), fairId: "demo" });
+    store.upsertStand({ ...parsed.data, id: draft.id ?? newId(), fairId: "demo" });
     done();
   }
 
   function saveZone(radiusM: number) {
     if (flow.kind !== "zone" || !flow.draft.type || flow.draft.lat === undefined || flow.draft.lng === undefined) return;
     store.upsertZone({
-      id: crypto.randomUUID(), fairId: "demo", siteId: site.id, type: flow.draft.type, label: flow.draft.label?.trim() || null,
+      id: flow.draft.original?.id ?? newId(), fairId: flow.draft.original?.fairId ?? "demo", siteId: site.id, type: flow.draft.type, label: flow.draft.label?.trim() || null,
       shape: { kind: "circle", lat: flow.draft.lat, lng: flow.draft.lng, radiusM },
     });
     done();
   }
 
+  function moveZone(zone: Zone, next: LatLng) {
+    const center = zoneCenter(zone);
+    const lat = next.lat - center.lat;
+    const lng = next.lng - center.lng;
+    const shape = zone.shape.kind === "circle"
+      ? { ...zone.shape, ...next }
+      : { ...zone.shape, north: zone.shape.north + lat, south: zone.shape.south + lat, east: zone.shape.east + lng, west: zone.shape.west + lng };
+    store.upsertZone({ ...zone, shape });
+    done();
+  }
+
   function savePhoto(d: PhotoDraft) {
     const overlay: PlanOverlay = {
-      id: d.id ?? crypto.randomUUID(), fairId: "demo", siteId: site.id, imagePath: "local", imageUrl: d.url, opacity: d.opacity, ...d.corners,
+      id: d.id ?? newId(), fairId: "demo", siteId: site.id, imagePath: "local", imageUrl: d.url, opacity: d.opacity, ...d.corners,
     };
     store.setOverlay(site.id, overlay);
     done();
   }
 
+  function saveProgram(draft: ProgramDraft) {
+    const parsed = ProgramItemInputSchema.safeParse(draftToInput(draft, site.id));
+    if (!parsed.success) {
+      setError(parsed.error.issues.some((i) => i.path[0] === "title") ? t.progRequired : parsed.error.issues[0].message);
+      return;
+    }
+    store.upsertProgram({ ...parsed.data, id: draft.id ?? newId(), fairId: "demo" });
+    done();
+  }
+
+  /** Après le placement : titre proposé (démonstration du stand, sinon le type), jour et heure par défaut. */
+  function programDetails(draft: ProgramDraft): ProgramDraft {
+    const stand = draft.standId ? siteStands.find((st) => st.id === draft.standId) : undefined;
+    return {
+      ...draft,
+      title: draft.title || stand?.demonstration || (draft.kind ? PROGRAM_KIND_LABELS[draft.kind][lang] : ""),
+      day: draft.day ?? days[0], hour: draft.hour ?? 10, minute: draft.minute ?? 0, duration: draft.duration ?? 60,
+    };
+  }
+
   async function onPickPhoto(file: File | undefined) {
     if (!file || !map) return;
-    const img = await downscaleImage(file);
-    setFlow({ kind: "photo", step: "adjust", draft: { url: img.dataUrl, corners: initialCorners(map, img.width, img.height), opacity: 0.6 } });
+    try {
+      const img = await downscaleImage(file);
+      setFlow({ kind: "photo", step: "adjust", draft: { url: img.dataUrl, corners: initialCorners(map, img.width, img.height), opacity: 0.6 } });
+    } catch {
+      setToast(d.importFailure);
+    }
   }
 
   // ---------- Ce que la carte doit afficher selon l'étape ----------
 
-  const placing = (flow.kind === "stand" || flow.kind === "zone") && flow.step === "place";
+  const placing = (flow.kind === "stand" || flow.kind === "zone" || flow.kind === "program") && flow.step === "place";
   const onMapClick = placing
-    ? (p: LatLng) => setFlow((f) => (f.kind === "stand" || f.kind === "zone" ? ({ ...f, draft: { ...f.draft, ...p } } as Flow) : f))
+    ? (p: LatLng) => setFlow((f) => {
+      if (f.kind === "program") {
+        const { standId, placeLabel } = placeAt(p, siteStands, siteZones, zoneName);
+        return { ...f, draft: { ...f.draft, ...p, standId, placeLabel } };
+      }
+      return f.kind === "stand" || f.kind === "zone" ? ({ ...f, draft: { ...f.draft, ...p } } as Flow) : f;
+    })
     : undefined;
 
   const ghost =
     flow.kind === "stand" && flow.draft.lat !== undefined && flow.draft.lng !== undefined
       ? { lat: flow.draft.lat, lng: flow.draft.lng, color: catOf(flow.draft.category)?.color ?? "#555", text: shortSlot(flow.draft.slot ?? null) }
+      : flow.kind === "program" && flow.step === "place" && flow.draft.lat !== undefined && flow.draft.lng !== undefined
+        ? { lat: flow.draft.lat, lng: flow.draft.lng, color: "#47634f", text: "+" }
+        : null;
+  // Rendez-vous ouvert (fiche ou formulaire) : on montre où il se tient.
+  const programHighlight =
+    flow.kind === "program" && (flow.step === "item" || flow.step === "details") && flow.draft.lat !== undefined && flow.draft.lng !== undefined
+      ? { lat: flow.draft.lat, lng: flow.draft.lng, label: flow.draft.placeLabel ?? flow.draft.title ?? "" }
       : null;
   const ghostZone =
     flow.kind === "zone" && flow.draft.type && flow.draft.lat !== undefined && flow.draft.lng !== undefined
-      ? { lat: flow.draft.lat, lng: flow.draft.lng, radiusM: 12, type: flow.draft.type }
+      ? { lat: flow.draft.lat, lng: flow.draft.lng, radiusM: flow.draft.original?.shape.kind === "circle" ? flow.draft.original.shape.radiusM : 12, type: flow.draft.type }
       : null;
 
   const photoDraft = flow.kind === "photo" && flow.step === "adjust" ? flow.draft : undefined;
@@ -145,14 +253,13 @@ export function Organizer({ site, categories, zoneTypes = ZONE_TYPES, data, stor
 
   const elec = siteStands.filter((s) => s.electricity !== "none").length;
   const barnums = siteStands.filter((s) => s.barnum === "needed").length;
-  const checks = [
-    ...weatherAlerts(weather, site, fairStart, lang),
-    ...accessChecklist(access, siteZones, lang, accessFailed ? "failed" : "loading"),
-    ...eventConflicts(events, fairStart, fairEnd, lang),
-  ]
-    .sort((a, b) => LEVEL_ORDER[a.level] - LEVEL_ORDER[b.level]);
+  const checks = siteChecks({
+    site, zones: siteZones, weather, access, accessFailed, events, planningRows: planning.data?.rows ?? null, fairStart, fairEnd, lang,
+  });
   const toCheck = checks.filter((c) => c.level === "warn").length;
   const meters = siteStands.reduce((sum, s) => sum + (s.linearMeters ?? 0), 0);
+  const planningRows = planning.data ? siteRows(planning.data.rows, site.id) : [];
+  const staff = planningTotals(planningRows);
 
   const big = (onClick: () => void, text: string, cls = "") => <button className={`big-btn ${cls}`} onClick={onClick}>{text}</button>;
 
@@ -168,10 +275,10 @@ export function Organizer({ site, categories, zoneTypes = ZONE_TYPES, data, stor
         overlays={overlays}
         lang={lang}
         selectedId={flow.kind === "standMenu" ? flow.stand.id : null}
-        onSelect={(stand) => !placing && flow.kind !== "photo" && setFlow({ kind: "standMenu", stand })}
+        onSelect={(stand) => !programSession && !placing && flow.kind !== "photo" && setFlow({ kind: "standMenu", stand })}
         draggable={flow.kind === "idle" || flow.kind === "standMenu"}
         onStandMove={(stand, p) => { store.upsertStand({ ...stand, ...p }); setToast(t.saved); }}
-        onZoneSelect={(zone) => flow.kind === "idle" && setFlow({ kind: "zoneMenu", zone })}
+        onZoneSelect={(zone) => !programSession && flow.kind === "idle" && setFlow({ kind: "zoneMenu", zone })}
         onMapClick={onMapClick}
         ghost={ghost}
         ghostZone={ghostZone}
@@ -180,19 +287,23 @@ export function Organizer({ site, categories, zoneTypes = ZONE_TYPES, data, stor
           onChange: (corner, p) => setFlow((f) => f.kind === "photo" && f.draft ? { ...f, draft: { ...f.draft, corners: { ...f.draft.corners, [corner]: p } } } : f),
         } : null}
         onMapReady={onMapReady}
+        highlight={programHighlight ?? (flow.kind === "zoneMenu" ? { ...zoneCenter(flow.zone), label: zoneName(flow.zone) } : null)}
       />
 
       <PrintList site={site} stands={siteStands} categories={categories} lang={lang} />
 
       {toast && <div className="toast" role="status">{toast}</div>}
-      {store.saveFailed && <div className="offline">{t.storageFull}</div>}
+      {store.saveFailed && <div className="offline" role="alert">{t.storageFull}</div>}
+      {store.sync === "pending" && <div className="offline" role="status">{t.syncPending}</div>}
 
       {/* Étape « toucher la carte » : bandeau en haut, la carte reste visible. */}
       {placing && (
         <div className="org-banner">
-          <p><strong>{flow.kind === "zone" ? t.tapMapZone : t.tapMap}</strong> {ghost || ghostZone ? t.tapAgain : ""}</p>
+          <p><strong>{flow.kind === "zone" ? t.tapMapZone : flow.kind === "program" ? t.tapMapProgram : t.tapMap}</strong> {ghost || ghostZone ? t.tapAgain : ""}</p>
+          <p className="small muted">{d.mapKeyboard}</p>
+          {flow.kind === "program" && ghost && <p className="muted small">{flow.draft.placeLabel ?? t.progFree}</p>}
           <div className="row">
-            {big(() => setFlow({ kind: "idle" }), t.cancel, "secondary")}
+            {big(cancel, t.cancel, "secondary")}
             <button
               className="big-btn"
               disabled={!(ghost || ghostZone)}
@@ -200,7 +311,15 @@ export function Organizer({ site, categories, zoneTypes = ZONE_TYPES, data, stor
                 if (flow.kind === "stand") {
                   if (flow.moveOnly) saveStand(flow.draft);
                   else setFlow({ ...flow, step: "details" });
-                } else if (flow.kind === "zone") setFlow({ ...flow, step: "size" });
+                } else if (flow.kind === "zone") {
+                  const { original, lat, lng } = flow.draft;
+                  if (flow.moveOnly && original && lat !== undefined && lng !== undefined) moveZone(original, { lat, lng });
+                  else setFlow({ ...flow, step: "size" });
+                }
+                else if (flow.kind === "program") {
+                  if (flow.moveOnly) saveProgram(flow.draft);
+                  else setFlow({ ...flow, step: "details", draft: programDetails(flow.draft) });
+                }
               }}
             >
               ✓ {t.confirmPlace}
@@ -221,8 +340,12 @@ export function Organizer({ site, categories, zoneTypes = ZONE_TYPES, data, stor
           </label>
           <div className="row">
             {big(() => setFlow({ kind: "idle" }), t.cancel, "secondary")}
-            {big(() => savePhoto(photoDraft), `✓ ${t.save}`)}
+            {big(() => savePhoto(photoDraft), t.save)}
           </div>
+          {siteOverlay && big(() => setConfirmPhoto(true), t.removePhoto, "secondary")}
+          {confirmPhoto && <ConfirmDialog title={t.removePhoto} cancelLabel={t.no} confirmLabel={t.yes}
+            onCancel={() => setConfirmPhoto(false)}
+            onConfirm={() => { setConfirmPhoto(false); store.setOverlay(site.id, null); done(t.deleted); }} />}
         </div>
       )}
 
@@ -236,21 +359,22 @@ export function Organizer({ site, categories, zoneTypes = ZONE_TYPES, data, stor
               </p>
               {tourist && tourist.touristBeds > 0 && (
                 <p className="audience" title={tourist.source}>
-                  📈 {t.audience(tourist.potentialTourists, Math.round(tourist.radiusM / 1000), monthName(tourist.month, lang))}{" "}
+                  {t.audience(tourist.potentialTourists, Math.round(tourist.radiusM / 1000), monthName(tourist.month, lang))}{" "}
                   <span className="muted small">{t.audienceDetail(tourist.touristBeds, Math.round(tourist.occupancy * 100), tourist.communes.filter((c) => c.beds > 0).slice(0, 3).map((c) => (lang === "co" && c.nameCo) || c.nameFr).join(", "))}</span>
                 </p>
               )}
-              <button className={`checks-toggle${toCheck ? " warn" : ""}`} onClick={() => setShowChecks((v) => !v)}>
-                🛡️ {t.checkTitle}{toCheck > 0 ? ` · ${toCheck} ${t.toCheck}` : " ✓"} {showChecks ? "▲" : "▼"}
+              <button className={`checks-toggle${toCheck ? " warn" : ""}`} onClick={() => setShowChecks((v) => !v)} aria-expanded={showChecks}>
+                {t.checkTitle}{toCheck > 0 ? ` · ${toCheck} ${t.toCheck}` : " ✓"} {showChecks ? "▲" : "▼"}
               </button>
               {showChecks && (
                 <ul className="checks">
                   {checks.map((c) => (
                     <li key={c.id} className={c.level}>
-                      <span>{c.level === "warn" ? "⚠️" : c.level === "ok" ? "✅" : "ℹ️"} {c.text}</span>
+                      <span>{c.level === "warn" && <strong>{t.toCheck} · </strong>}{c.text}</span>
+                      {c.share && <button className="small-btn" onClick={shareJoinLink}>{t.share}</button>}
                       {c.action && (
                         <button className="small-btn" onClick={() => setFlow({ kind: "zone", step: "place", draft: { type: c.action } })}>
-                          ➕ {t.add}
+                          {t.add}
                         </button>
                       )}
                     </li>
@@ -258,23 +382,34 @@ export function Organizer({ site, categories, zoneTypes = ZONE_TYPES, data, stor
                 </ul>
               )}
               <div className="row">
-                {big(() => setFlow({ kind: "stand", step: "category", draft: {} }), `➕ ${t.addStand}`)}
-                {big(() => setFlow({ kind: "zone", step: "type", draft: {} }), `➕ ${t.addZone}`, "secondary")}
+                {big(() => setFlow({ kind: "stand", step: "category", draft: {} }), t.addStand)}
+                {big(() => setFlow({ kind: "zone", step: "type", draft: {} }), t.addZone, "secondary")}
+              </div>
+              <LocationDirectory stands={siteStands} zones={siteZones} categories={categories} lang={lang}
+                onStand={(stand) => setFlow({ kind: "standMenu", stand })}
+                onZone={(zone) => setFlow({ kind: "zoneMenu", zone })} />
+              <div className="row">
+                {big(() => setFlow({ kind: "program", step: "list", draft: {} }), `${t.programBtn} (${siteProgram.length})`, "secondary")}
+                {big(() => onOpenTeam?.("team"),
+                  `${t.volunteersBtn}${planning.data ? ` (${staff.filled}/${staff.total})` : ""}`, "secondary")}
+              </div>
+              <div className="row">
+                {big(() => onOpenTeam?.("communicate"), t.communicate, "secondary")}
               </div>
               <div className="row">
                 {big(
                   () => setFlow(siteOverlay
                     ? { kind: "photo", step: "adjust", draft: { url: siteOverlay.imageUrl, corners: siteOverlay, opacity: siteOverlay.opacity, id: siteOverlay.id } }
                     : { kind: "photo", step: "pick" }),
-                  `🖼️ ${t.planPhoto}`, "secondary",
+                  t.planPhoto, "secondary",
                 )}
               </div>
               <div className="row">
-                {big(() => { downloadText(standsCsv(siteStands, categories, lang), exportFileName(site.name)); setToast(t.exported); }, `📊 ${t.exportCsv}`, "secondary")}
-                {big(() => window.print(), `🖨️ ${t.print}`, "secondary")}
+                {big(() => { downloadText(standsCsv(siteStands, categories, lang), exportFileName(site.name)); setToast(t.exported); }, t.exportCsv, "secondary")}
+                {big(() => window.print(), t.print, "secondary")}
               </div>
               <div className="row">
-                {big(() => setShowQr((v) => !v), `📱 ${t.qr}`, "secondary")}
+                {big(() => setShowQr((v) => !v), t.qr, "secondary")}
               </div>
               {showQr && (
                 <div className="qr-box">
@@ -282,9 +417,20 @@ export function Organizer({ site, categories, zoneTypes = ZONE_TYPES, data, stor
                   <p>{t.qrHint}</p>
                 </div>
               )}
-              <p className="muted small">{t.dragHint} · <button className="link" onClick={store.reset}>{t.resetDemo}</button></p>
+              <p className="muted small">{t.dragHint} · <button className="link" onClick={() => setConfirmReset(true)}>{t.resetDemo}</button></p>
+              {confirmReset && (
+                <ConfirmDialog title={t.confirmResetDemo} cancelLabel={t.no} confirmLabel={t.yesReset}
+                  onCancel={() => setConfirmReset(false)} onConfirm={resetDemo} />
+              )}
             </>
           )}
+
+          {flow.kind === "program" && <ProgramPanel
+            flow={flow} setFlow={(next) => { setError(null); setFlow(next); }}
+            items={siteProgram} days={days} siteId={site.id} lang={lang}
+            error={error} save={saveProgram} standalone={Boolean(programSession)} onClose={cancel}
+            remove={() => { if (flow.draft.id) { store.removeProgram(flow.draft.id); done(t.deleted); } }}
+          />}
 
           {flow.kind === "stand" && flow.step === "category" && (
             <>
@@ -305,17 +451,17 @@ export function Organizer({ site, categories, zoneTypes = ZONE_TYPES, data, stor
               <label className="field">
                 {t.name}
                 <input
-                  autoFocus value={flow.draft.name ?? ""} placeholder={t.namePh} maxLength={120}
+                  autoFocus required aria-invalid={Boolean(error)} aria-describedby={error ? "stand-error" : undefined} value={flow.draft.name ?? ""} placeholder={t.namePh} maxLength={120}
                   onChange={(e) => { setError(null); setFlow({ ...flow, draft: { ...flow.draft, name: e.target.value } }); }}
                 />
               </label>
-              {error && <p className="error">{error}</p>}
+              {error && <p id="stand-error" className="error" role="alert">{error}</p>}
               <label className="field">
                 {t.slot}
                 <input inputMode="numeric" value={flow.draft.slot ?? ""} maxLength={20}
                   onChange={(e) => setFlow({ ...flow, draft: { ...flow.draft, slot: e.target.value || null } })} />
               </label>
-              <button type="button" className="link" onClick={() => setShowMore((v) => !v)}>{showMore ? `▲ ${t.less}` : `▼ ${t.more}`}</button>
+              <button type="button" className="link" aria-expanded={showMore} onClick={() => setShowMore((v) => !v)}>{showMore ? `▲ ${t.less}` : `▼ ${t.more}`}</button>
               {showMore && (
                 <div className="more">
                   <Choice label={t.meters} value={flow.draft.linearMeters ?? null}
@@ -364,7 +510,9 @@ export function Organizer({ site, categories, zoneTypes = ZONE_TYPES, data, stor
                   onChange={(e) => setFlow({ ...flow, draft: { ...flow.draft, label: e.target.value } })} />
               </label>
               <div className="row">
-                {ZONE_SIZES.map((s) => big(() => saveZone(s.radiusM), t[s.key]))}
+                {ZONE_SIZES.map((size) => (
+                  <button type="button" className="big-btn" key={size.key} onClick={() => saveZone(size.radiusM)}>{t[size.key]}</button>
+                ))}
               </div>
               {big(() => setFlow({ ...flow, step: "place" }), t.back, "secondary")}
             </>
@@ -375,13 +523,13 @@ export function Organizer({ site, categories, zoneTypes = ZONE_TYPES, data, stor
               <h2>{t.planPhoto}</h2>
               <p>{t.photoIntro}</p>
               <div className="row">
-                <label className="big-btn">
-                  📷 {t.takePhoto}
-                  <input hidden type="file" accept="image/*" capture="environment" onChange={(e) => onPickPhoto(e.target.files?.[0])} />
+                <label className="big-btn file-button camera-input">
+                  {t.takePhoto}
+                  <input className="visually-hidden" type="file" accept="image/*" capture="environment" onChange={(e) => onPickPhoto(e.target.files?.[0])} />
                 </label>
-                <label className="big-btn secondary">
-                  🖼️ {t.pickImage}
-                  <input hidden type="file" accept="image/*" onChange={(e) => onPickPhoto(e.target.files?.[0])} />
+                <label className="big-btn secondary file-button">
+                  {t.pickImage}
+                  <input className="visually-hidden" type="file" accept="image/*" onChange={(e) => onPickPhoto(e.target.files?.[0])} />
                 </label>
               </div>
               {big(() => setFlow({ kind: "idle" }), t.cancel, "secondary")}
@@ -392,95 +540,60 @@ export function Organizer({ site, categories, zoneTypes = ZONE_TYPES, data, stor
             <>
               <h2>{flow.stand.slot ? `${flow.stand.slot} · ` : ""}{flow.stand.name}</h2>
               <p className="muted">{catOf(flow.stand.category) ? label(catOf(flow.stand.category)!.labels, lang) : ""}</p>
+              {flow.stand.exhibitor && <p>{flow.stand.exhibitor}</p>}
+              {flow.stand.description && <p>{flow.stand.description}</p>}
+              {flow.stand.demonstration && <p>{t.demo} · {flow.stand.demonstration}</p>}
               <div className="row">
-                {big(() => setFlow({ kind: "stand", step: "details", draft: { ...flow.stand } }), `✏️ ${t.edit}`)}
-                {big(() => setFlow({ kind: "stand", step: "place", draft: { ...flow.stand }, moveOnly: true }), `📍 ${t.move}`, "secondary")}
+                {big(() => setFlow({ kind: "stand", step: "details", draft: { ...flow.stand } }), t.edit)}
+                {big(() => setFlow({ kind: "stand", step: "place", draft: { ...flow.stand }, moveOnly: true }), t.move, "secondary")}
               </div>
               <div className="row">
-                {big(() => setFlow({ ...flow, confirmDelete: true }), `🗑️ ${t.delete}`, "danger")}
+                {big(() => setFlow({ ...flow, confirmDelete: true }), t.delete, "danger")}
                 {big(() => setFlow({ kind: "idle" }), t.back, "secondary")}
               </div>
             </>
           )}
 
           {flow.kind === "standMenu" && flow.confirmDelete && (
-            <>
-              <h2>{t.confirmDelete}</h2>
-              <p>{flow.stand.name}</p>
-              <div className="row">
-                {big(() => setFlow({ ...flow, confirmDelete: false }), t.no, "secondary")}
-                {big(() => { store.removeStand(flow.stand.id); done(t.deleted); }, t.yes, "danger")}
-              </div>
-            </>
+            <ConfirmDialog title={t.confirmDelete} detail={flow.stand.name} cancelLabel={t.no} confirmLabel={t.yes}
+              onCancel={() => setFlow({ ...flow, confirmDelete: false })}
+              onConfirm={() => { store.removeStand(flow.stand.id); done(t.deleted); }} />
           )}
 
           {flow.kind === "zoneMenu" && (
             <>
-              <h2>{flow.confirmDelete ? t.confirmDeleteZone : flow.zone.label ?? ZONE_LABELS[flow.zone.type][lang]}</h2>
+              <h2>{zoneName(flow.zone)}</h2>
+              <label className="field">{d.name}
+                <input maxLength={120} value={flow.zone.label ?? ""} onChange={(event) =>
+                  setFlow({ ...flow, zone: { ...flow.zone, label: event.target.value } })} />
+              </label>
               <div className="row">
-                {flow.confirmDelete
-                  ? <>{big(() => setFlow({ ...flow, confirmDelete: false }), t.no, "secondary")}{big(() => { store.removeZone(flow.zone.id); done(t.deleted); }, t.yes, "danger")}</>
-                  : <>{big(() => setFlow({ ...flow, confirmDelete: true }), `🗑️ ${t.delete}`, "danger")}{big(() => setFlow({ kind: "idle" }), t.back, "secondary")}</>}
+                {big(() => { store.upsertZone({ ...flow.zone, label: flow.zone.label?.trim() || null }); done(); }, t.save)}
+                {big(() => setFlow({ kind: "zone", step: "place", moveOnly: true,
+                  draft: { ...zoneCenter(flow.zone), type: flow.zone.type, original: flow.zone } }), t.move, "secondary")}
               </div>
+              <div className="row">
+                {big(() => setFlow({ ...flow, confirmDelete: true }), t.delete, "secondary")}
+                {big(cancel, t.back, "secondary")}
+              </div>
+              {flow.confirmDelete && <ConfirmDialog title={t.confirmDeleteZone} detail={zoneName(flow.zone)} cancelLabel={t.no} confirmLabel={t.yes}
+                onCancel={() => setFlow({ ...flow, confirmDelete: false })}
+                onConfirm={() => { store.removeZone(flow.zone.id); done(t.deleted); }} />}
             </>
           )}
 
         </div>
       )}
 
-      {photoDraft && siteOverlay && (
-        <button className="remove-photo" onClick={() => { store.setOverlay(site.id, null); done(t.deleted); }}>{t.removePhoto}</button>
-      )}
     </>
   );
 }
 
-/** Choix par gros boutons plutôt qu'une liste déroulante. */
-function Choice<T extends string | number>({ label: text, value, options, onChange }: {
-  label: string; value: T | null; options: { value: T; text: string }[]; onChange: (v: T) => void;
-}) {
-  return (
-    <fieldset className="choice">
-      <legend>{text}</legend>
-      {options.map((o) => (
-        <button type="button" key={String(o.value)} className={o.value === value ? "on" : ""} onClick={() => onChange(o.value)}>{o.text}</button>
-      ))}
-    </fieldset>
-  );
-}
-
-/** Liste des stands, visible uniquement à l'impression (sous le plan), pour l'affichage le jour J. */
-function PrintList({ site, stands, categories, lang }: { site: FairSite; stands: Stand[]; categories: CategoryDef[]; lang: Lang }) {
-  const t = ORG[lang];
-  const sorted = [...stands].sort((a, b) => compareSlots(a.slot, b.slot) || a.name.localeCompare(b.name, "fr"));
-  return (
-    <section className="print-only print-list">
-      <div className="print-head">
-        <div>
-          <h2>{site.name} · {stands.length} {t.sumStands}</h2>
-          <p>{t.qrPrint}</p>
-        </div>
-        <QrCode text={visitorUrl(window.location.href, site.id)} size={110} title={t.qr} />
-      </div>
-      <table>
-        <thead><tr><th>N°</th><th>{t.name}</th><th>{t.electricity}</th><th>{t.barnum}</th></tr></thead>
-        <tbody>
-          {sorted.map((s) => {
-            const cat = categories.find((c) => c.key === s.category);
-            return (
-              <tr key={s.id}>
-                <td>{s.slot ? shortSlot(s.slot) : "–"}</td>
-                <td><span className="dot" style={{ background: cat?.color }} /> {s.name}{cat ? ` · ${label(cat.labels, lang)}` : ""}</td>
-                <td>{s.electricity === "none" ? "" : s.electricity.replace("v", " V")}</td>
-                <td>{s.barnum === "needed" ? t.barnumNeeded : s.barnum === "own" ? t.barnumOwn : ""}</td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
-    </section>
-  );
+function zoneCenter(zone: Zone): LatLng {
+  const { shape } = zone;
+  return shape.kind === "circle" ? { lat: shape.lat, lng: shape.lng } :
+    { lat: (shape.north + shape.south) / 2, lng: (shape.east + shape.west) / 2 };
 }
 
 const monthName = (m: number, lang: Lang) =>
-  new Date(2027, m - 1, 1).toLocaleDateString(lang === "en" ? "en-GB" : "fr-FR", { month: "long" });
+  new Date(2027, m - 1, 1).toLocaleDateString(localeOf(lang), { month: "long" });

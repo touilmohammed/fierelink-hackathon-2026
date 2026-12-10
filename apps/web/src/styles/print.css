@@ -1,0 +1,25 @@
+/* ---------- Impression du plan (mode organisateur) : papier blanc, encre noire ---------- */
+.print-only { display: none; }
+@media print {
+  @page { size: A4 portrait; margin: 10mm; }
+  :root, body { background: #fff !important; color: #000 !important; color-scheme: light; }
+  .app { height: auto; overflow: visible; background: #fff !important; }
+  .top-actions, .sites, .tabs, .chips, .org-panel, .org-banner, .toast, .offline, .leaflet-control-zoom, .brand img { display: none !important; }
+  .top { background: none !important; color: #000 !important; padding: 0 0 4mm !important; border: none !important; }
+  .top .muted { color: #333 !important; }
+  .map { flex: none; height: 150mm; border: 1px solid #000; }
+  .print-only { display: block; color: #000; }
+  .print-list h2 { font-size: 13pt; margin: 4mm 0 2mm; }
+  .print-list table { width: 100%; border-collapse: collapse; font-size: 9pt; }
+  .print-list th, .print-list td { border-bottom: 1px solid #999; padding: 1mm 2mm; text-align: left; }
+  .print-list tr { break-inside: avoid; }
+  .print-list .dot { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .leaflet-marker-icon, .leaflet-interactive, .leaflet-tile { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .leaflet-control-attribution { background: #fff !important; color: #000 !important; }
+  .leaflet-container { background: #fff !important; }
+}
+@media print {
+  .org-shell { display: block; height: auto; overflow: visible; }
+  .org-main { overflow: visible; }
+  .org-side, .org-top, .section-scroll, .shell-toast { display: none !important; }
+}
