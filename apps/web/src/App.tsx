@@ -14,6 +14,7 @@ import { WeatherCard } from "./components/WeatherCard";
 import { loadDemoFair } from "./demoFair";
 import { useAsync, useOnline } from "./hooks";
 import { ORG, STRINGS } from "./i18n";
+import { siteFromUrl } from "./lib";
 import { Organizer } from "./organizer/Organizer";
 import { useFairData } from "./store";
 
@@ -33,7 +34,7 @@ export function App() {
   const [lang, setLang] = useState<Lang>("fr");
   const [tab, setTabState] = useState<Tab>(tabFromHash);
   const setTab = (next: Tab) => { setTabState(next); history.replaceState(null, "", HASHES[next]); };
-  const [siteId, setSiteId] = useState(fair.sites[0].id);
+  const [siteId, setSiteId] = useState(() => siteFromUrl(window.location.search, fair.sites.map((s) => s.id)));
   const [category, setCategory] = useState<string | null>(null);
   const [showPoi, setShowPoi] = useState(false);
   const [selected, setSelected] = useState<Stand | null>(null);
@@ -49,7 +50,13 @@ export function App() {
   const access = useAsync(() => api.access(site.lat, site.lng), `access:${siteId}`);
   const weather = useAsync(() => api.weather(site.lat, site.lng, fair.startDate, fair.endDate), `weather:${siteId}`);
 
-  const switchSite = (id: string) => { setSiteId(id); setCategory(null); setSelected(null); };
+  const switchSite = (id: string) => {
+    setSiteId(id); setCategory(null); setSelected(null);
+    // Garde le site dans l'URL : un rechargement ou un lien partagé rouvre le même site.
+    const u = new URL(window.location.href);
+    u.searchParams.set("site", id);
+    history.replaceState(null, "", u);
+  };
 
   return (
     <div className="app">
