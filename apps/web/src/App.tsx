@@ -143,7 +143,10 @@ export function App() {
             zoneTypes={getTemplate(fair.templateId)?.zoneTypes}
             data={data}
             store={store}
-            access={access.data ?? []}
+            access={access.data ?? null}
+            accessFailed={!!access.error}
+            weather={weather.data}
+            fairStart={fair.startDate}
             lang={lang}
           />
         )}

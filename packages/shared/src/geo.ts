@@ -43,6 +43,8 @@ export const FairSiteInputSchema = z.object({
   lat,
   lng,
   zoom: z.number().int().min(10).max(20).default(17),
+  /** Site en forêt ou en lisière : active les rappels « risque incendie » (Corse, été). */
+  forest: z.boolean().default(false),
 });
 export type FairSiteInput = z.infer<typeof FairSiteInputSchema>;
 export type FairSite = FairSiteInput & { id: string; fairId: string };
@@ -180,6 +182,8 @@ export interface WeatherDay {
   tMin: number | null;
   precipProbability: number | null; // % (forecast uniquement)
   precipMm: number | null; // mm (climate uniquement)
+  windGustMax: number | null; // rafales max, km/h
+  humidityMin: number | null; // humidité relative minimale, %
 }
 
 export interface FairWeather {

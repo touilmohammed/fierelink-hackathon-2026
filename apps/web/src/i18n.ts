@@ -87,7 +87,7 @@ const orgFr = {
   sumStands: "stands", sumElec: "avec électricité", sumBarnum: "barnums à prêter", sumMeters: "m linéaires",
   resetDemo: "Réinitialiser la démo", storageFull: "Mémoire pleine : la photo ne sera pas gardée après fermeture.",
   required: "Indiquez un nom.", zoneLabel: "Nom de la zone (facultatif)", dragHint: "Astuce : faites glisser un stand pour le déplacer.",
-  checkTitle: "Accès et sécurité", toCheck: "à vérifier", add: "Ajouter",
+  checkTitle: "Sécurité, accès et météo", toCheck: "à vérifier", add: "Ajouter",
   exportCsv: "Exporter (Excel)", print: "Imprimer le plan", exported: "Fichier téléchargé ✓",
   qr: "QR code du plan", qrHint: "Les visiteurs scannent ce code pour ouvrir le plan de ce site sur leur téléphone.", qrPrint: "Scannez pour avoir le plan sur votre téléphone. Une fois ouvert, il reste consultable sans réseau.",
 };
@@ -108,7 +108,7 @@ const orgEn: OrgDict = {
   sumStands: "stalls", sumElec: "with electricity", sumBarnum: "gazebos to lend", sumMeters: "m frontage",
   resetDemo: "Reset demo", storageFull: "Storage full: the photo will not be kept after closing.",
   required: "Please enter a name.", zoneLabel: "Area name (optional)", dragHint: "Tip: drag a stall to move it.",
-  checkTitle: "Access & safety", toCheck: "to check", add: "Add",
+  checkTitle: "Safety, access & weather", toCheck: "to check", add: "Add",
   exportCsv: "Export (Excel)", print: "Print the map", exported: "File downloaded ✓",
   qr: "Map QR code", qrHint: "Visitors scan this code to open this site's map on their phone.", qrPrint: "Scan to get the map on your phone. Once opened, it works without signal.",
 };
@@ -128,7 +128,7 @@ const orgCo: OrgDict = {
   sumStands: "banchi", sumElec: "cù elettricità", sumBarnum: "tende da prestà", sumMeters: "m lineari",
   resetDemo: "Rimette a dimustrazione", storageFull: "Memoria piena : a foto ùn serà micca guardata.",
   required: "Indicate un nome.", zoneLabel: "Nome di a zona (facultativu)", dragHint: "Cunsigliu : fate sculiscià un bancu per movelu.",
-  checkTitle: "Accessu è sicurità", toCheck: "da verificà", add: "Aghjunghje",
+  checkTitle: "Sicurità, accessu è tempu", toCheck: "da verificà", add: "Aghjunghje",
   exportCsv: "Espurtà (Excel)", print: "Stampà u pianu", exported: "Schedariu scaricatu ✓",
   qr: "Codice QR di u pianu", qrHint: "I visitatori scanneghjanu stu codice per apre u pianu nant'à u telefuninu.", qrPrint: "Scannate per avè u pianu nant'à u vostru telefuninu. Una volta apertu, si pò cunsultà senza reta.",
 };

@@ -11,9 +11,11 @@ Responsable : personne C. Types partagés dans `packages/shared/src/geo.ts`.
 | GET | `/api/geo/tourist-index` | `lat`, `lng`, `radius` (défaut 15 km), `month` (1 à 12) | `TouristIndex` : lits et touristes potentiels cumulés sur toutes les communes du rayon, avec leur nom corse (Corse seulement, sinon 404) |
 | GET | `/api/geo/access` | `lat`, `lng` | `AccessPoint[]` : les 3 plus proches par type (parking, arrêt de bus, gare, toilettes, défibrillateur, fontaine, pharmacie, carburant), chacun dans son rayon (`ACCESS_RADIUS_M`) |
 | GET | `/api/geo/geocode` | `q` (3 à 200 caractères) | `GeocodeResult[]` : BAN si le score est d'au moins 0,7, sinon Nominatim, valable dans le monde entier |
-| GET | `/api/geo/weather` | `lat`, `lng`, `start`, `end` (YYYY-MM-DD) | `FairWeather` (`forecast` ≤ 15 j, sinon `climate`) |
+| GET | `/api/geo/weather` | `lat`, `lng`, `start`, `end` (YYYY-MM-DD) | `FairWeather` (`forecast` ≤ 15 j, sinon `climate`) ; chaque jour inclut `windGustMax` (km/h) et `humidityMin` (%) pour les alertes organisateur |
 
 Erreurs : `400 invalid_input` (zod), `502 upstream_unavailable` (API externe en panne).
+
+Instantané de démo (`apps/api/data/demo-snapshot.json`) : pour les données stables (`/poi`, `/access`, `/tourist-index`), il est servi **tout de suite** et rafraîchi en arrière-plan (Overpass peut mettre plus de 20 s). Pour la météo et l'agenda, il ne sert qu'en cas de panne.
 
 ## Ouverture à d'autres contextes
 

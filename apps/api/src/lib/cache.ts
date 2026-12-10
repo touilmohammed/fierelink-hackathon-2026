@@ -43,10 +43,30 @@ export function setFallbackSnapshot(snapshot: Record<string, unknown>) {
   fallback = snapshot;
 }
 
+const refreshing = new Set<string>();
+
+export interface CachedOptions {
+  /**
+   * Données stables (lieux, équipements) : sert l'instantané tout de suite s'il existe,
+   * et rafraîchit en arrière-plan. Overpass peut mettre plus de 20 s à répondre : la démo n'attend pas.
+   */
+  snapshotFirst?: boolean;
+}
+
 /** Renvoie la valeur en cache, sinon la calcule puis la stocke ; en cas d'échec, sert l'instantané s'il existe. */
-export async function cached<T>(cache: Cache, key: string, ttlSec: number, fn: () => Promise<T>): Promise<T> {
+export async function cached<T>(cache: Cache, key: string, ttlSec: number, fn: () => Promise<T>, opts: CachedOptions = {}): Promise<T> {
   const hit = await cache.get<T>(key);
   if (hit !== undefined) return hit;
+  if (opts.snapshotFirst && key in fallback) {
+    if (!refreshing.has(key)) {
+      refreshing.add(key);
+      fn()
+        .then((value) => cache.set(key, value, ttlSec))
+        .catch(() => console.warn(`[cache] rafraîchissement impossible pour ${key}, instantané conservé`))
+        .finally(() => refreshing.delete(key));
+    }
+    return fallback[key] as T;
+  }
   try {
     const value = await fn();
     await cache.set(key, value, ttlSec);

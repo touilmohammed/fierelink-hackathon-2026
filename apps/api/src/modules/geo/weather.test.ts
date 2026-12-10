@@ -23,7 +23,7 @@ describe("chooseWeatherMode", () => {
 
 describe("parseDaily", () => {
   it("aligne les tableaux Open-Meteo par jour", () => {
-    const days = parseDaily({ daily: { time: ["2026-12-13"], weather_code: [3], temperature_2m_max: [12.5], precipitation_probability_max: [40] } });
-    expect(days[0]).toEqual({ date: "2026-12-13", weatherCode: 3, tMax: 12.5, tMin: null, precipProbability: 40, precipMm: null });
+    const days = parseDaily({ daily: { time: ["2026-12-13"], weather_code: [3], temperature_2m_max: [12.5], precipitation_probability_max: [40], wind_gusts_10m_max: [62.3], relative_humidity_2m_min: [28] } });
+    expect(days[0]).toEqual({ date: "2026-12-13", weatherCode: 3, tMax: 12.5, tMin: null, precipProbability: 40, precipMm: null, windGustMax: 62.3, humidityMin: 28 });
   });
 });

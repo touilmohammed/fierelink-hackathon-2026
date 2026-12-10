@@ -5,7 +5,7 @@
  */
 import {
   BARNUM, ELECTRICITY, StandInputSchema, ZONE_TYPES, label,
-  type AccessPoint, type CategoryDef, type FairSite, type LatLng, type Lang, type PlanOverlay, type Stand, type StandInput, type Zone, type ZoneType,
+  type AccessPoint, type CategoryDef, type FairWeather, type FairSite, type LatLng, type Lang, type PlanOverlay, type Stand, type StandInput, type Zone, type ZoneType,
 } from "@fierelink/shared";
 import type L from "leaflet";
 import { useCallback, useEffect, useState } from "react";
@@ -15,7 +15,8 @@ import { ORG, ZONE_LABELS } from "../i18n";
 import { ZONE_COLORS, shortSlot, visitorUrl } from "../lib";
 import { QrCode } from "../components/QrCode";
 import { downloadText, exportFileName, standsCsv, compareSlots } from "../export";
-import { accessChecklist } from "../logistics";
+import { accessChecklist, type CheckItem } from "../logistics";
+import { weatherAlerts } from "../weatherAlerts";
 import { downscaleImage, type FairData, type useFairData } from "../store";
 
 type Store = ReturnType<typeof useFairData>;
@@ -30,6 +31,7 @@ type Flow =
   | { kind: "standMenu"; stand: Stand; confirmDelete?: boolean }
   | { kind: "zoneMenu"; zone: Zone; confirmDelete?: boolean };
 
+const LEVEL_ORDER: Record<CheckItem["level"], number> = { warn: 0, info: 1, ok: 2 };
 const ZONE_SIZES = [{ key: "small", radiusM: 6 }, { key: "medium", radiusM: 12 }, { key: "large", radiusM: 25 }] as const;
 const METERS = [3, 6, 9, 12];
 
@@ -40,11 +42,16 @@ interface Props {
   data: FairData;
   store: Store;
   /** Points d'accès et de sécurité recensés autour du site (OSM). */
-  access: AccessPoint[];
+  /** null tant que la recherche n'a pas abouti. */
+  access: AccessPoint[] | null;
+  accessFailed?: boolean;
+  /** Météo des dates de la foire (prévision ou repère de l'an dernier). */
+  weather?: FairWeather | null;
+  fairStart: string;
   lang: Lang;
 }
 
-export function Organizer({ site, categories, zoneTypes = ZONE_TYPES, data, store, access, lang }: Props) {
+export function Organizer({ site, categories, zoneTypes = ZONE_TYPES, data, store, access, accessFailed = false, weather, fairStart, lang }: Props) {
   const t = ORG[lang];
   const [flow, setFlow] = useState<Flow>({ kind: "idle" });
   const [toast, setToast] = useState<string | null>(null);
@@ -133,7 +140,8 @@ export function Organizer({ site, categories, zoneTypes = ZONE_TYPES, data, stor
 
   const elec = siteStands.filter((s) => s.electricity !== "none").length;
   const barnums = siteStands.filter((s) => s.barnum === "needed").length;
-  const checks = accessChecklist(access, siteZones, lang);
+  const checks = [...weatherAlerts(weather, site, fairStart, lang), ...accessChecklist(access, siteZones, lang, accessFailed ? "failed" : "loading")]
+    .sort((a, b) => LEVEL_ORDER[a.level] - LEVEL_ORDER[b.level]);
   const toCheck = checks.filter((c) => c.level === "warn").length;
   const meters = siteStands.reduce((sum, s) => sum + (s.linearMeters ?? 0), 0);
 

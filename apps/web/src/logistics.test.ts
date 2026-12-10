@@ -27,3 +27,11 @@ describe("accessChecklist", () => {
     expect(items.find((i) => i.id === "parking")?.level).toBe("ok");
   });
 });
+
+describe("accessChecklist pendant le chargement", () => {
+  it("n'affirme aucun manque d'équipement tant que la recherche n'a pas abouti", () => {
+    const items = accessChecklist(null, [], "fr");
+    expect(items.map((i) => i.id)).toEqual(["secours", "accueil", "pending"]);
+    expect(accessChecklist(null, [], "fr", "failed").at(-1)?.text).toContain("indisponibles");
+  });
+});
