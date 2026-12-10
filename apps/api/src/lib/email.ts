@@ -43,7 +43,8 @@ const COPY: Record<Lang, { greeting: string; intro: string; form: string; respon
   },
 };
 
-export function buildFormResponseUrl(formId: string, configuredUrl = process.env.PUBLIC_APP_URL): string | undefined {
+/** PUBLIC_APP_URL, sinon l'adresse publique fournie automatiquement par Render (RENDER_EXTERNAL_URL). */
+export function buildFormResponseUrl(formId: string, configuredUrl = process.env.PUBLIC_APP_URL || process.env.RENDER_EXTERNAL_URL): string | undefined {
   const base = configuredUrl?.trim() || (process.env.NODE_ENV === "production" ? "" : "http://localhost:5173");
   if (!base) return undefined;
 
