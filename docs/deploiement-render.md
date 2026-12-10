@@ -32,6 +32,8 @@ Les autres variables sont déjà réglées dans `render.yaml`. Vous n'avez rien 
 | `VITE_DEMO_ACCOUNTS=0` | Les identifiants de démo ne sont ni affichés ni présents dans le code du site. |
 | `TRUST_PROXY=1` | Cookie de session `Secure` et limite d'essais de connexion par visiteur derrière le HTTPS de Render. |
 
+**Facultatif : e-mails automatiques aux artisans.** Dans Render → Environment, ajoutez `GMAIL_USER` et `GMAIL_APP_PASSWORD` (mot de passe d'application Google, avec la validation en 2 étapes activée ; jamais le mot de passe habituel). Sans elles, l'admin envoie les invitations depuis sa propre messagerie (bouton prévu à cet effet). Les liens des e-mails pointent automatiquement vers l'adresse Render du site (ou vers `PUBLIC_APP_URL` si elle est définie).
+
 Cliquez sur **Apply**. La première construction prend 3 à 5 minutes.
 
 ## 3. Vérifier
