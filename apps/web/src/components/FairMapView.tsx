@@ -56,7 +56,12 @@ function FitSite({ site, stands }: { site: FairSite; stands: Stand[] }) {
 }
 
 function ClickToPlace({ onMapClick }: { onMapClick?: (p: LatLng) => void }) {
-  useMapEvents({ click: (e) => onMapClick?.({ lat: e.latlng.lat, lng: e.latlng.lng }) });
+  const map = useMapEvents({ click: (e) => onMapClick?.({ lat: e.latlng.lat, lng: e.latlng.lng }) });
+  // react-leaflet n'applique className qu'à la création : on pose la classe nous-mêmes.
+  // Elle rend stands et zones « transparents » au toucher pendant le placement (voir styles.css).
+  useEffect(() => {
+    map.getContainer().classList.toggle("placing", !!onMapClick);
+  }, [map, onMapClick]);
   return null;
 }
 
@@ -94,7 +99,7 @@ export function FairMapView(props: Props) {
   const placing = !!props.onMapClick;
 
   return (
-    <MapContainer center={[site.lat, site.lng]} zoom={site.zoom} className={`map${placing ? " placing" : ""}`} zoomControl={false}>
+    <MapContainer center={[site.lat, site.lng]} zoom={site.zoom} className="map" zoomControl={false}>
       <TileLayer
         url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">contributeurs OpenStreetMap</a>'

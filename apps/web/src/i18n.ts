@@ -2,7 +2,7 @@
  * Textes de l'interface carte (M3). Provisoire : à fusionner dans l'i18n globale du bloc D.
  * Les textes corses (co) sont à faire relire par un locuteur avant la démo.
  */
-import type { Lang, PoiCategory, ZoneType } from "@fierelink/shared";
+import type { AccessKind, Lang, PoiCategory, ZoneType } from "@fierelink/shared";
 
 const fr = {
   plan: "Plan", around: "Autour", weather: "Météo", all: "Tout",
@@ -11,7 +11,7 @@ const fr = {
   loading: "Chargement…", unavailable: "Informations indisponibles pour le moment.",
   forecast: "Prévisions", climate: "Pas encore de prévision : voici le temps aux mêmes dates l'an dernier.",
   close: "Fermer", partner: "Partenaire", showOnMap: "Voir sur la carte", nearby: "Bonnes adresses autour de la foire",
-  stands: "stands", rules: "Bon à savoir", measured: "relevé",
+  stands: "stands", rules: "Bon à savoir", measured: "relevé", gettingThere: "Venir à la foire", plannedParking: "Parking de la foire",
 };
 type Dict = typeof fr;
 
@@ -22,7 +22,7 @@ const en: Dict = {
   loading: "Loading…", unavailable: "Information unavailable right now.",
   forecast: "Forecast", climate: "No forecast yet: here is the weather on the same dates last year.",
   close: "Close", partner: "Partner", showOnMap: "Show on map", nearby: "Good places around the fair",
-  stands: "stands", rules: "Good to know", measured: "recorded",
+  stands: "stands", rules: "Good to know", measured: "recorded", gettingThere: "Getting to the fair", plannedParking: "Fair car park",
 };
 
 const co: Dict = {
@@ -32,7 +32,7 @@ const co: Dict = {
   loading: "Caricamentu…", unavailable: "Infurmazioni micca dispunibule per avà.",
   forecast: "Privisioni", climate: "Ancu nisuna privisione : eccu u tempu à e listesse date l'annu scorsu.",
   close: "Chjode", partner: "Partenariu", showOnMap: "Vede nant'à a carta", nearby: "Bone indirizze intornu à a fiera",
-  stands: "banchi", rules: "Bonu à sapè", measured: "rilevatu",
+  stands: "banchi", rules: "Bonu à sapè", measured: "rilevatu", gettingThere: "Vene à a fiera", plannedParking: "Parcheghju di a fiera",
 };
 
 export const STRINGS: Record<Lang, Dict> = { fr, en, co };
@@ -43,6 +43,17 @@ export const POI_LABELS: Record<PoiCategory, Record<Lang, string>> = {
   activite: { fr: "À voir, à faire", en: "Things to do", co: "Da vede, da fà" },
   producteur: { fr: "Producteurs", en: "Producers", co: "Pruduttori" },
   service: { fr: "Services", en: "Services", co: "Servizii" },
+};
+
+export const ACCESS_LABELS: Record<AccessKind, Record<Lang, string>> = {
+  parking: { fr: "Parking", en: "Car park", co: "Parcheghju" },
+  bus_stop: { fr: "Arrêt de bus", en: "Bus stop", co: "Fermata di bus" },
+  train_station: { fr: "Gare", en: "Train station", co: "Gara" },
+  toilets: { fr: "Toilettes", en: "Toilets", co: "Toilette" },
+  defibrillator: { fr: "Défibrillateur", en: "Defibrillator", co: "Defibrillatore" },
+  drinking_water: { fr: "Fontaine", en: "Drinking water", co: "Funtana" },
+  pharmacy: { fr: "Pharmacie", en: "Pharmacy", co: "Farmacia" },
+  fuel: { fr: "Carburant", en: "Fuel", co: "Carburante" },
 };
 
 export const ZONE_LABELS: Record<ZoneType, Record<Lang, string>> = {
@@ -73,6 +84,7 @@ const orgFr = {
   sumStands: "stands", sumElec: "avec électricité", sumBarnum: "barnums à prêter", sumMeters: "m linéaires",
   resetDemo: "Réinitialiser la démo", storageFull: "Mémoire pleine : la photo ne sera pas gardée après fermeture.",
   required: "Indiquez un nom.", zoneLabel: "Nom de la zone (facultatif)", dragHint: "Astuce : faites glisser un stand pour le déplacer.",
+  checkTitle: "Accès et sécurité", toCheck: "à vérifier", add: "Ajouter",
 };
 type OrgDict = typeof orgFr;
 
@@ -91,6 +103,7 @@ const orgEn: OrgDict = {
   sumStands: "stalls", sumElec: "with electricity", sumBarnum: "gazebos to lend", sumMeters: "m frontage",
   resetDemo: "Reset demo", storageFull: "Storage full: the photo will not be kept after closing.",
   required: "Please enter a name.", zoneLabel: "Area name (optional)", dragHint: "Tip: drag a stall to move it.",
+  checkTitle: "Access & safety", toCheck: "to check", add: "Add",
 };
 
 const orgCo: OrgDict = {
@@ -108,6 +121,7 @@ const orgCo: OrgDict = {
   sumStands: "banchi", sumElec: "cù elettricità", sumBarnum: "tende da prestà", sumMeters: "m lineari",
   resetDemo: "Rimette a dimustrazione", storageFull: "Memoria piena : a foto ùn serà micca guardata.",
   required: "Indicate un nome.", zoneLabel: "Nome di a zona (facultativu)", dragHint: "Cunsigliu : fate sculiscià un bancu per movelu.",
+  checkTitle: "Accessu è sicurità", toCheck: "da verificà", add: "Aghjunghje",
 };
 
 export const ORG: Record<Lang, OrgDict> = { fr: orgFr, en: orgEn, co: orgCo };

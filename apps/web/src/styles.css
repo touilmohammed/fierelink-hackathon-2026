@@ -70,6 +70,9 @@ button { font: inherit; cursor: pointer; }
 /* ---------- Mode organisateur (mode simplifié) ---------- */
 .org-toggle { min-height: 44px; padding: 0 0.7rem; border-radius: 10px; border: 2px solid #fff; background: var(--ocre); color: #fff; font-weight: 700; white-space: nowrap; }
 .map.placing { cursor: crosshair; }
+/* Pendant « toucher la carte », stands et zones ne doivent pas intercepter le toucher
+   (react-leaflet n'applique pas le changement d'option "interactive" après création). */
+.map.placing .leaflet-marker-icon, .map.placing path.leaflet-interactive { pointer-events: none; }
 .stand-pin.ghost { opacity: 0.85; outline: 3px dashed var(--ink); }
 .corner-handle { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; background: var(--blue); color: #fff; font-size: 22px; font-weight: 800; border: 3px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,.5); }
 .plan-photo { position: absolute; left: 0; top: 0; transform-origin: 0 0; pointer-events: none; max-width: none; }
@@ -101,3 +104,12 @@ button { font: inherit; cursor: pointer; }
 .slider input { flex: 1; height: 32px; }
 .toast { position: absolute; top: 0.8rem; left: 50%; transform: translateX(-50%); z-index: 1100; background: var(--ink); color: #fff; padding: 0.7rem 1.2rem; border-radius: 24px; font-weight: 700; }
 .remove-photo { position: absolute; bottom: 1rem; left: 50%; transform: translateX(-50%); z-index: 1000; min-height: 48px; padding: 0 1rem; border-radius: 12px; border: 2px solid #b3261e; background: #fff; color: #b3261e; font-weight: 700; }
+
+/* ---------- Accès et sécurité ---------- */
+.row-card { flex-direction: row; align-items: center; justify-content: space-between; }
+.checks-toggle { width: 100%; min-height: 48px; margin: 0.2rem 0 0.4rem; border-radius: 12px; border: 2px solid var(--green); background: #f1f5ec; color: var(--green); font-weight: 700; text-align: left; padding: 0 0.8rem; }
+.checks-toggle.warn { border-color: #b26a00; background: #fff4e0; color: #7a4800; }
+.checks { list-style: none; margin: 0 0 0.5rem; padding: 0; display: flex; flex-direction: column; gap: 0.35rem; }
+.checks li { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.5rem 0.6rem; border-radius: 10px; background: #f7f4ee; font-size: 0.95rem; }
+.checks li.warn { background: #fff4e0; }
+.small-btn { flex-shrink: 0; min-height: 44px; padding: 0 0.7rem; border-radius: 10px; border: none; background: var(--green); color: #fff; font-weight: 700; }

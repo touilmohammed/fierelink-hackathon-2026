@@ -5,7 +5,7 @@
  */
 import {
   BARNUM, ELECTRICITY, StandInputSchema, ZONE_TYPES, label,
-  type CategoryDef, type FairSite, type LatLng, type Lang, type PlanOverlay, type Stand, type StandInput, type Zone, type ZoneType,
+  type AccessPoint, type CategoryDef, type FairSite, type LatLng, type Lang, type PlanOverlay, type Stand, type StandInput, type Zone, type ZoneType,
 } from "@fierelink/shared";
 import type L from "leaflet";
 import { useCallback, useEffect, useState } from "react";
@@ -13,6 +13,7 @@ import { FairMapView } from "../components/FairMapView";
 import { initialCorners, type Corners } from "../components/RotatedImage";
 import { ORG, ZONE_LABELS } from "../i18n";
 import { ZONE_COLORS, shortSlot } from "../lib";
+import { accessChecklist } from "../logistics";
 import { downscaleImage, type FairData, type useFairData } from "../store";
 
 type Store = ReturnType<typeof useFairData>;
@@ -36,16 +37,19 @@ interface Props {
   zoneTypes?: readonly ZoneType[];
   data: FairData;
   store: Store;
+  /** Points d'accès et de sécurité recensés autour du site (OSM). */
+  access: AccessPoint[];
   lang: Lang;
 }
 
-export function Organizer({ site, categories, zoneTypes = ZONE_TYPES, data, store, lang }: Props) {
+export function Organizer({ site, categories, zoneTypes = ZONE_TYPES, data, store, access, lang }: Props) {
   const t = ORG[lang];
   const [flow, setFlow] = useState<Flow>({ kind: "idle" });
   const [toast, setToast] = useState<string | null>(null);
   const [map, setMap] = useState<L.Map | null>(null);
   const [showMore, setShowMore] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [showChecks, setShowChecks] = useState(false);
   const onMapReady = useCallback((m: L.Map) => setMap(m), []);
 
   const siteStands = data.stands.filter((s) => s.siteId === site.id);
@@ -126,6 +130,8 @@ export function Organizer({ site, categories, zoneTypes = ZONE_TYPES, data, stor
 
   const elec = siteStands.filter((s) => s.electricity !== "none").length;
   const barnums = siteStands.filter((s) => s.barnum === "needed").length;
+  const checks = accessChecklist(access, siteZones, lang);
+  const toCheck = checks.filter((c) => c.level === "warn").length;
   const meters = siteStands.reduce((sum, s) => sum + (s.linearMeters ?? 0), 0);
 
   const big = (onClick: () => void, text: string, cls = "") => <button className={`big-btn ${cls}`} onClick={onClick}>{text}</button>;
@@ -206,6 +212,23 @@ export function Organizer({ site, categories, zoneTypes = ZONE_TYPES, data, stor
               <p className="summary">
                 <strong>{siteStands.length}</strong> {t.sumStands} · <strong>{elec}</strong> {t.sumElec} · <strong>{barnums}</strong> {t.sumBarnum} · <strong>{meters}</strong> {t.sumMeters}
               </p>
+              <button className={`checks-toggle${toCheck ? " warn" : ""}`} onClick={() => setShowChecks((v) => !v)}>
+                🛡️ {t.checkTitle}{toCheck > 0 ? ` · ${toCheck} ${t.toCheck}` : " ✓"} {showChecks ? "▲" : "▼"}
+              </button>
+              {showChecks && (
+                <ul className="checks">
+                  {checks.map((c) => (
+                    <li key={c.id} className={c.level}>
+                      <span>{c.level === "warn" ? "⚠️" : c.level === "ok" ? "✅" : "ℹ️"} {c.text}</span>
+                      {c.action && (
+                        <button className="small-btn" onClick={() => setFlow({ kind: "zone", step: "place", draft: { type: c.action } })}>
+                          ➕ {t.add}
+                        </button>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              )}
               <div className="row">
                 {big(() => setFlow({ kind: "stand", step: "category", draft: {} }), `➕ ${t.addStand}`)}
                 {big(() => setFlow({ kind: "zone", step: "type", draft: {} }), `➕ ${t.addZone}`, "secondary")}

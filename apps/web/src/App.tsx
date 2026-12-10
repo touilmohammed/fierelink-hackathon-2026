@@ -46,6 +46,7 @@ export function App() {
   const stands = category ? siteStands.filter((s) => s.category === category) : siteStands;
 
   const pois = useAsync(() => api.poi(site.lat, site.lng, POI_RADIUS_M), `poi:${siteId}`);
+  const access = useAsync(() => api.access(site.lat, site.lng), `access:${siteId}`);
   const weather = useAsync(() => api.weather(site.lat, site.lng, fair.startDate, fair.endDate), `weather:${siteId}`);
 
   const switchSite = (id: string) => { setSiteId(id); setCategory(null); setSelected(null); };
@@ -126,11 +127,16 @@ export function App() {
             zoneTypes={getTemplate(fair.templateId)?.zoneTypes}
             data={data}
             store={store}
+            access={access.data ?? []}
             lang={lang}
           />
         )}
         {tab === "around" && (
-          <NearbyList pois={pois.data ?? []} center={site} lang={lang} loading={pois.loading} failed={!!pois.error} />
+          <NearbyList
+            pois={pois.data ?? []}
+            access={access.data ?? []}
+            parkingZones={data.zones.filter((z) => z.siteId === siteId && z.type === "parking")}
+            center={site} lang={lang} loading={pois.loading} failed={!!pois.error} />
         )}
         {tab === "weather" && (
           <WeatherCard weather={weather.data} startDate={fair.startDate} lang={lang} loading={weather.loading} failed={!!weather.error} rules={fair.rules} />

@@ -32,13 +32,14 @@ Puis ouvrir http://localhost:5173.
    Le résumé se met à jour.
 4. Toucher un stand pour le **Modifier**, le **Déplacer** ou le **Supprimer** (avec confirmation). On peut aussi le faire glisser.
 5. **Ajouter une zone** : choisir le type (parking, secours…), toucher la carte, puis choisir la taille.
+6. **Accès et sécurité** : sur le site de Padula, la liste affiche « 3 à vérifier » (pas de poste de secours, pas de défibrillateur recensé à moins de 6 km, pas de toilettes). Toucher **Ajouter** à côté de « poste de secours », placer la zone : le compteur passe à 2. Les données viennent d'OSM (route `/api/geo/access`).
 
 Pour montrer la mise à jour en direct, garder un second onglet ouvert sur `/#plan` : il se met à jour à chaque modification. En production, ce rôle sera tenu par Supabase Realtime.
 
 ## Scénario C : le visiteur prépare sa venue
 
 1. Basculer entre les sites **Vezzani** et **Forêt de Padula**, filtrer par catégorie, toucher un stand pour voir sa fiche (démonstrations).
-2. **Autour** : hébergements, restauration et activités à proximité (OSM et data.corsica), avec les boutons Appeler et Itinéraire.
+2. **Autour** : la section « Venir à la foire » (parkings prévus, gares, carburant, pharmacies), puis hébergements, restauration et activités à proximité (OSM et data.corsica), avec les boutons Appeler et Itinéraire.
 3. **Météo** : prévision, ou relevé des mêmes dates l'an dernier si la foire est à plus de 16 jours. Puis les règles pratiques.
 4. **Hors ligne** : consulter une fois, passer en mode avion, recharger. Le plan, les adresses et la météo restent consultables, avec un bandeau qui signale l'absence de réseau.
 

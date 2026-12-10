@@ -12,6 +12,7 @@ import { cached, type Cache } from "../../lib/cache";
 import { isInCorsica } from "../../lib/geo";
 import type { Poi } from "@fierelink/shared";
 import { fetchClassifiedLodging, fetchNearbyEvents, fetchTouristIndex } from "./datacorsica";
+import { fetchAccess } from "./access";
 import { dedupePois, sortByDistance } from "./dedupe";
 import { geocode } from "./geocode";
 import { fetchOsmPois } from "./osm";
@@ -72,6 +73,11 @@ export function geoRouter(cache: Cache): Router {
     if (!isInCorsica(q)) return void res.status(404).json({ error: "region_not_supported" });
     const key = `tourist:${round(q.lat)},${round(q.lng)}:${q.radius}:${q.month}`;
     res.json(await cached(cache, key, 7 * 24 * 3600, () => fetchTouristIndex(q, q.radius, q.month)));
+  });
+
+  r.get("/access", async (req, res) => {
+    const q = z.object(coords).parse(req.query);
+    res.json(await cached(cache, `access:${round(q.lat)},${round(q.lng)}`, 24 * 3600, () => fetchAccess(q.lat, q.lng)));
   });
 
   r.get("/geocode", async (req, res) => {

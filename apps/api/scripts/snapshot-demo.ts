@@ -3,7 +3,7 @@
  * avec exactement les mêmes clés de cache que l'API (on passe par les vraies routes).
  * Usage : npm run snapshot:demo -w @fierelink/api   (à relancer la veille de la démo)
  */
-import { writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import type { AddressInfo } from "node:net";
 import seed from "../../../supabase/seed/demo-festa-legnu.json";
 import { createApp } from "../src/app";
@@ -20,14 +20,20 @@ const urls = seed.sites.flatMap((s) => [
   `${base}/weather?lat=${s.lat}&lng=${s.lng}&start=${seed.fair.startDate}&end=${seed.fair.endDate}`,
   `${base}/tourist-index?lat=${s.lat}&lng=${s.lng}&month=${month}`,
   `${base}/events?lat=${s.lat}&lng=${s.lng}`,
+  `${base}/access?lat=${s.lat}&lng=${s.lng}`,
 ]);
 
 let failures = 0;
 for (const url of urls) {
-  const res = await fetch(url);
-  const ok = res.ok ? "OK " : "KO ";
+  let res = await fetch(url);
+  // Overpass est souvent saturé : quelques relances espacées avant d'abandonner.
+  for (let attempt = 1; attempt <= 3 && !res.ok; attempt++) {
+    console.log(`… ${res.status} ${url.replace(base, "")}, nouvelle tentative ${attempt}`);
+    await new Promise((r) => setTimeout(r, 4000 * attempt));
+    res = await fetch(url);
+  }
   if (!res.ok) failures++;
-  console.log(ok, res.status, url.replace(base, ""));
+  console.log(res.ok ? "OK " : "KO ", res.status, url.replace(base, ""));
 }
 
 // /poi répond 200 même si Overpass est tombé (data.corsica seul) : on relance jusqu'à avoir OSM.
@@ -43,7 +49,12 @@ for (const s of seed.sites) {
 }
 server.close();
 
-const entries = cache.entries();
+// Fusion avec l'instantané existant : une API en panne pendant l'enregistrement
+// ne doit jamais effacer une réponse valide enregistrée précédemment.
 const out = new URL("../data/demo-snapshot.json", import.meta.url);
-writeFileSync(out, JSON.stringify(entries));
-console.log(`${Object.keys(entries).length} réponses enregistrées dans data/demo-snapshot.json (${failures} échec(s))`);
+const previous = existsSync(out) ? (JSON.parse(readFileSync(out, "utf-8")) as Record<string, unknown>) : {};
+const fresh = cache.entries();
+const kept = Object.keys(previous).filter((k) => !(k in fresh));
+writeFileSync(out, JSON.stringify({ ...previous, ...fresh }));
+console.log(`${Object.keys(fresh).length} réponses mises à jour, ${kept.length} conservées de l'instantané précédent (${failures} échec(s))`);
+if (kept.length) console.log("  conservées :", kept.join(", "));

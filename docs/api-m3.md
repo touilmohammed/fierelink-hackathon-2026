@@ -9,6 +9,7 @@ Responsable : personne C. Types partagés dans `packages/shared/src/geo.ts`.
 | GET | `/api/geo/poi` | `lat`, `lng` (partout ; data.corsica seulement en Corse), `radius` (500 à 20000 m, défaut 8000) | `Poi[]` OSM et data.corsica dédupliqués, triés par distance. Une source en panne n'empêche pas les autres de répondre. |
 | GET | `/api/geo/events` | `lat`, `lng`, `radius` (défaut 15 km), `from` (défaut aujourd'hui) | `LocalEvent[]` (OpenAgenda via data.corsica) |
 | GET | `/api/geo/tourist-index` | `lat`, `lng`, `radius` (défaut 15 km), `month` (1 à 12) | `TouristIndex` : lits et touristes potentiels cumulés sur toutes les communes du rayon, avec leur nom corse (Corse seulement, sinon 404) |
+| GET | `/api/geo/access` | `lat`, `lng` | `AccessPoint[]` : les 3 plus proches par type (parking, arrêt de bus, gare, toilettes, défibrillateur, fontaine, pharmacie, carburant), chacun dans son rayon (`ACCESS_RADIUS_M`) |
 | GET | `/api/geo/geocode` | `q` (3 à 200 caractères) | `GeocodeResult[]` : BAN si le score est d'au moins 0,7, sinon Nominatim, valable dans le monde entier |
 | GET | `/api/geo/weather` | `lat`, `lng`, `start`, `end` (YYYY-MM-DD) | `FairWeather` (`forecast` ≤ 15 j, sinon `climate`) |
 

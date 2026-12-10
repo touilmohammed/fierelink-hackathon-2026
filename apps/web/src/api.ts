@@ -1,5 +1,5 @@
 /** Appels à l'API FiereLink (module géo). En dev, /api est proxifié vers apps/api. */
-import type { FairWeather, Poi } from "@fierelink/shared";
+import type { AccessPoint, FairWeather, Poi } from "@fierelink/shared";
 
 async function get<T>(path: string, params: Record<string, string | number>): Promise<T> {
   const qs = new URLSearchParams(Object.entries(params).map(([k, v]) => [k, String(v)]));
@@ -10,5 +10,6 @@ async function get<T>(path: string, params: Record<string, string | number>): Pr
 
 export const api = {
   poi: (lat: number, lng: number, radius: number) => get<Poi[]>("poi", { lat, lng, radius }),
+  access: (lat: number, lng: number) => get<AccessPoint[]>("access", { lat, lng }),
   weather: (lat: number, lng: number, start: string, end: string) => get<FairWeather>("weather", { lat, lng, start, end }),
 };
