@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { useEffect, useState } from "react";
 import { Icon } from "../components/Icon";
 import { AppearanceControls } from "../components/AppearanceControls";
+import { Dialog } from "../components/Dialog";
 import { ORG } from "../i18n";
 import { PRO } from "../pro/i18n";
 import { UI } from "../uiI18n";
@@ -31,6 +32,7 @@ export function OrganizerLayout({ lang, onLang, section, onSection, fairName, si
   const d = UI[lang];
   const s = SHELL[lang];
   const [alertsOpen, setAlertsOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   // Barre d'onglets du bas (téléphone) : l'onglet actif reste visible même quand la barre défile.
   useEffect(() => {
     document.querySelector(".side-nav button.on")?.scrollIntoView({ block: "nearest", inline: "nearest" });
@@ -46,10 +48,12 @@ export function OrganizerLayout({ lang, onLang, section, onSection, fairName, si
     communicate: [COMM[lang].nav, COMM[lang].navShort],
     artisans: [PRO[lang].navArtisans, PRO[lang].navArtisans],
   };
-  function link(key: OrganizerSection) {
+  const pick = (key: OrganizerSection) => { setMenuOpen(false); onSection(key); };
+  const fairSections = ["program", "map", "staffing", "planning", "team", "communicate", "artisans"] as const;
+  function link(key: OrganizerSection, onPick: (key: OrganizerSection) => void = onSection) {
     return (
-      <button key={key} className={section === key ? "on" : ""} aria-current={section === key ? "page" : undefined}
-        onClick={() => onSection(key)}>
+      <button key={key} type="button" className={section === key ? "on" : ""} aria-current={section === key ? "page" : undefined}
+        onClick={() => onPick(key)}>
         <span className="nav-icon">{key !== "communicate" && <Icon name={key} />}</span>
         <span className="nav-label">{labels[key][0]}</span>
         <span className="nav-short">{labels[key][1]}</span>
@@ -73,12 +77,14 @@ export function OrganizerLayout({ lang, onLang, section, onSection, fairName, si
           {link("dashboard")}
           {link("fairs")}
           <div className="side-nav-heading">{d.fairGroup}</div>
-          {(["program", "map", "staffing", "planning", "team", "communicate", "artisans"] as const).map(link)}
+          {fairSections.map((key) => link(key))}
         </nav>
       </aside>
 
       <div className="org-main" id="organizer-content">
         <header className="org-top">
+          {/* Sous 900 px, la barre latérale laisse la place à ce bouton : il ouvre le menu plein écran. */}
+          <button type="button" className="org-menu-btn" aria-haspopup="dialog" aria-expanded={menuOpen} onClick={() => setMenuOpen(true)}>{s.menu}</button>
           <div className="org-top-title">
             <h1>{labels[section][0]}</h1>
             {section !== "dashboard" && <p className="muted small">{fairName}</p>}
@@ -101,6 +107,19 @@ export function OrganizerLayout({ lang, onLang, section, onSection, fairName, si
         </header>
         {children}
       </div>
+      {menuOpen && (
+        <Dialog title={s.menuTitle} className="org-menu" onClose={() => setMenuOpen(false)}
+          actions={(close) => <button type="button" className="text-link no-arrow" onClick={close}>{s.closeMenu}</button>}>
+          {/* Choisir une entrée ferme le menu ; le focus revient au bouton « Menu ». */}
+          <nav className="org-menu-nav" aria-label={s.control}>
+            <h3>{d.general}</h3>
+            {link("dashboard", pick)}
+            {link("fairs", pick)}
+            <h3>{d.fairGroup}</h3>
+            {fairSections.map((key) => link(key, pick))}
+          </nav>
+        </Dialog>
+      )}
       {alertsOpen && <AlertDialog alerts={alerts} siteName={siteName} lang={lang} onClose={() => setAlertsOpen(false)}
         onOpenSection={(target) => { setAlertsOpen(false); onSection(target); }} />}
     </div>

@@ -2,7 +2,7 @@
 import type { Lang } from "@fierelink/shared";
 
 const fr = {
-  proTitle: "Espace professionnel",
+  proTitle: "Espace professionnel", orgLink: "Organisateur", orgLinkLabel: "Espace organisateur : se connecter",
   proIntro: "Utilisez l’adresse e-mail associée à votre compte.",
   loginHeading: "Connexion",
   signupHeading: "Inscription artisan",
@@ -60,7 +60,7 @@ const fr = {
 type ProDict = typeof fr;
 
 const en: ProDict = {
-  proTitle: "Professional area",
+  proTitle: "Professional area", orgLink: "Organisers", orgLinkLabel: "Organiser area: sign in",
   proIntro: "Use the email address associated with your account.",
   loginHeading: "Sign in",
   signupHeading: "Craftsperson registration",
@@ -117,7 +117,7 @@ const en: ProDict = {
 };
 
 const co: ProDict = {
-  proTitle: "Spaziu prufessiunale",
+  proTitle: "Spaziu prufessiunale", orgLink: "Urganizatori", orgLinkLabel: "Spaziu urganizatore : cunnettesi",
   proIntro: "Aduprate l’indirizzu e-mail ligatu à u vostru contu.",
   loginHeading: "Cunnessione",
   signupHeading: "Iscrizzione artigianu",
@@ -174,7 +174,7 @@ const co: ProDict = {
 };
 
 const it: ProDict = {
-  proTitle: "Area professionisti",
+  proTitle: "Area professionisti", orgLink: "Organizzatori", orgLinkLabel: "Area organizzatori: accedi",
   proIntro: "Usa l’indirizzo e-mail associato al tuo account.",
   loginHeading: "Accesso",
   signupHeading: "Registrazione artigiano",

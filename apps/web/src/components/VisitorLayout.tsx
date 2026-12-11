@@ -61,6 +61,8 @@ export function VisitorLayout({ lang, onLang, fair, tab, onTab, onJoin, hasSaved
           <button type="button" className="join-cta" onClick={onJoin}>{hasSavedRegistration ? t.myPass : t.volunteerCta}</button>
         </div>
         <div className="header-tools">
+          {/* Téléphone et tablette : l'accès organisateur reste visible dans l'en-tête (le bouton « Espace professionnel » y est masqué). */}
+          <button type="button" className="text-link org-link" onClick={() => onTab("organize")} aria-label={PRO[lang].orgLinkLabel}>{PRO[lang].orgLink}</button>
           <label className="lang-select">
             <span className="visually-hidden">{d.language}</span>
             <Icon name="globe" />
