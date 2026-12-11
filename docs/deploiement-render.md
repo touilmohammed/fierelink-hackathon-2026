@@ -5,7 +5,7 @@ Ce guide met FiereLink en ligne sur Render. Un seul service sert l'application (
 > ⚠️ Une fois en ligne, le site est **public**. Décidez-le en équipe, et créez un vrai compte admin (étape 2) : les comptes de démo sont désactivés en production.
 
 ## Avant de commencer
-- Supabase est prêt : migration exécutée, `/health` en local répond `"storage":"supabase"` (voir le README, section « Base de données Supabase »).
+- Appliquez les deux [migrations Supabase du README](../README.md#base-de-données-supabase-optionnelle), y compris `20261211180000_app_fairs.sql` pour **Mes foires**. En local, vérifiez que `/health` affiche `"storage":"supabase"` et que `/api/fairs` répond avec le statut 200.
 - Le code à mettre en ligne est sur la branche **`main`** : Render déploie `main`, puis le redéploie à chaque push sur `main`. Pour tester avant la fusion, remplacez `branch: main` par `branch: dev` dans `render.yaml`.
 
 ## 1. Créer le service à partir du dépôt
@@ -53,10 +53,10 @@ Les autres variables sont déjà réglées dans `render.yaml`. Vous n'avez rien 
 
 Sans configuration Gmail OAuth complète, l’organisateur peut envoyer les invitations depuis sa propre messagerie. Le formulaire reste disponible dans l’espace artisan.
 
-Sur un service existant, choisissez **Save, rebuild, and deploy** pour appliquer les variables et déployer le code Gmail API de la branche `main`. Vérifiez dans **Events** que le déploiement est en ligne et que son commit inclut la migration OAuth (`a65efa6`). [Options de sauvegarde Render](https://render.com/docs/configure-environment-variables#setting-environment-variables)
+Sur un service existant, choisissez **Save, rebuild, and deploy** pour appliquer les variables et déployer la version de `main`. Vérifiez dans **Events** que le déploiement est en ligne et que le commit correspond à la version à publier. [Options de sauvegarde Render](https://render.com/docs/configure-environment-variables#setting-environment-variables)
 
 ## 3. Vérifier
-1. Ouvrez `https://<votre-service>.onrender.com/health`. Vous devez lire `{"ok":true,"storage":"supabase"}`.
+1. Ouvrez `https://<votre-service>.onrender.com/health` pour vérifier que l'API utilise Supabase. Ouvrez ensuite `/api/fairs` sur la même adresse pour vérifier que la table `app_fairs` est accessible.
 2. Ouvrez l'adresse principale, cliquez sur **Espace pro** et connectez-vous avec `ADMIN_EMAIL` / `ADMIN_PASSWORD`.
 3. Créez un formulaire destiné à un artisan actif et vérifiez qu'il reçoit le courriel avec un lien vers l'application.
 4. Ajoutez un stand, puis ouvrez le site sur un téléphone : le stand y figure.
@@ -86,7 +86,8 @@ Pour un échec d’envoi, ouvrez **Logs** sur le service Render et filtrez sur `
 | `gmail_send_failed_403` | Vérifiez que Gmail API est activée dans le projet du client OAuth et que le compte expéditeur a autorisé le scope `gmail.send`. [Autorisations Gmail API](https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.messages/send#authorization-scopes) |
 | `GET /api/fairs/festa/plan` renvoie `404` avec `no_plan` | Aucun plan personnalisé de la Festa n’a été enregistré. L’application affiche le plan de départ. |
 | `/health` affiche `"storage":"memory"` | `SUPABASE_URL` ou `SUPABASE_SERVICE_ROLE_KEY` manquante dans Render → Environment |
-| Log Render « permission denied for table » | Les droits `grant … to service_role` de la migration n'ont pas été exécutés dans Supabase |
+| Erreur sur `/api/fairs` ou sur la table `app_fairs` dans les logs | Vérifiez que `20261211180000_app_fairs.sql` a été exécutée dans le projet Supabase utilisé par Render |
+| Log Render « permission denied for table » | Vérifiez les droits `grant … to service_role` définis dans les migrations Supabase |
 | Log « SEED_DEMO=0 sans ADMIN_EMAIL / ADMIN_PASSWORD » | Il manque l'une des deux variables : aucun admin n'a été créé |
 | « Ce compte est suspendu » avec `admin@fierelink.demo` | Compte de démo, suspendu en production : mettre un autre `ADMIN_EMAIL` et un nouveau `ADMIN_PASSWORD`, puis « Save, rebuild and deploy » |
 | Impossible de se connecter alors que le mot de passe est bon | Trop d'essais : 10 par 10 minutes. Attendre, ou vérifier l'e-mail (en minuscules) |

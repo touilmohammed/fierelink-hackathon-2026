@@ -13,12 +13,12 @@ Puis ouvrir http://localhost:5173.
 
 | Lien | Écran |
 |---|---|
-| `/#plan` | Vue visiteur regroupée sur ordinateur (plan, programme, météo); plan seul sur téléphone |
-| `/#meteo` | Météo seule sur téléphone; section de la vue regroupée sur ordinateur |
-| `/#programme` | Programme seul sur téléphone; section de la vue regroupée sur ordinateur (`?now=2027-07-10T11:00` fixe l'heure pour la démo) |
+| `/#plan` | Plan des stands et recherche |
+| `/#meteo` | Onglet Infos avec météo et consignes |
+| `/#programme` | Programme (`?now=2027-07-10T11:00` fixe l'heure pour la démo) |
 | `/#pro` | Espace pro : connexion admin ou artisan, création de compte artisan |
 | `/#organiser` | Centre de contrôle organisateur (admin connecté) : tableau de bord |
-| `/#organiser/carte` · `/#organiser/foires` · `/#organiser/equipe` | Sections Carte, La foire, Équipe |
+| `/#organiser/carte` · `/#organiser/foires` · `/#organiser/equipe` | Sections Zones et stands, Mes foires, Équipe et communication |
 | `/join/festa-legnu-demo` | Inscription bénévole |
 | `/?site=<id>#plan` | Plan d'un site précis (lien du QR code) |
 
@@ -39,7 +39,7 @@ Pour montrer le hors ligne sur un vrai téléphone, il faut une adresse **HTTPS*
 
 ## Scénario A : l'organisatrice prépare le plan (mode simplifié)
 
-1. Cliquer sur **🔐 Espace pro**, puis se connecter avec `admin@fierelink.demo` / `FiereLink2027` (compte de démonstration). Le **centre de contrôle** affiche la Festa di u Legnu, son compte à rebours, le nombre de stands, les rendez-vous, les inscriptions bénévoles, les places pourvues et les alertes. La barre latérale sur ordinateur et les onglets sur téléphone donnent accès aux sections. Dans **Carte**, le résumé affiche les stands, l'électricité, les barnums à prêter et les mètres linéaires.
+1. Ouvrir **Espace pro**, depuis l'en-tête sur ordinateur ou l'onglet public **Plus** sur téléphone, puis se connecter avec `admin@fierelink.demo` / `FiereLink2027` (compte de démonstration). Le **centre de contrôle** affiche la Festa di u Legnu, son compte à rebours, le nombre de stands, les rendez-vous, les inscriptions bénévoles, les places pourvues et les alertes. Sur téléphone, le logo FiereLink ouvre le menu complet. Dans **Zones et stands**, le résumé affiche le nombre de stands, leurs besoins en électricité et en barnums et les mètres linéaires.
 2. **Plan papier** : prendre en photo le plan papier, puis faire glisser les 3 coins pour le poser sur la carte.
 3. **Ajouter un stand** :
    - choisir le type (gros boutons) ;
@@ -56,10 +56,10 @@ Pour montrer le hors ligne sur un vrai téléphone, il faut une adresse **HTTPS*
    La même liste reprend la météo : rafales (barnums), chaleur, pluie et, pour un site en forêt l'été, le rappel « risque incendie » ; l'alerte devient rouge si chaleur, air sec et vent se cumulent. Tant que la foire est à plus de 15 jours, ce sont des repères de l'an dernier, signalés comme tels et jamais en rouge.
 7. **Exporter (Excel)** : télécharge la liste des stands du site (`stands-vezzani-village.csv`), triée par numéro du plan papier, avec électricité, barnums et mètres linéaires. Elle s'ouvre directement dans Excel. **Imprimer le plan** : une page A4 avec le plan et la liste des stands, à afficher à l'accueil le jour J.
 8. **📱 QR code du plan** : affiche le QR code du site sélectionné ; il est aussi imprimé sur la feuille A4. Le visiteur le scanne et arrive directement sur le plan de ce site (`/?site=…#plan`). Le QR code reprend l'adresse de la page : **pour le pitch, ouvrir l'application par son adresse publique** (ou l'adresse IP du PC sur le Wi-Fi), sinon un téléphone ne pourra pas joindre `localhost`.
-9. **🤝 Bénévoles (6/17)** (ou section **Équipe & communication**) : planning du site par créneau, à côté des messages. Pour chaque poste : places pourvues, prénoms des inscrits par l'application (rien d'autre : ni âge, ni contact), inscrits « hors appli » (places déjà prises dans les données de départ) et places à pourvoir en rouge. Une inscription faite sur un téléphone apparaît après « Actualiser » (ou à la réouverture). **Partager le lien d'inscription** ouvre la feuille de partage du téléphone (sinon copie le lien). **Planning (Excel)** exporte toute la foire ; **Imprimer le planning** sort une feuille A4 avec des cases vides à remplir à la main. La liste de vérification signale aussi les places à pourvoir, avec un bouton Partager.
-10. **📣 Communiquer** (même section) : trois messages prêts à envoyer (programme, appel aux bénévoles, appel aux exposants), en français, corse ou anglais, modifiables avant envoi. **Partager** ouvre la feuille de partage du téléphone (SMS, WhatsApp, Facebook…), **Copier** met le texte dans le presse-papiers. L'appel aux bénévoles reprend les places à pourvoir du planning. L'appel aux exposants laisse « [contact à compléter] » : l'application n'invente pas de coordonnées. **Affiche A4** : programme des deux jours, QR code vers le programme et plan du site. **Agenda (.ics)** : tout le programme à importer dans un agenda. Les textes en corse sont à faire relire par un locuteur.
+9. Dans **Équipe et communication**, une inscription faite sur un téléphone apparaît après **Actualiser** ou à la réouverture du registre. Le comité retrouve les disponibilités et peut appeler la personne ou ouvrir une conversation WhatsApp. Le **planning des bénévoles** affiche les places prévues, les places déjà pourvues hors application et les besoins par créneau. Le comité peut exporter le planning en CSV ou l'imprimer en A4.
+10. Dans **Équipe et communication → Messages**, choisir le programme, l'appel aux bénévoles ou l'appel aux exposants, puis adapter le texte et le copier ou le partager. L'affiche A4 et l'export `.ics` sont aussi disponibles. Dans la section distincte **Communiquer**, générer un PNG carré ou story pour la Festa, avec QR code et légende. En corse, confirmer la relecture avant de télécharger, copier ou partager.
 
-Pour montrer la mise à jour en direct, garder un second onglet ouvert sur `/#plan` : il se met à jour à chaque modification. En production, ce rôle sera tenu par Supabase Realtime.
+Pour montrer la synchronisation, modifier un stand puis ouvrir ou recharger `/#plan` dans une autre fenêtre. Un onglet public déjà ouvert relit aussi le plan au retour sur l'onglet et toutes les 30 secondes tant qu'il est visible.
 
 ## Scénario C : le visiteur prépare sa venue
 
@@ -77,17 +77,17 @@ Pour montrer la mise à jour en direct, garder un second onglet ouvert sur `/#pl
 - **Avant chaque démo**, `npm run e2e` rejoue les parcours visiteur, organisateur, bénévole et hors ligne dans un vrai navigateur.
 
 - **La veille de la démo**, lancer `npm run snapshot:demo -w @fierelink/api`. La commande enregistre les réponses d'Overpass, data.corsica et Open-Meteo pour les deux sites dans `apps/api/data/demo-snapshot.json`. Si une API tombe pendant le pitch, l'API sert cet instantané au lieu d'une erreur. C'est la parade au risque « dépendance aux APIs externes » du PRD. Testé avec toutes les connexions sortantes de l'API coupées : le plan, les adresses et la météo de Vezzani restent servis.
-- **Hors ligne côté téléphone** : testé sur la version de production (`npm run build` puis `vite preview`). Après une visite en ligne, réseau coupé et rechargement, on retrouve les 26 stands, les tuiles déjà vues, les points d'intérêt déjà chargés, la météo et le bandeau « Hors ligne ». **Avant le pitch**, ouvrir une fois les trois onglets sur le téléphone de démo, avec du réseau.
+- **Hors ligne côté téléphone.** Ouvrir une fois le plan, **Autour**, le programme et la météo avec du réseau. Après coupure et rechargement, le plan, les tuiles déjà vues, les points d'intérêt et la météo déjà chargés restent disponibles. Le bandeau indique l'absence de connexion.
 
 ## Limites du prototype
-- Les modifications sont stockées dans le navigateur (`localStorage`). Elles passeront par l'API et Supabase quand la table `fairs` (bloc A) sera prête.
-- Les textes corses sont à faire relire. L'explication des missions proposées aux bénévoles (« 💡 … ») est rédigée en français par le serveur, quelle que soit la langue choisie.
-- **Niveaux d'accès** : public et bénévoles sans compte ; artisans et admin avec e-mail + mot de passe (scrypt), session en cookie `HttpOnly` `SameSite=Strict`. L'artisan crée son compte, l'admin le valide puis lui envoie des formulaires (section **Artisans**). Le plan lui-même est modifié dans le navigateur de l'admin : la connexion en est la porte d'entrée. Comptes en mémoire pour le prototype (Supabase Auth ensuite).
+- L'API enregistre le plan et le programme. Supabase assure la persistance lorsqu'il est configuré et le navigateur conserve une copie hors ligne.
+- L'inscription alimente le registre et le planning de la Festa reprend les places prévues dans les données de démo. Le comité organise les affectations.
+- L'organisateur peut créer une foire et l'ouvrir sur son appareil. La [section Espace organisateur du README](../README.md#espace-organisateur) décrit les limites des liens publics et de l'inscription.
 - **Protections en place** : en-têtes de sécurité et CSP stricte (aucun script externe ni inline), 60 inscriptions par IP et par 10 minutes, 10 essais de connexion par IP et par 10 minutes, 10 créations de compte par IP et par 10 minutes. Derrière un tunnel ou un proxy HTTPS, définir `TRUST_PROXY=1` pour que la limite voie l'IP réelle.
 
-## La foire dans le centre de contrôle
+## Mes foires dans le centre de contrôle
 
-La section **La foire** présente la Festa di u Legnu, ses dates, son statut et le nombre de stands et de rendez-vous. La fiche regroupe le programme jour par jour, les liens vers Vezzani et Padula, les infos pratiques et les supports à diffuser (QR code, affiche A4, agenda .ics).
+La section **Mes foires** présente la Festa di u Legnu et les foires créées. La fiche de la foire ouverte affiche ses dates, son état, ses sites, son programme et ses supports à diffuser (QR code, affiche A4 et agenda `.ics`).
 
-Pas encore dans le prototype (base de données du bloc A) : créer une nouvelle foire, publier ou archiver, photos des lieux, envoi direct de messages aux bénévoles (le message se partage ou se copie). La génération de messages s'appuie sur les données de la foire (modèles FR/CO/EN), sans service d'IA externe.
+Pour montrer **Nouvelle foire**, saisir un nom, des dates et un lieu. Le tableau de bord s'ouvre avec un site principal, un plan et un programme vides. Dans **Mes foires**, cliquer sur **Ouvrir** en face de la Festa pour revenir au jeu de démonstration.
 

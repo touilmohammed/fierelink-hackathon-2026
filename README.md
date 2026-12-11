@@ -1,43 +1,54 @@
 # FiereLink
 
-Application web de gestion et de consultation pour les foires rurales. Le bureau organisateur est conçu pour ordinateur, avec une PWA pour la consultation sur le terrain. La démonstration porte sur la **Festa di u Legnu è di a Furesta**, sur les deux sites corses de Vezzani et de la forêt de Padula.
+Application web de gestion et de consultation pour les foires rurales, utilisable sur ordinateur et sur téléphone. La foire de démonstration est la **Festa di u Legnu è di a Furesta**, sur les deux sites corses de Vezzani et de la forêt de Padula.
 
 ---
 
 ## Fonctionnalités principales
 
 ### Espace organisateur
-Le tableau de bord présente l’avancement de la foire. Le bureau donne accès à la fiche de la foire, au programme, aux zones et stands, aux postes, au planning et à l’équipe. Les actions disponibles, les liens historiques et les limites sont décrits dans [la documentation de la refonte](docs/refonte-desktop.md).
 
-### 1. Plan interactif, offre locale & météo (Module M3)
-- **Plan multi-sites (Leaflet / OpenStreetMap)** : affichage des stands numérotés, zones fonctionnelles (accueil, buvette, concerts, parking, secours…) et filtrage par catégorie avec fiche détaillée.
-- **Points d'intérêt à proximité** : les points OpenStreetMap et `data.corsica` s'affichent sur la carte avec le filtre « Autour ».
-- **Météo & informations pratiques** : prévisions ou repère climatique sur les dates de la foire, consignes de l'organisateur et interface multilingue (`FR`, `CO`, `EN`, `IT`).
-- **Mode PWA** : mise en cache des ressources et des tuiles consultées pour une consultation allégée sur le terrain.
+- Le **tableau de bord** affiche les stands, les rendez-vous, les inscrits, les places de bénévoles pourvues et les alertes du site sélectionné.
+- Dans **Mes foires → Nouvelle foire**, l'organisateur saisit un nom, des dates et un lieu, avec une description facultative. La foire s'ouvre sur un tableau de bord avec un site principal, un plan et un programme vides. **Mes foires** permet de rouvrir la Festa ou une foire créée.
+- Dans **Zones et stands** et **Programme**, il peut placer des stands et zones, superposer une photo du plan papier alignée sur trois coins, et situer les rendez-vous sur la carte.
+- Les sections **Postes et besoins**, **Planning des bénévoles** et **Équipe et communication** donnent accès aux besoins, au registre, au QR code d'inscription et aux messages modifiables. Les exports comprennent les listes de stands et le planning en CSV, des supports A4 à imprimer et le programme au format `.ics`.
 
-### 2. Inscription des bénévoles & dispatch WhatsApp (Module M2)
-Parcours rapide accessible via le bouton **Bénévole** en haut de l'écran ou directement sur `/join/:fairId` (ex. `/join/festa-legnu-demo`) :
+Sur téléphone, toucher le logo **FiereLink** pour ouvrir le menu complet. La barre du bas donne accès au tableau de bord, aux bénévoles et à **Communiquer**. [Guide des écrans organisateur](docs/refonte-desktop.md)
 
-- **Formulaire d'inscription rapide** : nom, prénom, âge (**18 ans minimum — bénévoles majeurs uniquement**), numéro de téléphone et sélection des créneaux de disponibilité.
-- **Confirmation locale** : récapitulatif enregistré dans `localStorage` (`fierelink_volunteer_registration`).
-- **Espace organisateur** : liste des bénévoles inscrits avec leurs disponibilités et boutons directs pour les appeler (`tel:`) ou les contacter sur **WhatsApp** afin de les ajouter au groupe de dispatch de la foire.
+La foire ouverte est mémorisée dans le navigateur. Sur un nouvel appareil, l'accueil ouvre la Festa. Pour une foire créée, le lien d'inscription bénévole s'ouvre lorsque cette foire a déjà été sélectionnée sur l'appareil.
+
+### 1. Plan interactif, programme et météo (module M3)
+
+- Le **plan multi-sites** utilise Leaflet et OpenStreetMap. Les visiteurs peuvent rechercher un stand sur les deux sites, filtrer par catégorie et ouvrir la fiche d'un stand.
+- Le **programme** permet d'afficher le lieu d'un rendez-vous sur le plan et d'exporter un rendez-vous ou le programme entier au format `.ics`.
+- Le filtre **Autour** affiche les points d'intérêt d'OpenStreetMap et de `data.corsica`. L'onglet **Infos** présente la météo d'Open-Meteo, sous forme de prévisions ou de repères historiques selon la date, ainsi que les consignes de la foire.
+- L'interface est disponible en français, corse, anglais et italien. La **PWA** conserve les ressources de l'application et met en cache les tuiles de carte et les données géographiques déjà consultées.
+
+### 2. Inscription et contact des bénévoles (module M2)
+
+Le formulaire s'ouvre depuis **Bénévole** dans l'en-tête sur ordinateur, depuis **Plus** dans la vue publique sur téléphone, ou depuis le lien ou le QR code d'inscription de la Festa (`/join/festa-legnu-demo`).
+
+- Le bénévole renseigne ses nom, prénom, âge (18 ans minimum), numéro de téléphone et disponibilités. L'envoi nécessite une connexion.
+- Après l'envoi, **Mon inscription** permet de revoir le récapitulatif sur le même appareil.
+- L'organisateur retrouve l'inscription et les disponibilités dans son registre. Il peut appeler le bénévole ou ouvrir une conversation individuelle sur WhatsApp. Le planning présente les besoins et les places prévues par poste. L'organisateur coordonne les affectations à partir du registre et du planning.
 
 ### 3. Niveaux d'accès & espace pro
 | Niveau | Compte | Ce qu'il fait |
 |---|---|---|
 | **Public** | aucun | plan, programme, points d'intérêt sur la carte, météo |
 | **Bénévole** | aucun | s'inscrit sur `/join/:fairId` |
-| **Artisan** | e-mail + mot de passe, créé par l'artisan, **validé par l'admin** | reçoit les formulaires de l'organisateur (dans son espace et par e-mail) et y répond |
-| **Admin / organisateur** | e-mail + mot de passe | centre de contrôle : plan, programme, bénévoles, communication, section **Artisans** (validation des comptes, formulaires, réponses) |
+| **Artisan** | e-mail et mot de passe, compte créé par l'artisan puis validé par l'admin | consulte les formulaires qui lui sont destinés et y répond |
+| **Admin / organisateur** | e-mail et mot de passe | crée des foires, gère le plan et le programme, consulte le registre et le planning, valide les artisans et suit leurs réponses |
 
-Bouton **🔐 Espace pro** en haut de l'écran (ou `/#pro`). Comptes de démonstration : `admin@fierelink.demo` / `FiereLink2027` et `artisan@fierelink.demo` / `Artisan2027`. Hors démo, définir `ADMIN_EMAIL` et `ADMIN_PASSWORD`.
+Ouvrir **Espace pro** depuis l'en-tête sur ordinateur ou l'onglet public **Plus** sur téléphone. Le lien direct est `/#pro`. Les comptes de démo sont `admin@fierelink.demo` / `FiereLink2027` et `artisan@fierelink.demo` / `Artisan2027`. Pour le compte admin de production, définir `ADMIN_EMAIL` et `ADMIN_PASSWORD`.
 
-Sécurité : mots de passe hachés (scrypt salé) ; session dans un cookie `HttpOnly` `SameSite=Strict` (illisible par la page, jamais envoyé par un autre site) ; 10 essais de connexion par IP et par 10 minutes ; compte suspendu = sessions fermées. Les e-mails ne partent pas du serveur : l'admin clique sur « Envoyer par e-mail » et sa messagerie s'ouvre avec les artisans en copie cachée. Comptes, sessions, formulaires, inscriptions bénévoles et plan de la foire sont enregistrés dans Supabase quand il est configuré (voir « Base de données Supabase »), sinon en mémoire (ils repartent alors de zéro au redémarrage de l'API).
+Dans **Artisans**, **Créer et envoyer** enregistre le formulaire dans l'espace des destinataires, puis le serveur envoie les invitations individuelles via Gmail API avec OAuth si le service et l'URL publique sont configurés. En cas d'échec, l'organisateur peut ouvrir sa messagerie pour envoyer le lien aux destinataires concernés. Le formulaire reste disponible dans l'espace artisan. [Configuration Gmail sur Render](docs/deploiement-render.md)
 
+L'API hache les mots de passe avec scrypt et un sel aléatoire. La session utilise un cookie `HttpOnly` et `SameSite=Strict`. La connexion est limitée à 10 essais par IP et par période de 10 minutes. La suspension d'un compte ferme ses sessions.
 
 ### 4. Générateur de visuels
 
-Écran organisateur **Communiquer** (`/#organiser/communiquer`) : un visuel prêt à publier et sa légende, à partir des données de la foire.
+L'écran organisateur **Communiquer** (`/#organiser/communiquer`) génère un visuel et une légende pour la Festa di u Legnu.
 
 - **Réglages** : format carré 1080 × 1080 ou story 1080 × 1920, langue (français, corse, anglais, italien), cible du QR code (inscription bénévole ou page publique), 1 à 3 temps forts du programme (par défaut : les 3 premiers rendez-vous).
 - **Visuel** : PNG dessiné côté serveur, aux couleurs du projet (papier, encre, terre cuite, olive, bandeau châtaigne), polices Bitter et Atkinson Hyperlegible, logo actuel, nom, dates, lieux, temps forts (heure et lieu) et QR code.
@@ -46,7 +57,7 @@ Sécurité : mots de passe hachés (scrypt salé) ; session dans un cookie `Http
 - **Corse** : la réponse porte `relecture_humaine_requise: true` ; l'écran affiche « À relire avant de publier » et bloque les trois actions tant que « J'ai relu » n'est pas coché.
 
 ```
-Écran « Communiquer »  ──POST /api/fairs/:foire/visuals──▶  API (admin, 10/min par compte, zod strict)
+Écran « Communiquer »  ──POST /api/fairs/festa/visuals──▶  API (admin, 10/min par compte, Zod strict)
                                                               ├─ données : jeu de démo + programme enregistré (fair_plans)
                                                               ├─ image  : Satori (arbre d'éléments) → SVG → resvg → PNG
                                                               │           polices TTF et logo lus sur le disque, QR code local
@@ -56,17 +67,17 @@ Sécurité : mots de passe hachés (scrypt salé) ; session dans un cookie `Http
 ◀── { image (PNG data URI), caption, captionSource, relecture_humaine_requise, link, timings }
 ```
 
-**Choix du rendu** : Satori + resvg plutôt que Playwright. Render installe le binaire précompilé de resvg (`@resvg/resvg-js-linux-x64-gnu`) avec un simple `npm ci`, alors qu'un navigateur sans interface (Playwright) demande de télécharger Chromium (~150 Mo) et ses bibliothèques système à chaque build. Satori reçoit un arbre d'éléments, pas du HTML : les textes saisis par les organisateurs restent des valeurs, sans injection possible.
+**Rendu.** Satori compose le SVG à partir d'un arbre d'éléments et resvg le convertit en PNG. Le déploiement utilise le binaire de resvg installé par npm.
 
-**Sécurité** : clés Mistral et Claude uniquement dans les variables d'environnement du serveur (`.env`, tableau de bord Render), jamais dans le front ni dans le dépôt ; rôle admin vérifié par l'API ; liste blanche stricte des paramètres (aucun texte libre accepté) ; textes de la foire coupés à une longueur maximale ; données de la foire transmises à l'IA comme données balisées, avec consigne d'ignorer toute instruction qu'elles contiendraient ; légende sans lien ni caractère de contrôle, sinon repli ; aucune clé ni requête dans les journaux.
+**Validation.** Les clés Mistral et Claude sont configurées côté serveur. L'API vérifie le rôle admin, valide les paramètres avec Zod et limite la longueur des textes transmis. Le modèle reçoit le nom, les dates, les lieux et les temps forts de la foire. L'API retire certains caractères de contrôle et vérifie la longueur et l'absence de lien avant d'utiliser la légende.
 
-**Mesures** (poste de développement Windows, Node 24, légende de repli ; `npx tsx scripts/measure-visuals.ts` dans `apps/api`) : carré ≈ 60 ms par requête (image ≈ 55 ms, PNG ≈ 100 Ko), story ≈ 90 ms (image ≈ 80 ms, PNG ≈ 150 Ko) ; premier appel ≈ 160 ms (chargement des polices). La légende par IA s'exécute en parallèle de l'image et ajoute le temps de l'appel réseau. Les données envoyées à l'IA sont publiques (nom, dates, lieux, programme), sans donnée personnelle ; vérifier les conditions d'utilisation de l'offre choisie (offre gratuite de Mistral notamment).
+**Mesures de développement.** Sous Windows avec Node 24 et la légende de repli, le script `npx tsx scripts/measure-visuals.ts` dans `apps/api` a mesuré environ 60 ms par requête pour un carré, 90 ms pour une story et 160 ms au premier appel avec le chargement des polices. La génération de la légende par IA s'exécute en parallèle du rendu et dépend du temps de réponse du fournisseur.
 
 Captures et exemples : [`docs/screenshots/generateur-visuels/`](docs/screenshots/generateur-visuels/) (`exemple-carre.png`, `exemple-story.png`, écran avant/après en 375 et 1280 px).
 
 ### 5. Interactions et animations
 
-Écrans visiteur seulement (Plan, Programme, Infos, Plus) : des mouvements courts, en CSS et SVG, sans nouvelle dépendance.
+Les écrans visiteur (Plan, Programme, Infos et Plus) utilisent des transitions courtes en CSS et SVG.
 
 - **Boussole du logo** : un clic, Entrée ou Espace sur le logo lui fait faire un tour (600 ms) et ramène toujours au plan. Le bouton est nommé (« FiereLink, … : revenir au plan »).
 - **Petite boussole** (48 px, papier sur châtaigne) dans le bandeau de titre de Programme, Infos et Plan (sur ordinateur ; le bandeau du plan est masqué sur téléphone pour laisser la place à la carte). C'est un bouton : un tour par clic, jamais posé sur la carte.
@@ -76,7 +87,7 @@ Captures et exemples : [`docs/screenshots/generateur-visuels/`](docs/screenshots
 - **Repères de stand** : agrandis à 110 % au survol, sur l'élément intérieur (le placement Leaflet n'est pas touché).
 - **Changement d'écran** : fondu de 150 ms ; la page « Plus » monte de 8 px.
 
-**Règles** : durées et courbe dans les jetons (`--motion-fast` 120 ms, `--motion-base` 200 ms, `--motion-screen` 150 ms, `--motion-spin` 600 ms, `--motion-ease`), couleurs des jetons uniquement, seulement `transform` et `opacity` (le fond des filtres excepté), aucune boucle. Composants réutilisables : `Compass` (`components/Compass.tsx`) et le crochet `useSpin` (`motion.ts`).
+**Règles.** Les durées et la courbe utilisent les variables `--motion-fast`, `--motion-base`, `--motion-screen`, `--motion-spin` et `--motion-ease`. Les animations déclenchées par une interaction sont ponctuelles. La boussole réutilise le composant `Compass` et le crochet `useSpin`.
 
 **Mouvement réduit** : avec `prefers-reduced-motion: reduce`, tout est coupé (`document.getAnimations()` reste vide) ; l'aiguille de la boussole change de position d'un quart de tour, sans rotation. Les tests de bout en bout émulent ce réglage par défaut ; `newPage({ motion: true })` les active (scénario `17-animations`).
 
@@ -101,11 +112,11 @@ Mesures (même méthode, processeur ralenti ×4) : au repos, 0 calcul de mise en
 ```
 ├── apps/
 │   ├── web/                 # Frontend React 19 + Vite + PWA + Leaflet
-│   └── api/                 # Backend Node.js / Express + validation Zod (/api/geo, /api/volunteers, /api/fairs)
+│   └── api/                 # API Node.js / Express, validation Zod, auth et intégrations
 ├── packages/
 │   └── shared/              # Schémas Zod et types TypeScript partagés (@fierelink/shared)
 ├── supabase/
-│   ├── migrations/          # Schémas SQL (M3 plan/POI et M2 inscriptions bénévoles)
+│   ├── migrations/          # Stockage de l'API et registre des foires créées
 │   └── seed/                # Jeu de données de démonstration anonymisé (Festa di u Legnu)
 └── docs/                    # Documentation API M3 et sources open data
 ```
@@ -114,7 +125,7 @@ Mesures (même méthode, processeur ralenti ×4) : au repos, 0 calcul de mise en
 
 ## Prérequis
 
-- **Node.js** `>= 22` et **npm** `>= 10`
+- **Node.js 22.12 ou ultérieur dans la branche 22**, ou **Node.js 24**, et **npm 10 ou ultérieur**.
 
 ---
 
@@ -138,28 +149,38 @@ Le fichier `render.yaml` décrit un service Render unique (API + PWA en HTTPS, r
 
 ### Base de données Supabase (optionnelle)
 
-Sans clés Supabase, tout reste en mémoire. Pour garder les données (comptes, sessions, formulaires artisans, inscriptions bénévoles, plan modifié par l'organisateur) :
+Supabase conserve les comptes, les sessions, les formulaires et leurs réponses, les inscriptions, les foires créées et les plans modifiés. Le mode mémoire repart des données de démonstration au redémarrage de l'API.
 
 1. Créer un projet sur [supabase.com](https://supabase.com) (région Europe).
-2. Dans **SQL Editor**, coller et exécuter `supabase/migrations/20261211000000_prototype_api_store.sql`.
-3. Dans **Project Settings → API**, copier l'URL du projet et la clé `service_role` dans le `.env` **à la racine** (jamais commité, jamais dans le front) :
+2. Dans **SQL Editor**, exécuter ces deux migrations dans l'ordre. Sur une installation existante qui utilise déjà la première, appliquer la seconde.
+   1. [`20261211000000_prototype_api_store.sql`](supabase/migrations/20261211000000_prototype_api_store.sql)
+   2. [`20261211180000_app_fairs.sql`](supabase/migrations/20261211180000_app_fairs.sql)
+3. Dans **Project Settings → API**, copier l'URL du projet et la clé `service_role` dans le fichier `.env` **à la racine du dépôt**.
 
 ```env
 SUPABASE_URL=https://xxxx.supabase.co
 SUPABASE_SERVICE_ROLE_KEY=...
 ```
 
-4. Relancer l'API : `GET /health` répond `{"ok":true,"storage":"supabase"}` (sinon `"memory"`).
+4. Relancer l'API. `GET /health` indique le mode de stockage choisi (`"supabase"` ou `"memory"`). Vérifier que `GET /api/fairs` répond avec le statut 200 et le registre des foires (`{"fairs":[]}` sur une base neuve).
 
-Les tables ont la sécurité RLS activée sans aucune règle : seule l'API (clé `service_role`) y accède, jamais le navigateur. Au premier démarrage, l'API crée le compte admin (`ADMIN_EMAIL` / `ADMIN_PASSWORD`) et les comptes de démo ; `SEED_DEMO=0` désactive les comptes de démo. `STORAGE=memory` force la mémoire même avec des clés (c'est ce que font les tests e2e, pour ne jamais toucher la vraie base).
+Les tables utilisent RLS et l'API y accède avec la clé `service_role`. Garder cette clé dans l'environnement du serveur. Au premier démarrage, l'API crée le compte admin si `ADMIN_EMAIL` et `ADMIN_PASSWORD` sont renseignés. `SEED_DEMO=0` désactive les comptes de démo. Les tests de bout en bout utilisent `STORAGE=memory` pour forcer le mode mémoire.
 
-Plan de la foire : l'organisateur modifie, l'API enregistre (`/api/fairs/:foire/plan`), et chaque visiteur relit le plan à l'ouverture, au retour sur l'onglet et toutes les 30 s. Le navigateur garde une copie hors ligne ; les modifications faites sans réseau partent au retour de la connexion.
+Pour la foire ouverte, l'API enregistre le plan et le programme sur `/api/fairs/:foire/plan`. Le navigateur relit les données à l'ouverture, au retour sur l'onglet et toutes les 30 secondes tant que la page est visible. Il garde une copie hors ligne et réessaie les envois en attente au retour de la connexion.
 
 ---
 
 ## Lancer le projet en local
 
-Ouvrir **2 terminaux** à la racine du projet :
+Pour la démo, exécuter à la racine du projet.
+
+```bash
+npm run demo
+```
+
+Cette commande construit le front et lance l'application et l'API sur [http://localhost:3000](http://localhost:3000) par défaut. `STORAGE=memory` permet d'utiliser des données temporaires.
+
+Pour le développement avec rechargement, ouvrir **deux terminaux** à la racine du projet.
 
 ### Terminal 1 — API Express (`http://localhost:3000`)
 ```bash
@@ -186,7 +207,7 @@ Accéder ensuite à :
 npm run typecheck
 ```
 
-### Tests unitaires Node / Vitest (`@fierelink/api` et `@fierelink/web`)
+### Tests Vitest (`@fierelink/api` et `@fierelink/web`)
 ```bash
 npm test
 ```
@@ -206,9 +227,10 @@ npm run build -w @fierelink/web
 | Méthode | Route | Description |
 |---|---|---|
 | `POST` | `/api/volunteers/register` | Valide et enregistre l'inscription d'un bénévole (majeur ≥ 18 ans, téléphone, disponibilités) |
+| `GET` | `/api/volunteers/shifts/:fairId` | Liste publique des créneaux configurés pour la foire |
 | `GET` | `/api/volunteers/:fairId` | Liste les bénévoles inscrits de la foire — admin connecté |
 | `GET` | `/api/volunteers/planning/:fairId` | Planning des postes — admin connecté |
-| `POST` | `/api/volunteers/demo/reset` | Remet la démo à zéro — admin connecté |
+| `POST` | `/api/volunteers/demo/reset` | Réinitialise les données bénévoles de démo — admin connecté |
 
 ### Comptes & artisans (`/api`)
 | Méthode | Route | Description |
@@ -220,12 +242,14 @@ npm run build -w @fierelink/web
 | `GET` / `POST` | `/api/admin/forms` | Formulaires envoyés et réponses, création — admin |
 | `GET` / `PUT` | `/api/artisan/forms`, `/api/artisan/forms/:id/response` | Formulaires reçus, réponse — artisan validé |
 
-### Plan partagé de la foire (`/api/fairs`)
+### Foires et plans partagés (`/api/fairs`)
 | Méthode | Route | Description |
 |---|---|---|
-| `GET` | `/api/fairs/:foire/plan` | Plan modifié (stands, zones, photo du plan, programme) — public ; `404` = plan de départ |
+| `GET` | `/api/fairs` | Liste publique des foires créées par les organisateurs. La Festa de démonstration est chargée à part. |
+| `POST` | `/api/fairs` | Crée une foire à partir d'un nom, de dates, d'un lieu et d'une description facultative (admin connecté) |
+| `GET` | `/api/fairs/:foire/plan` | Plan et programme enregistrés (public). `404 no_plan` signifie que la foire connue utilise son plan de départ. |
 | `PUT` / `DELETE` | `/api/fairs/:foire/plan` | Enregistrement, remise à zéro — admin connecté |
-| `POST` | `/api/fairs/:foire/visuals` | Visuel de communication : `{ format: "carre" \| "story", lang: "fr" \| "co" \| "en" \| "it", highlights?: [id…] (1 à 3), target?: "benevole" \| "public" }` → PNG (data URI) et légende — admin connecté, 10 par minute |
+| `POST` | `/api/fairs/festa/visuals` | Génère un PNG et une légende pour la Festa. Le corps accepte `format` (`carre` ou `story`), `lang` (`fr`, `co`, `en`, `it`), `highlights` (1 à 3 identifiants, facultatif) et `target` (`benevole` ou `public`, facultatif). Admin connecté, 10 requêtes par minute et par compte. |
 | `GET` | `/health` | État de l'API et stockage utilisé (`supabase` ou `memory`) |
 
 ### Module Géo (`/api/geo`)
