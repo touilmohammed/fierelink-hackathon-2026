@@ -167,7 +167,7 @@ textarea.message { resize: vertical; }
 @media (max-width: 900px) {
   .communicate-grid { grid-template-columns: minmax(0, 1fr); }
 }
-.push-settings { padding: var(--space-4) var(--space-5); border-top: 1px solid var(--line); }
+.push-settings { padding: var(--space-4) var(--space-5); border-bottom: 1px solid var(--line); }
 .push-settings h3 { margin-top: 0; }
 .push-settings p { margin-block: var(--space-2); }
 .push-settings button, .artisan-decisions button, .artisan-decision button { min-height: 48px; }

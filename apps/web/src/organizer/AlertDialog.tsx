@@ -44,6 +44,7 @@ export function AlertDialog({ alerts, siteName, lang, onClose, onOpenSection, se
         </div>
         <button type="button" className="text-link no-arrow" onClick={onClose} autoFocus>{s.closeAlerts}</button>
       </header>
+      {settings}
       {activeAlerts.length === 0 ? <p className="alert-dialog-empty" role="status">{s.noActiveAlerts}</p> : (
         <ul className="alert-list">
           {activeAlerts.map((alert) => {
@@ -61,7 +62,6 @@ export function AlertDialog({ alerts, siteName, lang, onClose, onOpenSection, se
           })}
         </ul>
       )}
-      {settings}
     </dialog>
   );
 }
