@@ -3,11 +3,12 @@
  * Entrée : format (carre 1080×1080 | story 1080×1920), langue (fr | co | en | it), 1 à 3 temps forts.
  * Sortie : image PNG (data URI) et légende proposée (Mistral, Claude en option, ou modèle fixe en repli).
  */
+import { FESTA_FAIR_KEY } from "@fierelink/shared";
 import { Router, type Request, type RequestHandler } from "express";
 import { rateLimit } from "../../lib/security";
 import type { PlanRepo } from "../fairs/router";
 import { captionDepsFromEnv, writeCaption, type CaptionDeps } from "./caption";
-import { isVisualFairKey, loadVisualFair, pickHighlights } from "./fair";
+import { loadVisualFair, pickHighlights } from "./fair";
 import { renderVisual } from "./render";
 import { VisualRequestSchema } from "./schema";
 import { callToAction } from "./texts";
@@ -41,19 +42,18 @@ export function visualsRouter(plans: PlanRepo, admin: RequestHandler, opts: Visu
 
   r.post("/:key/visuals", admin, perUser, async (req, res) => {
     const t0 = performance.now();
-    const key = String(req.params.key);
-    if (!isVisualFairKey(key)) return void res.status(404).json({ error: "not_found" });
+    if (req.params.key !== FESTA_FAIR_KEY) return void res.status(404).json({ error: "not_found" });
     const input = VisualRequestSchema.parse(req.body ?? {});
 
-    const stored = await plans.get(key);
-    const fair = loadVisualFair(key, stored?.data.program);
+    const stored = await plans.get(FESTA_FAIR_KEY);
+    const fair = loadVisualFair(stored?.data.program);
     const highlights = pickHighlights(fair, input.highlights);
     if (!highlights) return void res.status(400).json({ error: "invalid_input", message: "Temps fort inconnu dans le programme de la foire." });
 
     const root = base(req);
     const link = input.target === "benevole"
       ? new URL(`/join/${encodeURIComponent(fair.volunteerFairId)}`, root).href
-      : new URL(key === "festa" ? "/" : `/?demo=${key}`, root).href;
+      : new URL("/", root).href;
 
     const [image, caption] = await Promise.all([
       renderVisual({ fair, highlights, lang: input.lang, format: input.format, target: input.target, url: link }),

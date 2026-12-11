@@ -5,7 +5,7 @@ import { loadVisualFair, pickHighlights } from "./fair";
 import { VisualRequestSchema } from "./schema";
 import { fallbackCaption } from "./texts";
 
-const festa = loadVisualFair("festa");
+const festa = loadVisualFair();
 const top3 = pickHighlights(festa)!;
 
 describe("validation de la demande de visuel", () => {
@@ -35,7 +35,7 @@ describe("validation de la demande de visuel", () => {
   });
 
   it("lit le programme enregistré et ignore les entrées mal formées", () => {
-    const fair = loadVisualFair("festa", [
+    const fair = loadVisualFair([
       { id: "a", siteId: "x", title: "Concert", start: "2027-07-10T21:00", placeLabel: "Place" },
       { id: "b", title: 42 },
     ]);

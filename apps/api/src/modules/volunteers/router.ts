@@ -2,7 +2,7 @@
  * Routes HTTP du module M2 (inscription bénévoles).
  * Monté sur /api/volunteers dans apps/api/src/app.ts.
  */
-import { VolunteerRegistrationInputSchema } from "@fierelink/shared";
+import { FESTA_VOLUNTEER_FAIR_ID, VolunteerRegistrationInputSchema } from "@fierelink/shared";
 import { Router, type RequestHandler } from "express";
 import { createVolunteerStore, getOrInitFairShifts, resetVolunteerStore, type VolunteerStore } from "./mockData";
 import { getPlanning, listVolunteers, registerVolunteer } from "./service";
@@ -10,9 +10,14 @@ import { getPlanning, listVolunteers, registerVolunteer } from "./service";
 /** organizer : garde des routes réservées à l'admin (liste des inscrits, planning, remise à zéro). */
 export function volunteersRouter(store: VolunteerStore = createVolunteerStore(), organizer: RequestHandler): Router {
   const r = Router();
+  r.param("fairId", (_req, res, next, fairId: string) => {
+    if (fairId !== FESTA_VOLUNTEER_FAIR_ID) return void res.status(404).json({ error: "not_found" });
+    next();
+  });
 
   r.post("/register", async (req, res) => {
     const input = VolunteerRegistrationInputSchema.parse(req.body);
+    if (input.fairId !== FESTA_VOLUNTEER_FAIR_ID) return void res.status(404).json({ error: "not_found" });
     const volunteer = await registerVolunteer(store, input);
     res.status(201).json({ volunteer });
   });

@@ -45,11 +45,15 @@ export default async function ({ base, newPage, clickText, shot }) {
   assert.equal(await page.$(".leaflet-container"), null);
   await clickText(page, "Plan", ".tabs button");
   await page.waitForSelector(".stand-pin");
-  await page.select(".visitor-fair-picker select", "sagra");
-  await page.waitForFunction(() => document.querySelector("h1")?.textContent.includes("Sagra"));
-  assert.match(page.url(), /demo=sagra/);
-  await page.waitForSelector(".stand-pin");
-  assert.equal(await page.$$eval(".stand-pin", (pins) => pins.length), 16);
+  assert.equal(await page.$(".visitor-fair-picker"), null);
+  assert.deepEqual(await page.$$eval(".sites button", (buttons) => buttons.map((button) => button.textContent)),
+    ["Vezzani — village", "Forêt de Padula (Noceta)"]);
 
-  return "carte à la racine, filtres, répertoire, détail, langues, mode clair et changement de foire";
+  await page.goto(`${base}/?demo=sagra#plan`, { waitUntil: "domcontentloaded" });
+  await page.waitForFunction(() => location.search === "" && document.querySelector("h1")?.textContent.includes("Festa di u Legnu"));
+  await page.goto(`${base}/join/sagra-barbagia-demo`, { waitUntil: "domcontentloaded" });
+  await page.waitForFunction(() => location.pathname === "/" && location.hash === "#plan");
+  assert.equal(await page.$(".volunteer-form"), null);
+
+  return "carte à la racine, filtres, langues, deux sites de la Festa et retour au plan depuis les anciens liens";
 }

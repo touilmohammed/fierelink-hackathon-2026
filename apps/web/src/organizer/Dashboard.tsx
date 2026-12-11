@@ -9,16 +9,14 @@ import type { CheckItem } from "../logistics";
 import type { FairData } from "../store";
 import { UI } from "../uiI18n";
 import { alertSection } from "./AlertDialog";
-import { daysUntil, fairStatus } from "./checks";
+import { daysUntil } from "./checks";
 import type { OrganizerSection } from "./navigation";
 import { SHELL } from "./shellI18n";
-import { localeOf } from "../lib";
 
 export type Section = "dashboard" | "map" | "fairs" | "team" | "artisans";
 
 interface Props {
   fair: DemoFair;
-  fairs: DemoFair[];
   site: FairSite;
   data: FairData;
   roster: { data?: VolunteerRoster; error?: unknown };
@@ -27,10 +25,9 @@ interface Props {
   now: Date;
   lang: Lang;
   onSection: (section: OrganizerSection) => void;
-  onOpenFair: (fair: DemoFair) => void;
 }
 
-export function Dashboard({ fair, fairs, site, data, roster, planning, checks, now, lang, onSection, onOpenFair }: Props) {
+export function Dashboard({ fair, site, data, roster, planning, checks, now, lang, onSection }: Props) {
   const s = SHELL[lang];
   const d = UI[lang];
   const t = ORG[lang];
@@ -49,7 +46,6 @@ export function Dashboard({ fair, fairs, site, data, roster, planning, checks, n
       ratio: staff && staff.total > 0 ? staff.filled / staff.total : undefined },
   ];
   const days = daysUntil(fair.startDate, fair.endDate, now);
-  const upcomingFairs = fairs.filter((f) => fairStatus(f.startDate, f.endDate, now) !== "past");
 
   return (
     <main className="section-scroll dash">
@@ -114,27 +110,6 @@ export function Dashboard({ fair, fairs, site, data, roster, planning, checks, n
               ))}
             </ul>
           )}
-          <header className="panel-head"><h2>{s.upcoming}</h2></header>
-          <ul className="fair-list">
-            {upcomingFairs.map((f) => {
-              const st = fairStatus(f.startDate, f.endDate, now);
-              return (
-                <li key={f.key} className={f.key === fair.key ? "current" : ""}>
-                  <button onClick={() => f.key === fair.key ? onSection("fairs") : onOpenFair(f)}>
-                    <span className="fair-date">
-                      <strong>{f.startDate.slice(8, 10)}</strong>
-                      <small>{new Date(`${f.startDate}T12:00:00`).toLocaleDateString(localeOf(lang), { month: "short" })}</small>
-                    </span>
-                    <span className="fair-info">
-                      <strong>{f.name}</strong>
-                      <span className="muted small">{f.sites.map((x) => x.name).join(" · ")}</span>
-                    </span>
-                    <span className={`status ${st}`}>{f.key === fair.key ? s.current : st === "live" ? s.statusLive : st === "past" ? s.statusPast : s.statusUpcoming}</span>
-                  </button>
-                </li>
-              );
-              })}
-            </ul>
           <button type="button" className="text-link" onClick={() => onSection("program")}>{STRINGS[lang].program}</button>
         </section>
 

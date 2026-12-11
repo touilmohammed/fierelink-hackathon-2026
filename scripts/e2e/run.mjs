@@ -163,7 +163,7 @@ try {
     } finally {
       await context.close().catch(() => {});
       // Le plan est partagé côté serveur : chaque scénario repart du plan de départ.
-      for (const demo of ["festa", "sagra"]) await fetchAs(`${BASE}/api/fairs/${demo}/plan`, { method: "DELETE" }).catch(() => {});
+      await fetchAs(`${BASE}/api/fairs/festa/plan`, { method: "DELETE" }).catch(() => {});
     }
   }
 } finally {

@@ -1,6 +1,5 @@
 /**
- * Foires : les foires de l'espace (dates, lieux, statut) et la fiche de la foire ouverte :
- * sites, infos pratiques, programme jour par jour et supports à diffuser.
+ * Fiche de la foire : dates, sites, infos pratiques, programme et supports à diffuser.
  */
 import { programDays, sortProgram, type Lang, type ProgramItem } from "@fierelink/shared";
 import { fairDates } from "../communication";
@@ -17,43 +16,35 @@ import { SHELL } from "./shellI18n";
 
 interface Props {
   fair: DemoFair;
-  fairs: DemoFair[];
   program: ProgramItem[];
-  standCount: (f: DemoFair) => number;
+  standCount: number;
   now: Date;
   lang: Lang;
-  onOpenFair: (f: DemoFair) => void;
   onShowSite: (siteId: string) => void;
   onManageProgram: () => void;
   onPrintPoster: () => void;
   toast: (msg: string) => void;
 }
 
-export function Fairs({ fair, fairs, program, standCount, now, lang, onOpenFair, onShowSite, onManageProgram, onPrintPoster, toast }: Props) {
+export function Fairs({ fair, program, standCount, now, lang, onShowSite, onManageProgram, onPrintPoster, toast }: Props) {
   const s = SHELL[lang];
   const t = ORG[lang];
   const d = UI[lang];
   const siteName = (id: string) => fair.sites.find((x) => x.id === id)?.name ?? "";
-  const statusText = (f: DemoFair) => {
-    const st = fairStatus(f.startDate, f.endDate, now);
-    return st === "live" ? s.statusLive : st === "past" ? s.statusPast : s.statusUpcoming;
-  };
+  const status = fairStatus(fair.startDate, fair.endDate, now);
+  const statusText = status === "live" ? s.statusLive : status === "past" ? s.statusPast : s.statusUpcoming;
 
   return (
     <main className="section-scroll fairs">
-      <DataTable label={s.fairsTitle} columns={[d.name, d.site, d.dates, d.status, d.stands, d.program, d.actions]}>
-        {fairs.map((entry) => (
-          <tr key={entry.key} className={entry.key === fair.key ? "current" : undefined}>
-            <th scope="row">{entry.name}</th>
-            <td>{entry.sites.map((site) => site.name).join(" · ")}</td>
-            <td>{fairDates(entry.startDate, entry.endDate, lang)}</td>
-            <td><span className={`status ${fairStatus(entry.startDate, entry.endDate, now)}`}>{statusText(entry)}</span></td>
-            <td>{standCount(entry)}</td>
-            <td>{entry.key === fair.key ? program.length : entry.program.length}</td>
-            <td>{entry.key === fair.key ? <span className="small">{s.current}</span> :
-              <button type="button" className="small-btn secondary" onClick={() => onOpenFair(entry)}>{s.open}</button>}</td>
-          </tr>
-        ))}
+      <DataTable label={s.fairsTitle} columns={[d.name, d.site, d.dates, d.status, d.stands, d.program]}>
+        <tr>
+          <th scope="row">{fair.name}</th>
+          <td>{fair.sites.map((site) => site.name).join(" · ")}</td>
+          <td>{fairDates(fair.startDate, fair.endDate, lang)}</td>
+          <td><span className={`status ${status}`}>{statusText}</span></td>
+          <td>{standCount}</td>
+          <td>{program.length}</td>
+        </tr>
       </DataTable>
 
       <div className="section-grid">

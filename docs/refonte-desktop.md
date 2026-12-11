@@ -2,7 +2,7 @@
 
 ## Audit du projet
 
-Le frontend React et Vite utilise des fragments d’URL et travaille sur deux foires de démonstration. Un changement de foire recharge l’application avec le jeu de données et la clé de stockage correspondants. Les stands, zones, photos et rendez-vous sont modifiables depuis le navigateur. Les onglets d’une même foire partagent les modifications locales. L’API Express enregistre les inscriptions bénévoles en mémoire et protège le registre et le planning par le PIN organisateur. Les schémas Zod de `@fierelink/shared` valident les formulaires et les données de démo.
+Le frontend React et Vite utilise des fragments d’URL et charge la Festa di u Legnu, avec ses deux sites à Vezzani et Padula. Les stands, zones, photos et rendez-vous sont modifiables depuis le navigateur. Les onglets partagent les modifications locales. L’API Express enregistre les inscriptions bénévoles et réserve le registre et le planning au compte organisateur. Les schémas Zod de `@fierelink/shared` valident les formulaires et les données de démo.
 
 L’audit du README, des sprints, des migrations, des fixtures, des contrats et des tests a remonté quatre points principaux.
 

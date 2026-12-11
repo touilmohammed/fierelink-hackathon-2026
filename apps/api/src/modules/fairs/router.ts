@@ -1,8 +1,9 @@
 /**
  * Plan de la foire modifié par l'organisateur (stands, zones, photo du plan papier, programme),
- * partagé avec tous les visiteurs. Une entrée par foire de démo (« festa », « sagra »).
+ * partagé avec tous les visiteurs sous la clé « festa ».
  * Lecture publique ; écriture et remise à zéro réservées à l'admin. Monté sur /api/fairs.
  */
+import { FESTA_FAIR_KEY } from "@fierelink/shared";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { Router, type RequestHandler } from "express";
 import { z } from "zod";
@@ -52,30 +53,26 @@ export function createSupabasePlanRepo(db: SupabaseClient): PlanRepo {
   };
 }
 
-const FAIR_KEY = /^[a-z0-9-]{1,40}$/;
-
 export function fairsRouter(repo: PlanRepo, admin: RequestHandler): Router {
   const r = Router();
-  const key = (raw: unknown) => (typeof raw === "string" && FAIR_KEY.test(raw) ? raw : null);
 
   r.get("/:key/plan", async (req, res) => {
-    const k = key(req.params.key);
-    const plan = k ? await repo.get(k) : undefined;
+    if (req.params.key !== FESTA_FAIR_KEY) return void res.status(404).json({ error: "not_found" });
+    const plan = await repo.get(FESTA_FAIR_KEY);
     if (!plan) return void res.status(404).json({ error: "no_plan" }); // le front garde le plan de départ
     res.setHeader("Cache-Control", "no-store");
     res.json(plan);
   });
 
   r.put("/:key/plan", admin, async (req, res) => {
-    const k = key(req.params.key);
-    if (!k) return void res.status(404).json({ error: "not_found" });
+    if (req.params.key !== FESTA_FAIR_KEY) return void res.status(404).json({ error: "not_found" });
     const data = FairPlanSchema.parse((req.body as { data?: unknown } | undefined)?.data);
-    res.json(await repo.put(k, data));
+    res.json(await repo.put(FESTA_FAIR_KEY, data));
   });
 
   r.delete("/:key/plan", admin, async (req, res) => {
-    const k = key(req.params.key);
-    if (k) await repo.remove(k);
+    if (req.params.key !== FESTA_FAIR_KEY) return void res.status(404).json({ error: "not_found" });
+    await repo.remove(FESTA_FAIR_KEY);
     res.status(204).end();
   });
 
