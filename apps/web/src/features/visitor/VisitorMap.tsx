@@ -1,6 +1,8 @@
 import { label, type FairSite, type Lang, type Stand } from "@fierelink/shared";
 import { lazy, Suspense, useState, type CSSProperties } from "react";
 import { api } from "../../api";
+import { Compass } from "../../components/Compass";
+import { MOTION_TEXT } from "../../components/motionI18n";
 import { fairDates } from "../../communication";
 import type { Highlight } from "../../components/FairMapView";
 import { Icon } from "../../components/Icon";
@@ -64,8 +66,11 @@ export function VisitorMap({ fair, data, site, lang, selected, highlight, showPo
       <aside className="visitor-map-sidebar" aria-labelledby="visitor-fair-name">
         <div className="visitor-map-tools">
           <div className="visitor-fair-title">
-            <h1 id="visitor-fair-name">{fair.name}</h1>
-            <p>{fairDates(fair.startDate, fair.endDate, lang)}</p>
+            <div className="visitor-band-text">
+              <h1 id="visitor-fair-name">{fair.name}</h1>
+              <p>{fairDates(fair.startDate, fair.endDate, lang)}</p>
+            </div>
+            <Compass label={MOTION_TEXT[lang].compass} className="band-compass" />
           </div>
           <label className="visitor-fair-picker">
             <span>{labels[lang].fair}</span>
@@ -91,11 +96,15 @@ export function VisitorMap({ fair, data, site, lang, selected, highlight, showPo
           </div>
           <div className="chips" role="group" aria-label={d.category}>
             <button type="button" className={category === null ? "on" : ""} aria-pressed={category === null}
-              onClick={() => chooseCategory(null)}>{t.all} ({siteStands.length})</button>
+              onClick={() => chooseCategory(null)}>
+              <span className="chip-name">{t.all}</span><span className="chip-count">{siteStands.length}</span>
+            </button>
             {categories.map((option) => (
               <button key={option.key} type="button" className={category === option.key ? "on" : ""}
                 aria-pressed={category === option.key} onClick={() => chooseCategory(option.key)}>
-                <span className="dot" style={{ backgroundColor: categoryColor(option.color) }} />{label(option.labels, lang)}
+                <span className="dot" style={{ backgroundColor: categoryColor(option.color) }} />
+                <span className="chip-name">{label(option.labels, lang)}</span>
+                <span className="chip-count">{siteStands.filter((stand) => stand.category === option.key).length}</span>
               </button>
             ))}
           </div>
@@ -133,6 +142,7 @@ export function VisitorMap({ fair, data, site, lang, selected, highlight, showPo
             lang={lang} selectedId={selected?.id ?? null} onSelect={onSelect} highlight={highlight} />
           {selected && <StandSheet stand={selected}
             category={fair.categories.find((option) => option.key === selected.category)}
+            siteName={fair.sites.find((option) => option.id === selected.siteId)?.name}
             lang={lang} onClose={onClose} />}
         </Suspense>
       </section>

@@ -61,20 +61,20 @@ export function ArtisanSpace({ account, unverified, lang, onLang, onSignOut, onP
         </div>
       </header>
 
-      {unverified && <div className="offline" role="status">📴 {t.errOffline}</div>}
+      {unverified && <div className="offline" role="status">{t.errOffline}</div>}
 
       <main className="volunteer-scroll artisan-space">
         {account.status === "pending" && (
           <div className="card pending-card" role="status">
-            <strong>⏳ {t.pendingTitle}</strong>
+            <strong>{t.pendingTitle}</strong>
             <span>{t.pendingText}</span>
           </div>
         )}
 
         {active && (
           <section className="artisan-inbox">
-            <h2>📨 {t.inboxTitle}</h2>
-            {error && <div className="error-box" role="alert">⚠️ {error}</div>}
+            <h2>{t.inboxTitle}</h2>
+            {error && <div className="error-box" role="alert">{error}</div>}
             {forms?.length === 0 && <p className="muted">{t.inboxEmpty}</p>}
             {forms?.map((form) => (
               <article key={form.id} className="card form-card" data-form={form.id}>
@@ -87,7 +87,7 @@ export function ArtisanSpace({ account, unverified, lang, onLang, onSignOut, onP
                   <FormAnswer form={form} lang={lang} onDone={async () => { setOpenId(null); await load(); }} onCancel={() => setOpenId(null)} />
                 ) : (
                   <button type="button" className="big-btn secondary" onClick={() => setOpenId(form.id)}>
-                    {form.response ? t.editAnswers : `✍️ ${t.open}`}
+                    {form.response ? t.editAnswers : t.open}
                   </button>
                 )}
               </article>
@@ -138,7 +138,7 @@ function FormAnswer({ form, lang, onDone, onCancel }: { form: ArtisanInboxItem; 
   return (
     <div className="form-answer">
       {form.fields.map(input)}
-      {error && <div className="error-box" role="alert">⚠️ {error}</div>}
+      {error && <div className="error-box" role="alert">{error}</div>}
       <button type="button" className="btn-primary" disabled={busy} onClick={() => void send()}>{busy ? t.sending : t.sendAnswers}</button>
       <button type="button" className="btn-ghost" onClick={onCancel}>{t.close}</button>
     </div>

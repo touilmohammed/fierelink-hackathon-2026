@@ -6,6 +6,7 @@ import { ProgramView } from "./components/ProgramView";
 import { WeatherCard } from "./components/WeatherCard";
 import { demoKeyFrom, loadDemoFair } from "./demoFair";
 import { loadSavedRegistration } from "./features/volunteers/registration";
+import { VolunteerWelcome } from "./features/volunteers/VolunteerWelcome";
 import { MorePage } from "./features/visitor/MorePage";
 import { VisitorMap } from "./features/visitor/VisitorMap";
 import { useAsync, useOnline } from "./hooks";
@@ -67,6 +68,8 @@ function FairExperience({ demo, location, navigate, lang, setLang, online }: Fai
   const setTab = (next: VisitorTab) => navigate(HASHES[next]);
   const siteId = siteFromUrl(location.search, fair.sites.map((s) => s.id));
   const [showPoi, setShowPoi] = useState(location.hash === "#autour");
+  /** Dialogue d'accueil avant l'inscription bénévole (pas affiché si une inscription est déjà enregistrée). */
+  const [welcome, setWelcome] = useState(false);
   const [selected, setSelected] = useState<Stand | null>(null);
   const [highlight, setHighlight] = useState<Highlight | null>(null);
   const now = useMemo(() => demoNow(window.location.search), []);
@@ -83,6 +86,9 @@ function FairExperience({ demo, location, navigate, lang, setLang, online }: Fai
   }, [siteId]);
 
   const hasSavedRegistration = Boolean(loadSavedRegistration(fair.volunteerFairId));
+  const goJoin = () => navigate("/join/" + fair.volunteerFairId + location.search);
+  /** « Bénévole » : accueil d'abord ; « Mon inscription » mène directement au récapitulatif. */
+  const openJoin = () => (hasSavedRegistration ? goJoin() : setWelcome(true));
 
   const site = fair.sites.find((s) => s.id === siteId)!;
 
@@ -189,7 +195,7 @@ function FairExperience({ demo, location, navigate, lang, setLang, online }: Fai
   return (
     <VisitorLayout lang={lang} onLang={setLang} fair={fair} tab={tab} onTab={setTab}
       online={online} hasSavedRegistration={hasSavedRegistration}
-      onJoin={() => navigate("/join/" + fair.volunteerFairId + location.search)}>
+      onJoin={openJoin}>
       {tab === "plan" && (
         <VisitorMap fair={fair} data={data} site={site} lang={lang} selected={selected}
           showPoi={showPoi} highlight={highlight} onSite={switchSite}
@@ -209,9 +215,13 @@ function FairExperience({ demo, location, navigate, lang, setLang, online }: Fai
       )}
       {tab === "program" && <ProgramView items={data.program} sites={fair.sites} fairName={fair.name} lang={lang} now={now} onShow={showOnMap} />}
       {tab === "more" && <MorePage lang={lang} onLang={setLang} fair={fair} hasSavedRegistration={hasSavedRegistration}
-        onJoin={() => navigate("/join/" + fair.volunteerFairId + location.search)} onPro={() => setTab("organize")} onFair={switchFair} />}
+        onJoin={openJoin} onPro={() => setTab("organize")} onFair={switchFair} />}
       {tab === "weather" && <WeatherCard weather={weather.data} startDate={fair.startDate} lang={lang}
         loading={weather.loading} failed={!!weather.error} rules={fair.rules} />}
+      {welcome && <VolunteerWelcome lang={lang} onClose={() => setWelcome(false)} onStart={() => {
+        setWelcome(false);
+        goJoin();
+      }} />}
     </VisitorLayout>
   );
 }

@@ -22,7 +22,7 @@ export default async function ({ base, newPage, clickText, shot, wait }) {
   await page.waitForFunction(() => [...document.querySelectorAll(".org-panel button")].some((b) => /Bénévoles \(\d+\/\d+\)/.test(b.textContent)));
 
   const text = () => page.$eval("textarea.message", (e) => e.value);
-  await clickText(page, "Communiquer");
+  await clickText(page, "Communiquer", ".org-panel button");
   await page.waitForSelector("textarea.message");
   let msg = await text();
   assert.match(msg, /^Festa di u Legnu/);
@@ -86,6 +86,10 @@ export default async function ({ base, newPage, clickText, shot, wait }) {
   await visitor.waitForSelector(".program-item");
   await clickText(visitor, "Tout le programme dans mon agenda");
   await clickText(visitor, "Agenda", ".program-day .program-item button");
+  // Confirmation : titre, date, lieu, puis « Ajouter à mon agenda » crée le même fichier qu'avant.
+  await visitor.waitForSelector(".fl-dialog[open]");
+  assert.match(await visitor.$eval(".fl-dialog", (e) => e.textContent), /Ouverture de la foire.*Date.*Lieu.*Vezzani/s);
+  await clickText(visitor, "Ajouter à mon agenda", ".fl-dialog button");
   await visitor.waitForFunction(() => window.__files.length === 2);
   const files = await visitor.evaluate(() => window.__files);
   const all = files.find((f) => f.name.startsWith("programme-"));

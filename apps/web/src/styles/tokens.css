@@ -7,11 +7,21 @@
  *   blanc / terre cuite 6,35   terre cuite / papier 5,0 (liens, boutons ; jamais le texte courant)
  *   bleu / papier 7,0   châtaigne / papier 7,1   erreur / papier 6,6   olive / papier 6,0
  *   chiffres blancs sur les 6 couleurs de catégories : 6,3 à 9,0
+ *   papier sur châtaigne (bandeaux) 7,1   papier sur encre 13,3
  *
  * Noms historiques conservés pour ne pas toucher tous les composants :
  *   --cyan*  = action principale (terre cuite)   --gold* = châtaigne (titres de section)
  */
 
+/* Chiffres sans zéro barré (Roboto, chiffres seuls, largeur fixe) : Atkinson barre le zéro. */
+@font-face {
+  font-family: "FL Chiffres";
+  src: url("/fonts/digits.woff2") format("woff2");
+  font-weight: 400 800;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+30-39;
+}
 @font-face {
   font-family: "Atkinson Hyperlegible Next";
   src: url("/fonts/atkinson-hyperlegible-next.woff2") format("woff2");
@@ -117,6 +127,24 @@
   --frame: var(--border) solid var(--ink);
   --tab-mark: 4px;
   --shadow: 3px 3px 0 var(--ink);
+  /* Ombre décalée au survol d'un bouton (pointeur fin) : l'ombre glisse, le bouton ne se soulève pas. */
+  --shadow-hover: 2px 2px 0 var(--ink);
+  /* Mouvement : transform et opacity seulement, coupés par prefers-reduced-motion. */
+  --motion-fast: 120ms;
+  --motion-base: 200ms;
+  --motion-screen: 150ms;
+  --motion-spin: 600ms;
+  --motion-ease: cubic-bezier(0.2, 0.7, 0.3, 1);
+  --press-offset: 2px;
+  --hover-scale: 1.1;
+  --compass-size: 48px;
+  /* Tracé d'exploration (RouteDecoration) et fiche stand. */
+  --content-max: 960px;
+  --route-cycle: 24s;
+  --route-min-gutter: 72px;
+  --route-opacity: 0.55;
+  --route-dot: 8px;
+  --rise-offset: 8px;
   --backdrop: rgb(35 28 20 / 45%);
   --focus-ring: 3px solid var(--focus);
   --focus-offset: 2px;
@@ -134,13 +162,31 @@
   --size-label: 16px;
   --size-section: 1.375rem;
   --size-page: 1.75rem;
-  --size-time: 1.375rem;
+  --size-time: 1.75rem;
+  --size-band: clamp(1.9rem, 3.4vw, 2.6rem);
+  --size-figure: 3.6rem;
+  --size-stamp: 15px;
+  --size-dash-figure: 4rem;
+  --size-dash-figure-phone: clamp(2.5rem, 12vw, 4rem);
+  --progress-h: 12px;
+  --side-width: 232px;
 
   /* Polices */
-  --sans: "Atkinson Hyperlegible Next", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --sans: "FL Chiffres", "Atkinson Hyperlegible Next", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
   --serif: "Bitter", "Rockwell", Georgia, serif;
   --slab: var(--serif);
   --display: var(--sans);
+  --numbers: var(--slab);
+
+  /* Bandeaux en aplat (affiche) */
+  --band-bg: var(--chestnut);
+  --band-fg: var(--paper);
+
+  /* Étiquettes façon tampon d'encre */
+  --stamp-tracking: .08em;
+
+  /* Grain de papier très léger (≤ 4 % d'opacité), derrière les surfaces pleines. */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .14 0 0 0 0 .11 0 0 0 0 .08 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.04'/%3E%3C/svg%3E");
 
   font: var(--size-body)/1.5 var(--sans);
   color: var(--text);
@@ -149,5 +195,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  :root { --grain: none; }
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }

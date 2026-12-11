@@ -34,6 +34,66 @@ Bouton **🔐 Espace pro** en haut de l'écran (ou `/#pro`). Comptes de démonst
 
 Sécurité : mots de passe hachés (scrypt salé) ; session dans un cookie `HttpOnly` `SameSite=Strict` (illisible par la page, jamais envoyé par un autre site) ; 10 essais de connexion par IP et par 10 minutes ; compte suspendu = sessions fermées. Les e-mails ne partent pas du serveur : l'admin clique sur « Envoyer par e-mail » et sa messagerie s'ouvre avec les artisans en copie cachée. Comptes, sessions, formulaires, inscriptions bénévoles et plan de la foire sont enregistrés dans Supabase quand il est configuré (voir « Base de données Supabase »), sinon en mémoire (ils repartent alors de zéro au redémarrage de l'API).
 
+
+### 4. Générateur de visuels
+
+Écran organisateur **Communiquer** (`/#organiser/communiquer`) : un visuel prêt à publier et sa légende, à partir des données de la foire.
+
+- **Réglages** : format carré 1080 × 1080 ou story 1080 × 1920, langue (français, corse, anglais, italien), cible du QR code (inscription bénévole ou page publique), 1 à 3 temps forts du programme (par défaut : les 3 premiers rendez-vous).
+- **Visuel** : PNG dessiné côté serveur, aux couleurs du projet (papier, encre, terre cuite, olive, bandeau châtaigne), polices Bitter et Atkinson Hyperlegible, logo actuel, nom, dates, lieux, temps forts (heure et lieu) et QR code.
+- **Légende** : 2 à 4 phrases rédigées par une IA, modifiables, suivies du lien. Fournisseurs essayés dans l'ordre : **Mistral** (`MISTRAL_API_KEY`, modèle `mistral-small-latest` ou `MISTRAL_MODEL`), puis **Claude** en option (`ANTHROPIC_API_KEY`). Sans clé, ou si tous échouent, une légende de repli (modèle fixe, sans IA) est proposée et l'écran le signale. La réponse indique la source (`captionSource` : `mistral`, `claude` ou `repli`).
+- **Actions** : « Télécharger l'image », « Copier la légende », « Partager » (feuille de partage du téléphone avec l'image ; sinon téléchargement).
+- **Corse** : la réponse porte `relecture_humaine_requise: true` ; l'écran affiche « À relire avant de publier » et bloque les trois actions tant que « J'ai relu » n'est pas coché.
+
+```
+Écran « Communiquer »  ──POST /api/fairs/:foire/visuals──▶  API (admin, 10/min par compte, zod strict)
+                                                              ├─ données : jeu de démo + programme enregistré (fair_plans)
+                                                              ├─ image  : Satori (arbre d'éléments) → SVG → resvg → PNG
+                                                              │           polices TTF et logo lus sur le disque, QR code local
+                                                              └─ légende : Mistral (mistral-small-latest)
+                                                                           └─ sinon Claude en option (claude-opus-5-5, effort low)
+                                                                              └─ sinon modèle fixe (pas de clé, échec, refus)
+◀── { image (PNG data URI), caption, captionSource, relecture_humaine_requise, link, timings }
+```
+
+**Choix du rendu** : Satori + resvg plutôt que Playwright. Render installe le binaire précompilé de resvg (`@resvg/resvg-js-linux-x64-gnu`) avec un simple `npm ci`, alors qu'un navigateur sans interface (Playwright) demande de télécharger Chromium (~150 Mo) et ses bibliothèques système à chaque build. Satori reçoit un arbre d'éléments, pas du HTML : les textes saisis par les organisateurs restent des valeurs, sans injection possible.
+
+**Sécurité** : clés Mistral et Claude uniquement dans les variables d'environnement du serveur (`.env`, tableau de bord Render), jamais dans le front ni dans le dépôt ; rôle admin vérifié par l'API ; liste blanche stricte des paramètres (aucun texte libre accepté) ; textes de la foire coupés à une longueur maximale ; données de la foire transmises à l'IA comme données balisées, avec consigne d'ignorer toute instruction qu'elles contiendraient ; légende sans lien ni caractère de contrôle, sinon repli ; aucune clé ni requête dans les journaux.
+
+**Mesures** (poste de développement Windows, Node 24, légende de repli ; `npx tsx scripts/measure-visuals.ts` dans `apps/api`) : carré ≈ 60 ms par requête (image ≈ 55 ms, PNG ≈ 100 Ko), story ≈ 90 ms (image ≈ 80 ms, PNG ≈ 150 Ko) ; premier appel ≈ 160 ms (chargement des polices). La légende par IA s'exécute en parallèle de l'image et ajoute le temps de l'appel réseau. Les données envoyées à l'IA sont publiques (nom, dates, lieux, programme), sans donnée personnelle ; vérifier les conditions d'utilisation de l'offre choisie (offre gratuite de Mistral notamment).
+
+Captures et exemples : [`docs/screenshots/generateur-visuels/`](docs/screenshots/generateur-visuels/) (`exemple-carre.png`, `exemple-story.png`, écran avant/après en 375 et 1280 px).
+
+### 5. Interactions et animations
+
+Écrans visiteur seulement (Plan, Programme, Infos, Plus) : des mouvements courts, en CSS et SVG, sans nouvelle dépendance.
+
+- **Boussole du logo** : un clic, Entrée ou Espace sur le logo lui fait faire un tour (600 ms) et ramène toujours au plan. Le bouton est nommé (« FiereLink, … : revenir au plan »).
+- **Petite boussole** (48 px, papier sur châtaigne) dans le bandeau de titre de Programme, Infos et Plan (sur ordinateur ; le bandeau du plan est masqué sur téléphone pour laisser la place à la carte). C'est un bouton : un tour par clic, jamais posé sur la carte.
+- **Onglets** : le soulignement glisse vers l'onglet choisi (transform seulement).
+- **Boutons encadrés** : au survol (souris), l'ombre décalée se rapproche ; à l'appui, le bouton s'enfonce de 2 px et l'ombre disparaît. Pas d'effet de soulèvement.
+- **Filtres** (légende de la carte, jours du programme) : fond et couleur en transition.
+- **Repères de stand** : agrandis à 110 % au survol, sur l'élément intérieur (le placement Leaflet n'est pas touché).
+- **Changement d'écran** : fondu de 150 ms ; la page « Plus » monte de 8 px.
+
+**Règles** : durées et courbe dans les jetons (`--motion-fast` 120 ms, `--motion-base` 200 ms, `--motion-screen` 150 ms, `--motion-spin` 600 ms, `--motion-ease`), couleurs des jetons uniquement, seulement `transform` et `opacity` (le fond des filtres excepté), aucune boucle. Composants réutilisables : `Compass` (`components/Compass.tsx`) et le crochet `useSpin` (`motion.ts`).
+
+**Mouvement réduit** : avec `prefers-reduced-motion: reduce`, tout est coupé (`document.getAnimations()` reste vide) ; l'aiguille de la boussole change de position d'un quart de tour, sans rotation. Les tests de bout en bout émulent ce réglage par défaut ; `newPage({ motion: true })` les active (scénario `17-animations`).
+
+**Contrastes** : papier sur châtaigne 7,1:1 ; focus bleu 3 px sur papier 7,0:1, doublé d'un anneau papier sur le bandeau (le bleu seul sur châtaigne ferait 1,0:1) ; soulignement terre cuite sur papier 5,0:1.
+
+**Mesures** (Edge sans interface, 375 px, processeur ralenti ×4) : tour de la boussole sans image au-delà de 33 ms (p95 7 ms) ; changement d'onglet p95 7 ms, une seule image lente au montage de l'écran ; aucune animation active au repos. Détail dans [`docs/screenshots/interactions/perf.json`](docs/screenshots/interactions/perf.json), captures avant/après en 375 et 1280 px dans [`docs/screenshots/interactions/`](docs/screenshots/interactions/).
+
+**Dialogues** (`components/Dialog.tsx`, base commune) : `<dialog>` natif ouvert en modal, `aria-modal`, titre relié, Échap et clic sur le fond pour fermer, Tab qui reste dans la boîte, focus initial sur l'action principale puis rendu au bouton d'origine ; cadre 2 px, ombre décalée, fond sombre sans flou ; ouverture et fermeture animées (opacity et transform).
+
+- **Agenda** (Programme, « Agenda → ») : titre, date, lieu, puis « Ajouter à mon agenda » crée le même fichier `.ics` qu'avant. « Tout le programme dans mon agenda » reste direct.
+- **Devenir bénévole** (« Bénévole » dans l'en-tête ou « Plus ») : âge minimum (18 ans), informations demandées, puis « Commencer » ouvre le parcours d'inscription existant. Si une inscription est déjà enregistrée sur l'appareil, « Mon inscription » y mène directement.
+- **Fiche stand** : monte à l'ouverture, redescend à la fermeture ; affiche l'exposant (s'il est renseigné) et le lieu (site et emplacement). Elle reste non modale pour que la carte reste utilisable ; Échap la ferme et le focus revient à l'élément d'origine. L'étiquette des zones ne change pas.
+
+**Tracé d'exploration** (`components/RouteDecoration.tsx`, monté une fois dans la mise en page visiteur) : un chemin pointillé courbe dans chaque marge latérale (terre cuite à gauche, olive à droite), parcouru par trois points en 24 s (`--route-cycle`). Décor seulement (`aria-hidden`, `pointer-events: none`), sous le contenu, jamais sur le plan. Il n'est dessiné que dans les marges vides à côté de la colonne de contenu (au moins `--route-min-gutter`, soit à partir d'environ 1 140 px de large) : aucun texte ne passe dessus, donc aucun contraste de texte ne baisse (le texte secondaire, à 7,5:1 sur papier, tomberait à environ 6:1 sous un trait même très léger). Sur téléphone et tablette, il n'apparaît donc pas ; il est aussi masqué sous 360 px. Les points sont des éléments HTML déplacés par `transform` (une animation de transform sur un élément SVG recalcule la mise en page à chaque image dans Chrome) ; pause quand l'onglet est caché ; immobiles en mouvement réduit.
+
+Mesures (même méthode, processeur ralenti ×4) : au repos, 0 calcul de mise en page en 3 s, aucune image au-delà de 33 ms ; ouverture d'un dialogue : une seule mise en page, une image lente (≈ 45 ms, montage du dialogue) ; fermeture sans image lente. Détail dans [`docs/screenshots/interactions-2/perf.json`](docs/screenshots/interactions-2/perf.json), captures avant/après dans [`docs/screenshots/interactions-2/`](docs/screenshots/interactions-2/).
+
 ---
 
 ## Architecture du monorepo
@@ -41,7 +101,7 @@ Sécurité : mots de passe hachés (scrypt salé) ; session dans un cookie `Http
 ```
 ├── apps/
 │   ├── web/                 # Frontend React 19 + Vite + PWA + Leaflet
-│   └── api/                 # Backend Node.js / Express + validation Zod (/api/geo, /api/volunteers)
+│   └── api/                 # Backend Node.js / Express + validation Zod (/api/geo, /api/volunteers, /api/fairs)
 ├── packages/
 │   └── shared/              # Schémas Zod et types TypeScript partagés (@fierelink/shared)
 ├── supabase/
@@ -166,6 +226,7 @@ npm run build -w @fierelink/web
 |---|---|---|
 | `GET` | `/api/fairs/:foire/plan` | Plan modifié (stands, zones, photo du plan, programme) — public ; `404` = plan de départ |
 | `PUT` / `DELETE` | `/api/fairs/:foire/plan` | Enregistrement, remise à zéro — admin connecté |
+| `POST` | `/api/fairs/:foire/visuals` | Visuel de communication : `{ format: "carre" \| "story", lang: "fr" \| "co" \| "en" \| "it", highlights?: [id…] (1 à 3), target?: "benevole" \| "public" }` → PNG (data URI) et légende — admin connecté, 10 par minute |
 | `GET` | `/health` | État de l'API et stockage utilisé (`supabase` ou `memory`) |
 
 ### Module Géo (`/api/geo`)

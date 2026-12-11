@@ -53,6 +53,8 @@ const server = spawn(process.execPath, [path.join(ROOT, "node_modules/tsx/dist/c
     HOST: "localhost",
     LOGIN_RATE_LIMIT: "1000", // les scénarios ouvrent beaucoup de sessions depuis la même adresse
     STORAGE: "memory", // jamais la vraie base Supabase, même si le .env la configure
+    MISTRAL_API_KEY: "", // légende de repli : aucun appel à Mistral ni à Claude pendant les tests
+    ANTHROPIC_API_KEY: "",
   },
   stdio: ["ignore", "pipe", "pipe"],
 });
@@ -97,10 +99,13 @@ function makeHelpers(context, name) {
    * login : compte de démo déjà connecté ("admin" par défaut, "artisan"), ou false pour tester sans compte.
    * La session (cookie HttpOnly) est ouverte par l'API puis posée dans le contexte du navigateur.
    * isolated : contexte de navigateur à part (cookies séparés), pour faire jouer deux comptes en même temps.
+   * motion : animations actives (sinon le navigateur émule prefers-reduced-motion: reduce).
    */
-  async function newPage({ mobile = true, login = "admin", isolated = false } = {}) {
+  async function newPage({ mobile = true, login = "admin", isolated = false, motion = false } = {}) {
     const ctx = isolated ? await context.browser().createBrowserContext() : context;
     const page = await ctx.newPage();
+    // Animations coupées par défaut (prefers-reduced-motion) pour des tests stables ; motion: true pour les tester.
+    if (!motion) await page.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "reduce" }]);
     if (mobile) await page.setViewport({ width: 412, height: 860, isMobile: true, hasTouch: true });
     if (login) {
       const { cookie, account } = await loginAs(login);

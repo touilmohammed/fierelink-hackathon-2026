@@ -1,0 +1,207 @@
+/*
+ * Espace organisateur, « affiche de foire typographique » (PR 3/3).
+ * Menu en texte seul, en-tête en liens, tableau de bord en aplat châtaigne et grands chiffres,
+ * alertes en lignes à filets avec étiquettes, tableaux à filets et actions en liens.
+ * Cadre de 2 px réservé aux champs et à l'action principale ; aucune ombre diffuse, coins ≤ 2 px.
+ * Jetons uniquement (tokens.css). Sélecteurs limités à .org-shell : le reste de l'appli n'est pas touché.
+ */
+
+/* ---------- Menu latéral : texte seul ---------- */
+.org-shell .org-side { border-right: var(--frame); }
+.org-shell .side-brand { border-bottom: var(--rule); }
+.org-shell .side-nav-heading {
+  margin: var(--space-5) var(--space-3) var(--space-1);
+  font: 700 var(--size-small)/1.3 var(--sans);
+  letter-spacing: var(--stamp-tracking);
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.org-shell .side-nav-heading:first-child { margin-top: 0; }
+.org-shell .side-nav { gap: 0; }
+.org-shell .side-nav button {
+  --control-bg: transparent;
+  --control-fg: var(--text);
+  --control-hover: var(--paper-deep);
+  --control-active: var(--ink);
+  --control-active-fg: var(--paper);
+  min-height: var(--control);
+  border-radius: 0;
+  font-weight: 600;
+}
+.org-shell .side-nav button.on { --control-bg: var(--ink); --control-fg: var(--paper); --control-hover: var(--ink); }
+.org-shell .side-nav button.on::before { content: none; }
+@media screen and (min-width: 900px) {
+  .org-shell .nav-icon { display: none; }
+}
+
+/* ---------- En-tête : alertes, vue visiteur et déconnexion en liens ---------- */
+.org-shell .org-top { border-bottom: var(--frame); }
+.org-shell .org-top-actions { gap: var(--space-4); }
+.org-shell .bell {
+  --control-bg: transparent;
+  --control-border: transparent;
+  --control-hover: transparent;
+  --control-hover-border: transparent;
+  --control-active: transparent;
+  --control-active-fg: var(--text);
+  width: auto;
+  gap: var(--space-2);
+  padding: 0;
+  display: inline-flex;
+  font-weight: 700;
+}
+.org-shell .bell .bell-label { text-decoration: underline 2px; text-underline-offset: 4px; }
+.org-shell .bell .icon { display: none; }
+/* Nombre dans une étiquette carrée (encre pleine, chiffre papier). */
+.org-shell .bell-count {
+  position: static;
+  display: inline-grid;
+  place-items: center;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 var(--space-1);
+  border: var(--frame);
+  border-radius: var(--radius);
+  background: var(--ink);
+  color: var(--paper);
+  font: 800 var(--size-small)/1 var(--sans);
+}
+.org-shell .bell-count.is-zero { background: transparent; color: var(--text); }
+.org-shell .org-toggle.text-link { min-height: var(--control); font-weight: 700; }
+.org-shell .visitor-view .icon { display: none; }
+.org-shell .profile-name { color: var(--muted); font-size: var(--size-small); }
+
+/* ---------- Actions secondaires : liens soulignés ---------- */
+.org-shell :is(.small-btn.secondary, .big-btn.secondary, .small-btn.danger, .data-table .small-btn, .checks .small-btn) {
+  --control-bg: transparent;
+  --control-border: transparent;
+  --control-fg: var(--text);
+  --control-hover: transparent;
+  --control-hover-border: transparent;
+  --control-active: transparent;
+  --control-active-fg: var(--cyan-active);
+  width: auto;
+  min-height: var(--control);
+  padding: 0;
+  border: 0;
+  text-decoration: underline 2px;
+  text-underline-offset: 4px;
+}
+.org-shell :is(.small-btn.secondary, .big-btn.secondary, .data-table .small-btn, .checks .small-btn):hover { color: var(--cyan); }
+.org-shell :is(.small-btn.danger, .data-table .small-btn.danger) { --control-fg: var(--error); --control-active-fg: var(--error); }
+.org-shell .text-link { min-height: var(--control); font-weight: 700; }
+
+/* ---------- Surfaces : plus de cartes encadrées, des filets ---------- */
+.org-shell .panel-card { border: 0; border-top: var(--frame); border-radius: 0; background: transparent; padding: var(--space-4) 0 0; }
+.org-shell .table-wrap { border: 0; border-top: var(--frame); border-radius: 0; background: transparent; }
+.org-shell .alert-dialog .alert-dialog-header { border-bottom: var(--frame); }
+
+/* ---------- Tableau de bord ---------- */
+/* En-tête de page en aplat châtaigne : nom de la foire, J-xxx en étiquette, action principale et lien. */
+.org-shell .hero { border: 0; border-radius: 0; background: var(--band-bg); color: var(--band-fg); }
+.org-shell .hero-title { font: 800 var(--size-band)/1.1 var(--slab); color: var(--band-fg); }
+.org-shell .hero-meta { color: var(--band-fg); }
+.org-shell .hero .countdown { padding: 2px var(--space-2); background: transparent; color: var(--band-fg); border-color: var(--band-fg); font-family: var(--sans); }
+.org-shell .hero .text-link { --control-fg: var(--band-fg); --control-active-fg: var(--band-fg); color: var(--band-fg); }
+.org-shell .hero .text-link:hover { color: var(--band-fg); text-decoration-thickness: 3px; }
+.org-shell .hero :focus-visible { outline-color: var(--band-fg); }
+.org-shell .hero-actions { align-items: center; gap: var(--space-3) var(--space-5); }
+
+/* Quatre grands chiffres séparés par des filets verticaux, sans carte ni cadre. */
+.org-shell .stats { gap: 0; margin: var(--space-5) 0; background: transparent; border: 0; border-radius: 0; }
+.org-shell .stat, .org-shell .stat.alert { padding: var(--space-2) var(--space-5); border: 0; border-left: var(--rule); border-radius: 0; background: none; }
+.org-shell .stat:first-child { border-left: 0; padding-left: 0; }
+.org-shell .stat-label { order: 2; font: 700 var(--size-small)/1.3 var(--sans); letter-spacing: var(--stamp-tracking); text-transform: uppercase; color: var(--muted); }
+.org-shell .stat-value { order: 1; font: 800 var(--size-dash-figure)/1 var(--numbers); font-variant-numeric: tabular-nums lining-nums; }
+.org-shell .stat-bar { order: 3; margin: var(--space-2) 0 0; }
+.org-shell .stat-hint { order: 4; font-size: var(--size-small); }
+/* Barre de progression : 12 px, bordure d'encre 2 px, remplissage terre cuite (transform, pas de largeur animée). */
+.org-shell .stat-bar {
+  position: relative;
+  height: var(--progress-h);
+  overflow: hidden;
+  border: var(--frame);
+  border-radius: 0;
+  background: var(--surface);
+}
+.org-shell .stat-bar span {
+  position: absolute;
+  inset: 0;
+  background: var(--cyan);
+  transform: scaleX(var(--fill, 0));
+  transform-origin: left center;
+}
+
+/* Alertes du tableau de bord : une ligne par alerte, étiquette, texte, lien vers la section. */
+.org-shell .checks li, .org-shell .checks li.warn, .org-shell .checks li.ok {
+  border: 0;
+  border-bottom: var(--rule);
+  border-radius: 0;
+  background: transparent;
+  padding: var(--space-3) 0;
+}
+.org-shell .checks { gap: 0; }
+.org-shell .checks .stamp { margin-right: var(--space-2); }
+.org-shell .dash-checks li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--space-2) var(--space-4); }
+.org-shell .dash-checks .stamp { margin: 0; }
+.org-shell .checks-toggle, .org-shell .checks-toggle.warn { border: 0; border-bottom: var(--frame); border-radius: 0; background: transparent; color: var(--text); padding: 0; }
+
+/* Fenêtre d'alertes : cadre 2 px et ombre décalée nette (inchangés), lignes à filets. */
+.org-shell .alert-list { gap: 0; padding: 0 var(--space-5) var(--space-4); }
+.org-shell .alert-entry, .org-shell .alert-entry.warn, .org-shell .alert-entry.info {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  padding: var(--space-3) 0;
+  border: 0;
+  border-bottom: var(--rule);
+  border-radius: 0;
+  background: transparent;
+}
+.org-shell .alert-level { justify-self: start; }
+.org-shell .alert-level.info { color: var(--blue); }
+
+/* Agenda et foires à venir : heures en chiffres d'affiche. */
+.org-shell .agenda-time { width: 4rem; font: 800 1.25rem/1.2 var(--numbers); color: var(--text); }
+.org-shell .status { display: inline-block; padding: 2px var(--space-2); border-width: var(--border); font: 700 var(--size-small)/1.3 var(--sans); letter-spacing: var(--stamp-tracking); text-transform: uppercase; white-space: nowrap; }
+/* Compteurs de section (« 16 », « 5/17 ») : étiquette à bordure d'encre, sans fond teinté. */
+.org-shell .stat-pill { padding: 2px var(--space-2); border: var(--frame); border-radius: var(--radius); background: transparent; color: var(--text); font: 800 var(--size-small)/1.3 var(--sans); }
+.org-shell .site-list { gap: 0; }
+.org-shell .site-list li { padding: var(--space-2) 0; border-bottom: var(--rule); border-radius: 0; background: transparent; }
+
+/* ---------- Tableaux : petites capitales, filets, actions en liens ---------- */
+.org-shell .data-table thead th {
+  background: transparent;
+  border-bottom: var(--frame);
+  color: var(--muted);
+  font: 700 var(--size-small)/1.3 var(--sans);
+  letter-spacing: var(--stamp-tracking);
+  text-transform: uppercase;
+}
+.org-shell .data-table td { font-size: var(--size-label); }
+.org-shell .data-table tbody tr:hover { background: var(--paper-deep); }
+.org-shell .data-table .table-actions { gap: 0 var(--space-4); }
+.org-shell .data-table .missing { border-left: 0; }
+.org-shell .tab-strip button[aria-pressed="true"] { --control-fg: var(--text); --control-active-fg: var(--text); border-bottom-width: var(--tab-mark); font-weight: 800; }
+
+/* ---------- Téléphone ---------- */
+@media screen and (max-width: 899px) {
+  .org-shell .org-side { border-right: 0; border-top: var(--frame); }
+  .org-shell .side-nav button.on { --control-bg: var(--ink); --control-fg: var(--paper); }
+  .org-shell .org-top { flex-wrap: wrap; }
+  .org-shell .org-top-title { flex-basis: 100%; }
+  .org-shell .org-top-actions { flex-wrap: wrap; gap: var(--space-2); }
+  .org-shell .org-top-actions .langs button { min-width: var(--control); }
+  .org-shell .bell .bell-label { display: none; }
+  .org-shell .bell .icon { display: block; }
+  .org-shell .bell { min-width: var(--control); justify-content: center; }
+  .org-shell .visitor-view .icon { display: block; }
+  .org-shell .visitor-view.text-link { padding-inline-end: 0; }
+  .org-shell .visitor-view.text-link::after { content: none; }
+  .org-shell .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4) 0; }
+  /* Sur téléphone, deux colonnes : les chiffres gardent l'échelle d'affiche sans déborder (« 9/33 »). */
+  .org-shell .stat-value { font-size: var(--size-dash-figure-phone); }
+  .org-shell .stat { padding-inline: var(--space-3); }
+  .org-shell .stat:nth-child(odd) { border-left: 0; padding-left: 0; }
+  .org-shell .dash-checks li { grid-template-columns: minmax(0, 1fr); }
+  .org-shell .dash-checks .stamp { justify-self: start; }
+  .org-shell .alert-entry, .org-shell .alert-entry.warn, .org-shell .alert-entry.info { grid-template-columns: minmax(0, 1fr); }
+}

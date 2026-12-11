@@ -101,6 +101,26 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+/* Action secondaire : lien d'encre souligné de 2 px, suivi d'une flèche quand il mène ailleurs. */
+:where(.text-link) {
+  --control-bg: transparent;
+  --control-border: transparent;
+  --control-fg: var(--text);
+  --control-hover: transparent;
+  --control-hover-border: transparent;
+  --control-active: transparent;
+  --control-active-fg: var(--cyan-active);
+  position: relative;
+  justify-content: flex-start;
+  padding: 0 1.5em 0 0;
+  border: 0;
+  text-decoration: underline 2px;
+  text-underline-offset: 4px;
+}
+:where(.text-link)::after { content: "→"; position: absolute; right: var(--space-1); top: 50%; transform: translateY(-55%); }
+:where(.text-link:hover) { color: var(--cyan); }
+:where(.text-link.no-arrow) { padding-inline-end: 0; }
+:where(.text-link.no-arrow)::after { content: none; }
 :where(.link:hover) { color: var(--cyan-hover); text-decoration-thickness: 2px; }
 
 :where(input:not([type="checkbox"], [type="radio"], [type="file"], [type="range"], [type="hidden"]), select, textarea) {
@@ -171,3 +191,25 @@
   box-shadow: inset 4px 0 0 var(--ink);
 }
 .check-input:hover { background: var(--paper-deep); }
+
+/* Sélecteur de langue en texte : « FR · CO · EN · IT » séparés par des filets, sans cadre ;
+   langue active en gras, soulignée de 4 px ; chaque code garde 48 px de haut. */
+:is(.volunteer-layout, .org-shell) .langs { gap: 0; }
+:is(.volunteer-layout, .org-shell) .langs button {
+  --control-bg: transparent;
+  --control-border: transparent;
+  --control-fg: var(--muted);
+  --control-hover: transparent;
+  --control-hover-border: transparent;
+  --control-active: transparent;
+  --control-active-fg: var(--text);
+  min-width: var(--control);
+  min-height: var(--control);
+  padding-inline: var(--space-2);
+  border: 0;
+  border-radius: 0;
+  font-weight: 500;
+}
+:is(.volunteer-layout, .org-shell) .langs button + button { border-left: var(--rule); }
+:is(.volunteer-layout, .org-shell) .langs button:hover { --control-fg: var(--text); }
+:is(.volunteer-layout, .org-shell) .langs button.on { --control-fg: var(--text); font-weight: 800; box-shadow: inset 0 calc(-1 * var(--tab-mark)) 0 var(--cyan); }

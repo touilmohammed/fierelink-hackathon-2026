@@ -129,7 +129,7 @@ export default async function ({ base, newPage, clickText, shot }) {
   assert.ok(await phone.$eval(".org-side", (el) => Math.abs(el.getBoundingClientRect().bottom - innerHeight) < 2));
   await clickText(phone, "Zones et stands", ".side-nav button");
   await phone.waitForSelector(".org-panel");
-  await clickText(phone, "Communiquer");
+  await clickText(phone, "Communiquer", ".org-panel button");
   await phone.waitForSelector(".team textarea.message");
   await clickText(phone, "Vue visiteur", ".org-toggle");
   await phone.waitForSelector(".tabs");

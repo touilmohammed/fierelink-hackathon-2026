@@ -8,6 +8,7 @@ import { PRO } from "../pro/i18n";
 import { UI } from "../uiI18n";
 import type { CheckItem } from "../logistics";
 import { AlertDialog } from "./AlertDialog";
+import { COMM } from "./communicateI18n";
 import { SHELL } from "./shellI18n";
 import type { OrganizerSection } from "./navigation";
 
@@ -38,13 +39,14 @@ export function OrganizerLayout({ lang, onLang, section, onSection, fairName, si
     staffing: [d.staffing, d.shortStaffing],
     planning: [d.planning, d.shortPlanning],
     team: [d.team, s.navTeamShort],
+    communicate: [COMM[lang].nav, COMM[lang].navShort],
     artisans: [PRO[lang].navArtisans, PRO[lang].navArtisans],
   };
   function link(key: OrganizerSection) {
     return (
       <button key={key} className={section === key ? "on" : ""} aria-current={section === key ? "page" : undefined}
         onClick={() => onSection(key)}>
-        <span className="nav-icon"><Icon name={key} /></span>
+        <span className="nav-icon">{key !== "communicate" && <Icon name={key} />}</span>
         <span className="nav-label">{labels[key][0]}</span>
         <span className="nav-short">{labels[key][1]}</span>
       </button>
@@ -67,7 +69,7 @@ export function OrganizerLayout({ lang, onLang, section, onSection, fairName, si
           {link("dashboard")}
           {link("fairs")}
           <div className="side-nav-heading">{d.fairGroup}</div>
-          {(["program", "map", "staffing", "planning", "team", "artisans"] as const).map(link)}
+          {(["program", "map", "staffing", "planning", "team", "communicate", "artisans"] as const).map(link)}
         </nav>
       </aside>
 
@@ -78,17 +80,19 @@ export function OrganizerLayout({ lang, onLang, section, onSection, fairName, si
             {section !== "dashboard" && <p className="muted small">{fairName}</p>}
           </div>
           <div className="org-top-actions">
+            {/* « Alertes » en lien texte, le nombre dans une étiquette carrée (icône seule sur téléphone). */}
             <button type="button" className="bell" onClick={() => setAlertsOpen(true)}
               aria-label={`${s.alerts} (${warnings})`} title={s.alerts}>
               <Icon name="bell" />
-              {warnings > 0 && <span className="bell-count">{warnings}</span>}
+              <span className="bell-label">{s.alerts}</span>
+              <span className={`bell-count${warnings > 0 ? "" : " is-zero"}`}>{warnings}</span>
             </button>
             <AppearanceControls lang={lang} onLang={onLang} />
-            <button type="button" className="org-toggle" onClick={onVisitorView} aria-label={ORG[lang].visitorView}>
+            <button type="button" className="org-toggle text-link visitor-view" onClick={onVisitorView} aria-label={ORG[lang].visitorView}>
               <Icon name="eye" /> <span className="toggle-label">{ORG[lang].visitorView}</span>
             </button>
             <span className="profile-name">{accountName}</span>
-            <button type="button" className="org-toggle session-lock" onClick={onSignOut} title={PRO[lang].logout}>{PRO[lang].logout}</button>
+            <button type="button" className="org-toggle text-link no-arrow session-lock" onClick={onSignOut} title={PRO[lang].logout}>{PRO[lang].logout}</button>
           </div>
         </header>
         {children}

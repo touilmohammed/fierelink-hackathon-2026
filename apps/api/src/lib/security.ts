@@ -2,7 +2,7 @@
  * Protections du prototype : en-têtes de sécurité, limite de requêtes par adresse IP.
  * Sans dépendance : tout tient en mémoire (un seul processus).
  */
-import type { RequestHandler } from "express";
+import type { Request, RequestHandler, Response } from "express";
 
 /** Tuiles de la carte : chargées par la page et mises en cache par le service worker. */
 const TILES = "https://tile.openstreetmap.org";
@@ -33,15 +33,15 @@ export const securityHeaders: RequestHandler = (_req, res, next) => {
 };
 
 /**
- * Limite simple à fenêtre fixe, par IP. Pour une démo devant un jury sur le même Wi-Fi,
- * tous les téléphones peuvent partager une IP : les plafonds restent larges.
+ * Limite simple à fenêtre fixe, par IP (ou par la clé fournie, ex. le compte connecté). Pour une démo
+ * devant un jury sur le même Wi-Fi, tous les téléphones peuvent partager une IP : les plafonds restent larges.
  */
-export function rateLimit({ windowMs, max }: { windowMs: number; max: number }): RequestHandler {
+export function rateLimit({ windowMs, max, key: keyOf }: { windowMs: number; max: number; key?: (req: Request, res: Response) => string }): RequestHandler {
   const hits = new Map<string, { count: number; resetAt: number }>();
   return (req, res, next) => {
     const now = Date.now();
     if (hits.size > 10_000) for (const [k, v] of hits) if (v.resetAt <= now) hits.delete(k);
-    const key = req.ip ?? "unknown";
+    const key = keyOf ? keyOf(req, res) : (req.ip ?? "unknown");
     let entry = hits.get(key);
     if (!entry || entry.resetAt <= now) { entry = { count: 0, resetAt: now + windowMs }; hits.set(key, entry); }
     entry.count += 1;

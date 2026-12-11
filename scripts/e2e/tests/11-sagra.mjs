@@ -40,7 +40,7 @@ export default async function ({ base, newPage, clickText, shot, wait, fetchAs }
   assert.doesNotMatch(checks, /agenda culturel de Corse/, "pas d'affirmation sur l'agenda hors Corse");
   assert.match(checks, /poste de secours/);
   await clickText(org, "Sécurité, accès et météo");
-  await clickText(org, "Communiquer");
+  await clickText(org, "Communiquer", ".org-panel button");
   const msg = await org.$eval("textarea.message", (e) => e.value);
   assert.match(msg, /^Sagra dei Sapori di Barbagia\n18 et 19 septembre 2027 · Fonni — centro storico/);
   assert.ok(msg.endsWith(`${base}/?demo=sagra#programme`), "le lien garde la sagra");
@@ -53,6 +53,7 @@ export default async function ({ base, newPage, clickText, shot, wait, fetchAs }
   await open(`${base}/?demo=sagra#plan`);
   await page.waitForSelector(".stand-pin");
   await clickText(page, "Bénévole");
+  await clickText(page, "Commencer", ".fl-dialog button");
   await page.waitForSelector("#vol-firstname");
   assert.match(page.url(), /\/join\/sagra-barbagia-demo\?demo=sagra$/);
   assert.match(await page.$eval(".top", (e) => e.textContent), /Sagra dei Sapori di Barbagia · 18 et 19 septembre 2027/);
