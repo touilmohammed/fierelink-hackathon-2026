@@ -8,6 +8,7 @@ import { useEffect, useMemo, useState } from "react";
 import { api, ApiError, type VisualRequest, type VisualResult } from "../api";
 import { copyText } from "../share";
 import { COMM } from "./communicateI18n";
+import { NEW_FAIR } from "./newFairI18n";
 import { Choice } from "./parts";
 
 interface Props {
@@ -16,6 +17,8 @@ interface Props {
   program: ProgramItem[];
   lang: Lang;
   toast: (message: string) => void;
+  /** État vide (pas de programme) : mène à l'ajout du premier rendez-vous. */
+  onAddEvent?: () => void;
 }
 
 const LANG_NAMES: Record<Lang, string> = { fr: "Français", co: "Corsu", en: "English", it: "Italiano" };
@@ -41,7 +44,7 @@ function download(file: File) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-export function Communicate({ fairKey, fairName, program, lang, toast }: Props) {
+export function Communicate({ fairKey, fairName, program, lang, toast, onAddEvent }: Props) {
   const t = COMM[lang];
   const events = useMemo(() => sortProgram(program), [program]);
   const [format, setFormat] = useState<VisualRequest["format"]>("carre");
@@ -121,7 +124,12 @@ export function Communicate({ fairKey, fairName, program, lang, toast }: Props) 
           <fieldset className="choice highlights-picker">
             <legend>{t.highlights}</legend>
             <p className="muted small">{t.highlightsHint}</p>
-            {events.length === 0 && <p className="muted">{t.noProgram}</p>}
+            {events.length === 0 && (
+              <div className="empty-state" role="status">
+                <p>{NEW_FAIR[lang].noHighlights}</p>
+                {onAddEvent && <button type="button" className="text-link" onClick={onAddEvent}>{NEW_FAIR[lang].addFirstEvent}</button>}
+              </div>
+            )}
             {events.map((e) => (
               <label key={e.id} className="check-input">
                 <input type="checkbox" checked={picked.includes(e.id)} disabled={!picked.includes(e.id) && picked.length >= 3}
@@ -131,9 +139,11 @@ export function Communicate({ fairKey, fairName, program, lang, toast }: Props) 
               </label>
             ))}
           </fieldset>
-          <button type="button" className="big-btn" onClick={generate} disabled={busy}>
-            {busy ? t.generating : result ? t.regenerate : t.generate}
-          </button>
+          {events.length > 0 && (
+            <button type="button" className="big-btn" onClick={generate} disabled={busy}>
+              {busy ? t.generating : result ? t.regenerate : t.generate}
+            </button>
+          )}
           {error && <p className="error" role="alert">{error}</p>}
         </section>
 

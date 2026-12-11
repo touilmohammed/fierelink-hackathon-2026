@@ -4,7 +4,7 @@
  * Liens directs : #organiser (tableau de bord), #organiser/carte, #organiser/foires, #organiser/equipe, #organiser/artisans.
  */
 import { type Account, type AccessPoint, type FairWeather, type Lang, type LocalEvent, type TouristIndex } from "@fierelink/shared";
-import { FESTA_FAIR_KEY, getTemplate } from "@fierelink/shared";
+import { getTemplate } from "@fierelink/shared";
 import { useEffect, useState } from "react";
 import { api } from "../api";
 import type { DemoFair } from "../demoFair";
@@ -28,6 +28,8 @@ import { Team } from "./Team";
 
 interface Props {
   fair: DemoFair;
+  /** Clé de la foire ouverte (plan, visuels) : « festa » pour la démonstration. */
+  fairKey: string;
   data: FairData;
   store: ReturnType<typeof useFairData>;
   siteId: string;
@@ -51,7 +53,7 @@ interface Props {
   onVisitorView: () => void;
 }
 
-export function OrganizerApp({ fair, data, store, siteId, onSite, access, accessFailed, weather, events, tourist, now, online, account, unverified, lang, onLang, section, onSection, onSignOut, onVisitorView }: Props) {
+export function OrganizerApp({ fair, fairKey, data, store, siteId, onSite, access, accessFailed, weather, events, tourist, now, online, account, unverified, lang, onLang, section, onSection, onSignOut, onVisitorView }: Props) {
   const t = ORG[lang];
   const [teamFocus, setTeamFocus] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
@@ -133,7 +135,7 @@ export function OrganizerApp({ fair, data, store, siteId, onSite, access, access
         )}
 
         {section === "fairs" && (
-          <Fairs fair={fair} program={data.program} now={now} lang={lang}
+          <Fairs fair={fair} fairKey={fairKey} program={data.program} now={now} lang={lang}
             standCount={data.stands.length}
             onShowSite={(id) => { onSite(id); setSection("map"); }}
             onManageProgram={() => setSection("program")}
@@ -158,7 +160,7 @@ export function OrganizerApp({ fair, data, store, siteId, onSite, access, access
         )}
 
         {section === "communicate" && (
-          <Communicate fairKey={FESTA_FAIR_KEY} fairName={fair.name} program={data.program} lang={lang} toast={setToast} />
+          <Communicate fairKey={fairKey} fairName={fair.name} program={data.program} lang={lang} toast={setToast} onAddEvent={() => setSection("program")} />
         )}
 
         {section === "artisans" && <Artisans lang={lang} toast={setToast} />}

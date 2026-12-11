@@ -1,5 +1,6 @@
 /** Appels à l'API FiereLink (modules M3 géo et M2 bénévoles). En dev, /api est proxifié vers apps/api. */
 import type {
+  CreatedFair, NewFairInput,
   Account,
   AccountStatus,
   ArtisanFormWithResponses,
@@ -119,6 +120,9 @@ export const api = {
   answerForm: (formId: string, answers: Record<string, string>) =>
     send<{ response: FormResponse }>("PUT", `/api/artisan/forms/${encodeURIComponent(formId)}/response`, { answers }),
 
+  /** Foires créées par l'organisateur (la Festa de démonstration n'y figure pas). */
+  fairs: () => send<{ fairs: CreatedFair[] }>("GET", "/api/fairs"),
+  createFair: (input: NewFairInput) => send<{ fair: CreatedFair }>("POST", "/api/fairs", input),
   /** Plan partagé de la foire (null : le serveur n'en a pas, on garde le plan de départ). */
   fairPlan: async (demo: string): Promise<{ data: unknown; updatedAt: string } | null> => {
     try { return await send<{ data: unknown; updatedAt: string }>("GET", `/api/fairs/${encodeURIComponent(demo)}/plan`); }

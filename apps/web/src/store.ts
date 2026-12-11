@@ -19,8 +19,9 @@ export interface FairData {
 /** local : rien de partagé (API absente) ; saved : à jour avec le serveur ; pending : en attente d'envoi. */
 export type SyncState = "local" | "saving" | "saved" | "pending";
 
-/** Clé de stockage historique de la Festa di u Legnu. */
-const KEY = "fierelink:demo:v1";
+/** Clé de stockage historique de la Festa di u Legnu ; les foires créées ont chacune la leur. */
+const FESTA_STORAGE_KEY = "fierelink:demo:v1";
+const storageKey = (fairKey: string) => (fairKey === FESTA_FAIR_KEY ? FESTA_STORAGE_KEY : `fierelink:fair:${fairKey}:v1`);
 
 const SEND_DELAY_MS = 800; // regroupe les glisser-déposer en un seul envoi
 const REFRESH_MS = 30_000; // les visiteurs relisent le plan toutes les 30 s (et au retour sur l'onglet)
@@ -62,7 +63,8 @@ const known = {
 const upsert = <T extends { id: string }>(list: T[], item: T) =>
   list.some((x) => x.id === item.id) ? list.map((x) => (x.id === item.id ? item : x)) : [...list, item];
 
-export function useFairData(initial: () => FairData) {
+export function useFairData(initial: () => FairData, fairKey: string = FESTA_FAIR_KEY) {
+  const KEY = storageKey(fairKey);
   // Données enregistrées avant l'ajout du programme : on complète avec le programme de départ.
   const complete = useCallback((d: FairData) => ({ ...d, program: d.program ?? initial().program }), [initial]);
   const [data, setData] = useState<FairData>(() => {
@@ -87,7 +89,7 @@ export function useFairData(initial: () => FairData) {
     const sent = latest.current;
     setSync("saving");
     try {
-      const { updatedAt } = await api.putFairPlan(FESTA_FAIR_KEY, sent);
+      const { updatedAt } = await api.putFairPlan(fairKey, sent);
       known.set(KEY, updatedAt);
       if (latest.current === sent) {
         dirty.current = false;
@@ -103,7 +105,7 @@ export function useFairData(initial: () => FairData) {
   const pull = useCallback(async () => {
     if (dirty.current) return push();
     try {
-      const plan = await api.fairPlan(FESTA_FAIR_KEY);
+      const plan = await api.fairPlan(fairKey);
       if (dirty.current) return;
       const seen = known.get(KEY);
       if (plan) {
@@ -175,7 +177,7 @@ export function useFairData(initial: () => FairData) {
       known.set(KEY, null);
       localStorage.removeItem(KEY);
       apply(initial());
-      api.resetFairPlan(FESTA_FAIR_KEY).then(() => setSync("saved"), () => setSync("local"));
+      api.resetFairPlan(fairKey).then(() => setSync("saved"), () => setSync("local"));
     },
   };
 }
