@@ -4,7 +4,7 @@
  * Téléphone : une ligne fine en haut (marque, langue) et les onglets en bas, comme une application ;
  * Bénévole, Espace pro, thème et choix de la foire sont dans l'onglet « Plus ».
  */
-import { LANGS, type Lang } from "@fierelink/shared";
+import type { Lang } from "@fierelink/shared";
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import type { DemoFair } from "../demoFair";
 import { fairDates } from "../communication";
@@ -13,6 +13,7 @@ import { PRO } from "../pro/i18n";
 import { UI } from "../uiI18n";
 import { cssToken, motionToken, prefersReducedMotion, useSpin } from "../motion";
 import { Compass } from "./Compass";
+import { LangSelect } from "./LangSelect";
 import { RouteDecoration } from "./RouteDecoration";
 import { Icon, type IconName } from "./Icon";
 import { MOTION_TEXT } from "./motionI18n";
@@ -63,13 +64,7 @@ export function VisitorLayout({ lang, onLang, fair, tab, onTab, onJoin, hasSaved
         <div className="header-tools">
           {/* Téléphone et tablette : l'accès organisateur reste visible dans l'en-tête (le bouton « Espace professionnel » y est masqué). */}
           <button type="button" className="text-link org-link" onClick={() => onTab("organize")} aria-label={PRO[lang].orgLinkLabel}>{PRO[lang].orgLink}</button>
-          <label className="lang-select">
-            <span className="visually-hidden">{d.language}</span>
-            <Icon name="globe" />
-            <select value={lang} onChange={(event) => onLang(event.target.value as Lang)}>
-              {LANGS.map((code) => <option key={code} value={code}>{code.toUpperCase()}</option>)}
-            </select>
-          </label>
+          <LangSelect lang={lang} onLang={onLang} />
         </div>
       </header>
       <nav ref={indicator.navRef} className={`tabs visitor-tabs${indicator.style ? " has-indicator" : ""}`} aria-label={d.navigation}>

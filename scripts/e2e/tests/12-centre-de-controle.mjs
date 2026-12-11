@@ -107,7 +107,7 @@ export default async function ({ base, newPage, clickText, shot }) {
   await page.click(".alert-open");
   await page.waitForFunction((hash) => location.hash === hash, {}, alertTarget);
 
-  await clickText(page, "La foire", ".side-nav button");
+  await clickText(page, "Mes foires", ".side-nav button");
   await page.waitForSelector(".fairs .site-list");
   assert.equal(await page.$$eval(".fairs .site-list button", (items) => items.length), 2);
   await clickText(page, "Voir sur la carte", ".fairs .site-list li:last-child button");
@@ -128,7 +128,7 @@ export default async function ({ base, newPage, clickText, shot }) {
   await phone.waitForSelector(".hero");
   // Sur téléphone, la barre latérale laisse la place au bouton « Menu » du bandeau de titre.
   assert.equal(await phone.$eval(".org-side", (el) => getComputedStyle(el).display), "none");
-  await phone.click(".org-menu-btn");
+  await phone.click(".org-tabs button[aria-haspopup]");
   await phone.waitForSelector(".org-menu[open]");
   await clickText(phone, "Zones et stands", ".org-menu-nav button");
   await phone.waitForSelector(".org-panel");

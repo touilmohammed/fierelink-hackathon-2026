@@ -3,7 +3,7 @@ import type { Lang } from "@fierelink/shared";
 
 const fr = {
   control: "Centre de contrôle", committee: "Comité", navDashboard: "Tableau de bord", navMap: "Carte", navFairs: "Mes foires", navTeam: "Équipe & communication",
-  menu: "Menu", menuTitle: "Espace organisateur", closeMenu: "Fermer le menu", navDashboardShort: "Accueil", navMapShort: "Carte", navFairsShort: "Foires", navTeamShort: "Équipe",
+  tabVolunteers: "Bénévoles", menu: "Menu", menuTitle: "Espace organisateur", closeMenu: "Fermer le menu", navDashboardShort: "Accueil", navMapShort: "Carte", navFairsShort: "Foires", navTeamShort: "Équipe",
   alerts: "Alertes", noAlerts: "Rien d'urgent : tout est prêt sur ce site.", noActiveAlerts: "Aucune alerte active sur ce site.",
   severityWarning: "À traiter", severityInfo: "Information", openAlert: "Ouvrir la section", closeAlerts: "Fermer", seeAll: "Tout voir sur la carte",
   hello: "Bonghjornu", daysLeft: (n: number) => n > 1 ? `J-${n}` : n === 1 ? "Demain" : n === 0 ? "Aujourd'hui" : "Terminée",
@@ -24,7 +24,7 @@ type ShellDict = typeof fr;
 
 const en: ShellDict = {
   control: "Control centre", committee: "Committee", navDashboard: "Dashboard", navMap: "Map", navFairs: "My fairs", navTeam: "Team & communication",
-  menu: "Menu", menuTitle: "Organiser area", closeMenu: "Close menu", navDashboardShort: "Home", navMapShort: "Map", navFairsShort: "Fairs", navTeamShort: "Team",
+  tabVolunteers: "Volunteers", menu: "Menu", menuTitle: "Organiser area", closeMenu: "Close menu", navDashboardShort: "Home", navMapShort: "Map", navFairsShort: "Fairs", navTeamShort: "Team",
   alerts: "Alerts", noAlerts: "Nothing urgent: this site is ready.", noActiveAlerts: "No active alerts for this site.",
   severityWarning: "Needs attention", severityInfo: "Information", openAlert: "Open section", closeAlerts: "Close", seeAll: "See everything on the map",
   hello: "Hello", daysLeft: (n: number) => n > 1 ? `D-${n}` : n === 1 ? "Tomorrow" : n === 0 ? "Today" : "Over",
@@ -44,7 +44,7 @@ const en: ShellDict = {
 
 const co: ShellDict = {
   control: "Centru di cuntrollu", committee: "Cumitatu", navDashboard: "Tavulinu di bordu", navMap: "Carta", navFairs: "E mo fiere", navTeam: "Squadra è cumunicazione",
-  menu: "Menu", menuTitle: "Spaziu urganizatore", closeMenu: "Chjode u menu", navDashboardShort: "Accolta", navMapShort: "Carta", navFairsShort: "Fiere", navTeamShort: "Squadra",
+  tabVolunteers: "Vuluntarii", menu: "Menu", menuTitle: "Spaziu urganizatore", closeMenu: "Chjode u menu", navDashboardShort: "Accolta", navMapShort: "Carta", navFairsShort: "Fiere", navTeamShort: "Squadra",
   alerts: "Alerte", noAlerts: "Nunda d'urgente : tuttu hè prontu nant'à stu situ.", noActiveAlerts: "Nisuna alerta attiva nant'à stu situ.",
   severityWarning: "Da trattà", severityInfo: "Infurmazione", openAlert: "Apre a sezzione", closeAlerts: "Chjode", seeAll: "Vede tuttu nant'à a carta",
   hello: "Bonghjornu", daysLeft: (n: number) => n > 1 ? `J-${n}` : n === 1 ? "Dumane" : n === 0 ? "Oghje" : "Finita",
@@ -64,7 +64,7 @@ const co: ShellDict = {
 
 const it: ShellDict = {
   control: "Centro di controllo", committee: "Comitato", navDashboard: "Cruscotto", navMap: "Mappa", navFairs: "Fiere", navTeam: "Squadra e comunicazione",
-  menu: "Menu", menuTitle: "Area organizzatori", closeMenu: "Chiudi il menu", navDashboardShort: "Home", navMapShort: "Mappa", navFairsShort: "Fiere", navTeamShort: "Squadra",
+  tabVolunteers: "Volontari", menu: "Menu", menuTitle: "Area organizzatori", closeMenu: "Chiudi il menu", navDashboardShort: "Home", navMapShort: "Mappa", navFairsShort: "Fiere", navTeamShort: "Squadra",
   alerts: "Allerte", noAlerts: "Niente di urgente: tutto è pronto su questo sito.", noActiveAlerts: "Nessun avviso attivo per questo sito.",
   severityWarning: "Da gestire", severityInfo: "Informazione", openAlert: "Apri sezione", closeAlerts: "Chiudi", seeAll: "Vedi tutto sulla mappa",
   hello: "Buongiorno", daysLeft: (n: number) => n > 1 ? `G-${n}` : n === 1 ? "Domani" : n === 0 ? "Oggi" : "Terminata",

@@ -27,11 +27,13 @@ export function AlertDialog({ alerts, siteName, lang, onClose, onOpenSection }: 
   useEffect(() => {
     const dialog = ref.current;
     dialog?.showModal();
+    // Focus sur la boîte elle-même : « Fermer » ne s'allume pas d'office au toucher ; au clavier, Tab y mène avec l'anneau de focus.
+    dialog?.focus();
     return () => dialog?.close();
   }, []);
 
   return (
-    <dialog ref={ref} className="alert-dialog" aria-labelledby="alert-dialog-title" onCancel={(event) => {
+    <dialog ref={ref} className="alert-dialog" tabIndex={-1} aria-labelledby="alert-dialog-title" onCancel={(event) => {
       event.preventDefault();
       onClose();
     }}>
@@ -40,7 +42,7 @@ export function AlertDialog({ alerts, siteName, lang, onClose, onOpenSection }: 
           <h2 id="alert-dialog-title">{s.alerts}</h2>
           <p className="muted small">{siteName}</p>
         </div>
-        <button type="button" className="text-link no-arrow" onClick={onClose} autoFocus>{s.closeAlerts}</button>
+        <button type="button" className="text-link no-arrow" onClick={onClose}>{s.closeAlerts}</button>
       </header>
       {activeAlerts.length === 0 ? <p className="alert-dialog-empty" role="status">{s.noActiveAlerts}</p> : (
         <ul className="alert-list">
