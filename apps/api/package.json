@@ -7,6 +7,7 @@
     "dev": "tsx watch src/server.ts",
     "start": "tsx src/server.ts",
     "start:demo": "tsx src/server.ts --web",
+    "gmail:oauth": "tsx scripts/gmail-oauth-setup.ts",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "check:poi": "tsx scripts/check-poi.ts",

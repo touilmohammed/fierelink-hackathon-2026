@@ -19,7 +19,7 @@ import {
 } from "@fierelink/shared";
 import { randomUUID } from "node:crypto";
 import { Router, type Request, type RequestHandler, type Response } from "express";
-import { buildFormInvitation, buildFormResponseUrl, createGmailEmailSender, type EmailSender } from "../../lib/email";
+import { buildFormInvitation, buildFormResponseUrl, createGmailApiEmailSender, type EmailSender } from "../../lib/email";
 import { rateLimit } from "../../lib/security";
 import {
   SESSION_TTL_MS,
@@ -79,7 +79,7 @@ export function authRouter(store: AuthStore, opts: AuthRouterOptions = {}): Rout
   const r = Router();
   const admin = requireRole(store, "admin");
   const artisan = requireRole(store, "artisan");
-  const emailSender = opts.emailSender ?? createGmailEmailSender();
+  const emailSender = opts.emailSender ?? createGmailApiEmailSender();
   // 10 essais de connexion par IP et par 10 minutes : contre l'essai systématique des mots de passe.
   const loginLimit = rateLimit({ windowMs: 10 * 60_000, max: opts.limits?.logins ?? 10 });
   const signupLimit = rateLimit({ windowMs: 10 * 60_000, max: opts.limits?.signups ?? 10 });
