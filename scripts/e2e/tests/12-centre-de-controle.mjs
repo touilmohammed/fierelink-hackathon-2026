@@ -1,4 +1,4 @@
-// Navigation et mise en page du bureau, liens directs, historique et seconde foire.
+// Navigation et mise en page du bureau, liens directs, historique et fiche de la foire.
 import assert from "node:assert/strict";
 
 const desktopSizes = [[1024, 768], [1280, 720], [1366, 768], [1440, 900], [1920, 1080], [2160, 1200]];
@@ -63,8 +63,8 @@ export default async function ({ base, newPage, clickText, shot }) {
   await page.setViewport({ width: 1440, height: 900 });
   await page.evaluate(() => { location.hash = "#organiser/foires"; });
   await page.waitForSelector(".fairs .data-table");
-  assert.equal(await page.$$eval(".fairs tbody tr", (items) => items.length), 2);
-  assert.ok(await page.$(".fairs tbody .current"));
+  assert.equal(await page.$$eval(".fairs tbody tr", (items) => items.length), 1);
+  assert.match(await page.$eval(".fairs tbody tr", (el) => el.textContent), /Festa di u Legnu.*Vezzani.*Padula/);
   assert.equal(await page.$$eval(".fairs .agenda li", (items) => items.length), 16);
   assert.ok(await page.$(".supports .qr svg"));
   await shot(page, "foires");
@@ -107,12 +107,12 @@ export default async function ({ base, newPage, clickText, shot }) {
   await page.click(".alert-open");
   await page.waitForFunction((hash) => location.hash === hash, {}, alertTarget);
 
-  await clickText(page, "Foires", ".side-nav button");
-  await clickText(page, "Gérer cette foire", ".fairs button");
-  await page.waitForFunction(() => location.search.includes("demo=sagra") && location.hash === "#organiser/foires");
-  await page.waitForSelector(".fairs tbody .current");
-  assert.match(await page.$eval(".fairs tbody .current", (el) => el.textContent), /Sagra/);
-  assert.match(await page.$eval(".org-top", (el) => el.textContent), /Sagra/);
+  await clickText(page, "La foire", ".side-nav button");
+  await page.waitForSelector(".fairs .site-list");
+  assert.equal(await page.$$eval(".fairs .site-list button", (items) => items.length), 2);
+  await clickText(page, "Voir sur la carte", ".fairs .site-list li:last-child button");
+  await page.waitForFunction(() => location.hash === "#organiser/carte" &&
+    document.querySelector(".sites button[aria-pressed=true]")?.textContent.includes("Padula"));
 
   await page.goto(`${base}/join/festa-legnu-demo`, { waitUntil: "domcontentloaded" });
   await page.waitForSelector(".volunteer-form");
@@ -137,5 +137,5 @@ export default async function ({ base, newPage, clickText, shot }) {
   await clickText(phone, "Vue visiteur", ".org-toggle");
   await phone.waitForSelector(".tabs");
   assert.deepEqual(await phone.$$eval(".tabs button", (items) => items.map((item) => item.textContent.trim())), ["Plan", "Programme", "Infos", "Plus"]);
-  return "six résolutions, sections du bureau, édition du programme, historique, langue, seconde foire et navigation mobile";
+  return "six résolutions, sections du bureau, édition du programme, historique, langue, lien vers Padula et navigation mobile";
 }

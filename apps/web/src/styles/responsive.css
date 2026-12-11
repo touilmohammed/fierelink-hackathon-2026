@@ -50,32 +50,6 @@
 dialog.confirm-box p { font-weight: 400; }
 
 /* ---------- Organisateur ---------- */
-/* Foires à venir (tableau de bord) : une ligne par foire, qui passe à la ligne au lieu de déborder. */
-.org-shell .fair-list { display: flex; flex-direction: column; margin: 0 0 var(--space-3); padding: 0; list-style: none; }
-.org-shell .fair-list li { border-bottom: var(--rule); }
-.org-shell .fair-list button {
-  --control-bg: transparent;
-  --control-border: transparent;
-  --control-hover: var(--paper-deep);
-  --control-hover-border: transparent;
-  --control-active: var(--paper-deep);
-  --control-active-fg: var(--text);
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  width: 100%;
-  padding: var(--space-2) 0;
-  text-align: left;
-  font-weight: 400;
-}
-.org-shell .fair-date { display: grid; justify-items: center; min-width: 3rem; }
-.org-shell .fair-date strong { font: 800 1.5rem/1 var(--numbers); }
-.org-shell .fair-date small { font-size: var(--size-small); text-transform: uppercase; }
-.org-shell .fair-info { display: grid; min-width: 0; }
-@media (max-width: 480px) {
-  .org-shell .fair-list button { grid-template-columns: auto minmax(0, 1fr); }
-  .org-shell .fair-list .status { grid-column: 2; justify-self: start; }
-}
 /* Sites de la carte : les boutons passent à la ligne plutôt que de sortir de l'écran. */
 .org-shell .sites { flex-wrap: wrap; }
 .org-shell .sites button { flex: 1 1 0; min-width: 0; white-space: normal; }

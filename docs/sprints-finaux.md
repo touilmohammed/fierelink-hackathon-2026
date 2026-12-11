@@ -22,7 +22,6 @@ Objectif : un prototype complet pour le pitch, qui déroule le scénario du cahi
 | 2 | Programme de la foire (module 1) : type `ProgramItem`, données de démo, onglet visiteur « Programme » (en ce moment, à suivre, lien vers le plan), ajout et modification côté organisateur | 2 h 30 | indispensable | un créneau ajouté côté organisateur apparaît côté visiteur |
 | 3 | Planning des bénévoles côté organisateur (module 2) : tableau postes × créneaux, postes non pourvus dans la liste de vérification, export et impression | 2 h | indispensable | une inscription met à jour le tableau |
 | 4 | Communication (module 3) : messages prêts à partager (programme, appel aux bénévoles, exposants) en FR/CO/EN, affiche A4 avec QR code, fichier agenda `.ics` | 2 h | indispensable | partage, affiche et `.ics` fonctionnent |
-| 5 | Ouverture internationale : seconde foire de démo (sagra italienne) via `?demo=sagra` | 1 h | optionnel | bascule sans erreur |
 | 6 | Finitions et sécurité minimale : parcours bénévole en FR/CO/EN, états vides et d'erreur, code organisateur (prototype), limitation des requêtes, en-têtes de sécurité | 1 h 30 | recommandé | revue des écrans en 3 langues, e2e vert |
 | 7 | Préparation de la démo : instantané, hors ligne, `npm run demo` sur téléphone, décision HTTPS, fusion `dev` → `main`, tag `pitch` | 1 h | indispensable | `main` à jour, vérifié sur le téléphone de démo |
 | 8 | Pitch : déroulé de 5 min, captures de secours, README (architecture, lancement, limites, suite), répétition | 1 h 30 | indispensable | répétition chronométrée faite |

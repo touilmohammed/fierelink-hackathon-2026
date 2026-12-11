@@ -8,7 +8,7 @@ import type { Highlight } from "../../components/FairMapView";
 import { Icon } from "../../components/Icon";
 import { StandSearch } from "../../components/StandSearch";
 import { StandSheet } from "../../components/StandSheet";
-import { DEMOS, type DemoFair, type DemoKey } from "../../demoFair";
+import type { DemoFair } from "../../demoFair";
 import { useAsync } from "../../hooks";
 import { STRINGS } from "../../i18n";
 import { categoryColor, shortSlot } from "../../lib";
@@ -17,12 +17,11 @@ import { UI } from "../../uiI18n";
 import { NearbyPlaces } from "./NearbyPlaces";
 
 const FairMapView = lazy(() => import("../../components/FairMapView").then((module) => ({ default: module.FairMapView })));
-const demos = Object.keys(DEMOS) as DemoKey[];
 const labels = {
-  fr: { fair: "Foire", stands: "Stands" },
-  co: { fair: "Fiera", stands: "Banchi" },
-  en: { fair: "Fair", stands: "Stalls" },
-  it: { fair: "Fiera", stands: "Banchi" },
+  fr: { stands: "Stands" },
+  co: { stands: "Banchi" },
+  en: { stands: "Stalls" },
+  it: { stands: "Banchi" },
 };
 
 interface Props {
@@ -34,14 +33,13 @@ interface Props {
   highlight: Highlight | null;
   showPoi: boolean;
   onSite: (id: string) => void;
-  onFair: (key: DemoKey) => void;
   onSelect: (stand: Stand) => void;
   onClose: () => void;
   onTogglePoi: () => void;
   onHighlight: (point: Highlight) => void;
 }
 
-export function VisitorMap({ fair, data, site, lang, selected, highlight, showPoi, onSite, onFair, onSelect, onClose, onTogglePoi, onHighlight }: Props) {
+export function VisitorMap({ fair, data, site, lang, selected, highlight, showPoi, onSite, onSelect, onClose, onTogglePoi, onHighlight }: Props) {
   const t = STRINGS[lang];
   const d = UI[lang];
   const [filter, setFilter] = useState<{ site: string; category: string } | null>(null);
@@ -72,12 +70,6 @@ export function VisitorMap({ fair, data, site, lang, selected, highlight, showPo
             </div>
             <Compass label={MOTION_TEXT[lang].compass} className="band-compass" />
           </div>
-          <label className="visitor-fair-picker">
-            <span>{labels[lang].fair}</span>
-            <select value={fair.key} onChange={(event) => onFair(event.target.value as DemoKey)}>
-              {demos.map((key) => <option key={key} value={key}>{DEMOS[key].seed.fair.name}</option>)}
-            </select>
-          </label>
           {fair.sites.length > 1 && (
             <div className="sites" role="group" aria-label={d.site}>
               {fair.sites.map((option) => (

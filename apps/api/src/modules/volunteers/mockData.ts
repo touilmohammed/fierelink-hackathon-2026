@@ -2,8 +2,7 @@
  * Stockage en mémoire des inscriptions bénévoles par foire
  * (en attendant le branchement sur Supabase après le merge M1).
  */
-import type { VolunteerRegistration } from "@fierelink/shared";
-import type { Shift } from "@fierelink/shared";
+import { FESTA_VOLUNTEER_FAIR_ID, type Shift, type VolunteerRegistration } from "@fierelink/shared";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { ok, okList } from "../../lib/supabase";
 import seedData from "../../../../../supabase/seed/demo-volunteers-shifts.json" with { type: "json" };
@@ -22,7 +21,6 @@ export interface VolunteerStore {
 }
 
 const SEED_SHIFTS = seedData.shifts as Shift[];
-const BASE_DEMO_SHIFTS = SEED_SHIFTS.filter((shift) => shift.fairId === "festa-legnu-demo");
 
 function memoryRegistrations(): RegistrationRepo {
   const byFair = new Map<string, VolunteerRegistration[]>();
@@ -52,7 +50,7 @@ function supabaseRegistrations(db: SupabaseClient): RegistrationRepo {
           id: r.id, fairId: r.fair_id, lastName: r.last_name, firstName: r.first_name, age: r.age,
           phone: r.phone, availabilities: r.availabilities, createdAt: new Date(r.created_at).toISOString(),
         })),
-    clear: async () => { ok(await db.from("volunteer_registrations").delete().not("id", "is", null)); },
+    clear: async () => { ok(await db.from("volunteer_registrations").delete().eq("fair_id", FESTA_VOLUNTEER_FAIR_ID)); },
   };
 }
 
@@ -73,7 +71,7 @@ export function getOrInitFairShifts(store: VolunteerStore, fairId: string): Shif
   if (existing) return existing;
 
   const ownShifts = SEED_SHIFTS.filter((shift) => shift.fairId === fairId);
-  const shifts = (ownShifts.length > 0 ? ownShifts : BASE_DEMO_SHIFTS).map((shift) => ({
+  const shifts = ownShifts.map((shift) => ({
     ...shift,
     fairId,
     tags: [...shift.tags],

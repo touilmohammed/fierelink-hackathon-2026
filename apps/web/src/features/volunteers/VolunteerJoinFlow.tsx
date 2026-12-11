@@ -2,14 +2,14 @@
  * Inscription bénévole : collecte les coordonnées et disponibilités, puis confirme l'envoi.
  */
 import { type Lang, type VolunteerRegistration, type VolunteerRegistrationInput } from "@fierelink/shared";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { AppearanceControls } from "../../components/AppearanceControls";
 import { ConfirmDialog } from "../../components/ConfirmDialog";
 import { fairDates } from "../../communication";
 import { ORG } from "../../i18n";
 import { UI } from "../../uiI18n";
 import { api } from "../../api";
-import { demoKeyForVolunteerFair, loadDemoFair } from "../../demoFair";
+import type { DemoFair } from "../../demoFair";
 import { useOnline } from "../../hooks";
 import { VOL, slotLabel, volunteerError } from "./i18n";
 import { Step1ProfileForm } from "./Step1ProfileForm";
@@ -17,15 +17,15 @@ import { Step1ProfileForm } from "./Step1ProfileForm";
 import { clearSavedRegistration, loadSavedRegistration, saveRegistration } from "./registration";
 
 interface Props {
-  fairId: string;
+  fair: DemoFair;
   onBackToFair: (siteId?: string) => void;
   lang: Lang;
   onLang: (lang: Lang) => void;
 }
 
-export function VolunteerJoinFlow({ fairId, onBackToFair, lang, onLang }: Props) {
+export function VolunteerJoinFlow({ fair, onBackToFair, lang, onLang }: Props) {
   const t = VOL[lang];
-  const fair = useMemo(() => loadDemoFair(demoKeyForVolunteerFair(fairId)), [fairId]);
+  const fairId = fair.volunteerFairId;
   const online = useOnline();
   const [saved, setSaved] = useState<VolunteerRegistration | null>(() => loadSavedRegistration(fairId));
   const [loading, setLoading] = useState(false);

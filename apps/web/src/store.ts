@@ -5,7 +5,7 @@
  * et les modifications de l'organisateur faites hors ligne partent dès le retour du réseau.
  * Entre onglets d'un même navigateur, l'évènement "storage" garde la mise à jour instantanée.
  */
-import type { PlanOverlay, ProgramItem, Stand, Zone } from "@fierelink/shared";
+import { FESTA_FAIR_KEY, type PlanOverlay, type ProgramItem, type Stand, type Zone } from "@fierelink/shared";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "./api";
 
@@ -19,8 +19,8 @@ export interface FairData {
 /** local : rien de partagé (API absente) ; saved : à jour avec le serveur ; pending : en attente d'envoi. */
 export type SyncState = "local" | "saving" | "saved" | "pending";
 
-/** Clé de stockage par foire de démo (la Festa garde la clé d'origine : rien n'est perdu). */
-export const storageKey = (demo: string) => (demo === "festa" ? "fierelink:demo:v1" : `fierelink:demo:${demo}:v1`);
+/** Clé de stockage historique de la Festa di u Legnu. */
+const KEY = "fierelink:demo:v1";
 
 const SEND_DELAY_MS = 800; // regroupe les glisser-déposer en un seul envoi
 const REFRESH_MS = 30_000; // les visiteurs relisent le plan toutes les 30 s (et au retour sur l'onglet)
@@ -62,8 +62,7 @@ const known = {
 const upsert = <T extends { id: string }>(list: T[], item: T) =>
   list.some((x) => x.id === item.id) ? list.map((x) => (x.id === item.id ? item : x)) : [...list, item];
 
-export function useFairData(initial: () => FairData, demo = "festa") {
-  const KEY = storageKey(demo);
+export function useFairData(initial: () => FairData) {
   // Données enregistrées avant l'ajout du programme : on complète avec le programme de départ.
   const complete = useCallback((d: FairData) => ({ ...d, program: d.program ?? initial().program }), [initial]);
   const [data, setData] = useState<FairData>(() => {
@@ -88,7 +87,7 @@ export function useFairData(initial: () => FairData, demo = "festa") {
     const sent = latest.current;
     setSync("saving");
     try {
-      const { updatedAt } = await api.putFairPlan(demo, sent);
+      const { updatedAt } = await api.putFairPlan(FESTA_FAIR_KEY, sent);
       known.set(KEY, updatedAt);
       if (latest.current === sent) {
         dirty.current = false;
@@ -98,13 +97,13 @@ export function useFairData(initial: () => FairData, demo = "festa") {
     } catch {
       setSync("pending"); // hors ligne ou session expirée : on réessaiera
     }
-  }, [demo, KEY]);
+  }, []);
 
   /** Relit le plan partagé ; des modifications locales non envoyées passent d'abord. */
   const pull = useCallback(async () => {
     if (dirty.current) return push();
     try {
-      const plan = await api.fairPlan(demo);
+      const plan = await api.fairPlan(FESTA_FAIR_KEY);
       if (dirty.current) return;
       const seen = known.get(KEY);
       if (plan) {
@@ -124,7 +123,7 @@ export function useFairData(initial: () => FairData, demo = "festa") {
     } catch {
       /* API injoignable : on garde le cache local */
     }
-  }, [demo, KEY, complete, initial, apply, push]);
+  }, [complete, initial, apply, push]);
 
   useEffect(() => {
     void pull();
@@ -143,7 +142,7 @@ export function useFairData(initial: () => FairData, demo = "festa") {
       window.removeEventListener("online", onOnline);
       window.removeEventListener("storage", onStorage);
     };
-  }, [KEY, pull, apply, complete, initial]);
+  }, [pull, apply, complete, initial]);
 
   const commit = useCallback((fn: (d: FairData) => FairData) => {
     const next = fn(latest.current);
@@ -154,7 +153,7 @@ export function useFairData(initial: () => FairData, demo = "festa") {
     setSync("saving"); // "pending" seulement si l'envoi échoue (évite un message à chaque glisser)
     window.clearTimeout(timer.current);
     timer.current = window.setTimeout(() => void push(), SEND_DELAY_MS);
-  }, [KEY, apply, push]);
+  }, [apply, push]);
 
   return {
     data,
@@ -176,7 +175,7 @@ export function useFairData(initial: () => FairData, demo = "festa") {
       known.set(KEY, null);
       localStorage.removeItem(KEY);
       apply(initial());
-      api.resetFairPlan(demo).then(() => setSync("saved"), () => setSync("local"));
+      api.resetFairPlan(FESTA_FAIR_KEY).then(() => setSync("saved"), () => setSync("local"));
     },
   };
 }

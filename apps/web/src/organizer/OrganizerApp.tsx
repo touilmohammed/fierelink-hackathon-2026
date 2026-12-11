@@ -4,10 +4,10 @@
  * Liens directs : #organiser (tableau de bord), #organiser/carte, #organiser/foires, #organiser/equipe, #organiser/artisans.
  */
 import { type Account, type AccessPoint, type FairWeather, type Lang, type LocalEvent, type TouristIndex } from "@fierelink/shared";
-import { getTemplate } from "@fierelink/shared";
-import { useEffect, useMemo, useState } from "react";
+import { FESTA_FAIR_KEY, getTemplate } from "@fierelink/shared";
+import { useEffect, useState } from "react";
 import { api } from "../api";
-import { DEMOS, loadDemoFair, type DemoFair, type DemoKey } from "../demoFair";
+import type { DemoFair } from "../demoFair";
 import { useAsync } from "../hooks";
 import { UI } from "../uiI18n";
 import { ORG, STRINGS } from "../i18n";
@@ -17,7 +17,7 @@ import { Artisans } from "./Artisans";
 import { siteChecks } from "./checks";
 import { Dashboard } from "./Dashboard";
 import { Communicate } from "./Communicate";
-import { ORGANIZER_SECTIONS, type OrganizerSection } from "./navigation";
+import type { OrganizerSection } from "./navigation";
 import { OrganizerLayout } from "./OrganizerLayout";
 import { ProgramWorkspace } from "./ProgramWorkspace";
 import { Fairs } from "./Fairs";
@@ -66,7 +66,6 @@ export function OrganizerApp({ fair, data, store, siteId, onSite, access, access
   const roster = useAsync(() => api.listVolunteers(fair.volunteerFairId), `roster:${fair.volunteerFairId}:${refreshKey}`);
   const refreshPlanning = () => setRefreshKey((key) => key + 1);
 
-  const fairs = useMemo(() => (Object.keys(DEMOS) as DemoKey[]).map((k) => (k === fair.key ? fair : loadDemoFair(k))), [fair]);
   const site = fair.sites.find((x) => x.id === siteId)!;
   const checks = siteChecks({
     site, zones: data.zones.filter((z) => z.siteId === siteId), weather, access, accessFailed, events,
@@ -89,15 +88,6 @@ export function OrganizerApp({ fair, data, store, siteId, onSite, access, access
     return () => window.removeEventListener("afterprint", after);
   }, []);
 
-  /** Autre foire : rechargement sur sa démo (?demo=…), la session reste valide. */
-  const openFair = (f: DemoFair) => {
-    const u = new URL("/", window.location.href);
-    if (f.key !== "festa") u.searchParams.set("demo", f.key);
-    u.hash = ORGANIZER_SECTIONS.fairs;
-    if (f.key === fair.key) return;
-    window.location.assign(u.href);
-  };
-
   return (
     <OrganizerLayout lang={lang} onLang={onLang} section={section} onSection={setSection}
       fairName={fair.name} siteName={site.name} alerts={checks} warnings={warnCount}
@@ -107,8 +97,8 @@ export function OrganizerApp({ fair, data, store, siteId, onSite, access, access
         {toast && <div className="toast shell-toast" role="status">{toast}</div>}
 
         {section === "dashboard" && (
-          <Dashboard fair={fair} fairs={fairs} site={site} data={data} roster={roster} planning={planning} checks={checks} now={now} lang={lang}
-            onSection={setSection} onOpenFair={openFair} />
+          <Dashboard fair={fair} site={site} data={data} roster={roster} planning={planning} checks={checks} now={now} lang={lang}
+            onSection={setSection} />
         )}
 
         {section === "map" && (
@@ -143,9 +133,8 @@ export function OrganizerApp({ fair, data, store, siteId, onSite, access, access
         )}
 
         {section === "fairs" && (
-          <Fairs fair={fair} fairs={fairs} program={data.program} now={now} lang={lang}
-            standCount={(f) => (f.key === fair.key ? data.stands.length : f.stands.length)}
-            onOpenFair={openFair}
+          <Fairs fair={fair} program={data.program} now={now} lang={lang}
+            standCount={data.stands.length}
             onShowSite={(id) => { onSite(id); setSection("map"); }}
             onManageProgram={() => setSection("program")}
             onPrintPoster={() => printAs("printing-poster")}
@@ -169,7 +158,7 @@ export function OrganizerApp({ fair, data, store, siteId, onSite, access, access
         )}
 
         {section === "communicate" && (
-          <Communicate fairKey={fair.key} fairName={fair.name} program={data.program} lang={lang} toast={setToast} />
+          <Communicate fairKey={FESTA_FAIR_KEY} fairName={fair.name} program={data.program} lang={lang} toast={setToast} />
         )}
 
         {section === "artisans" && <Artisans lang={lang} toast={setToast} />}

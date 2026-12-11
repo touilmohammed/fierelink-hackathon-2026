@@ -62,12 +62,12 @@ describe("générateur de visuels (POST /api/fairs/:key/visuals)", () => {
     expect(body.timings.imageMs).toBeLessThan(3000);
   });
 
-  it("en corse : relecture humaine requise ; page publique de la Sagra en cible", async () => {
-    const res = await app.post({ format: "carre", lang: "co", target: "public", highlights: ["prog-4"] }, "admin", "sagra");
+  it("demande une relecture en corse et génère le lien public de la Festa", async () => {
+    const res = await app.post({ format: "carre", lang: "co", target: "public", highlights: ["prog-4"] }, "admin");
     expect(res.status).toBe(200);
     const body = (await res.json()) as VisualBody;
     expect(body.relecture_humaine_requise).toBe(true);
-    expect(body.link).toBe("https://fierelink.example/?demo=sagra");
+    expect(body.link).toBe("https://fierelink.example/");
     expect(body.highlights).toEqual(["prog-4"]);
   });
 
@@ -88,7 +88,7 @@ describe("générateur de visuels (POST /api/fairs/:key/visuals)", () => {
     expect((await app.post({ format: "a4", lang: "fr" }, "admin")).status).toBe(400);
     expect((await app.post({ format: "carre", lang: "fr", name: "Autre nom" }, "admin")).status).toBe(400);
     expect((await app.post({ format: "carre", lang: "fr", highlights: ["prog-999"] }, "admin")).status).toBe(400);
-    expect((await app.post({ format: "carre", lang: "fr" }, "admin", "inconnue")).status).toBe(404);
+    expect((await app.post({ format: "carre", lang: "fr" }, "admin", "sagra")).status).toBe(404);
   });
 });
 

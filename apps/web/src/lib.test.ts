@@ -26,7 +26,7 @@ import { siteFromUrl, visitorUrl } from "./lib";
 describe("liens QR code", () => {
   it("construit le lien visiteur d'un site, sans reprendre l'onglet organisateur", () => {
     expect(visitorUrl("https://fierelink.app/?x=1#organiser", "abc")).toBe("https://fierelink.app/?site=abc#plan");
-    expect(visitorUrl("https://fierelink.app/?demo=sagra&now=x#organiser", "abc")).toBe("https://fierelink.app/?demo=sagra&site=abc#plan");
+    expect(visitorUrl("https://fierelink.app/?demo=sagra&now=x#organiser", "abc")).toBe("https://fierelink.app/?site=abc#plan");
   });
   it("ignore un site inconnu", () => {
     expect(siteFromUrl("?site=b", ["a", "b"])).toBe("b");

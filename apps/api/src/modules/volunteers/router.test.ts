@@ -7,7 +7,7 @@ describe("routes bénévoles", () => {
   let base = "";
   let close = () => {};
   beforeAll(async () => {
-    const server = createApp().listen(0);
+    const server = createApp(undefined, { db: null }).listen(0);
     await new Promise((resolve) => server.once("listening", resolve));
     const root = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
     base = `${root}/api/volunteers`;
@@ -56,5 +56,20 @@ describe("routes bénévoles", () => {
     expect((await post("/demo/reset", undefined, ORG)).status).toBe(204);
     const afterReset = await (await fetch(`${base}/festa-legnu-demo`, { headers: ORG })).json() as { volunteers: unknown[] };
     expect(afterReset.volunteers).toEqual([]);
+  });
+
+  it("refuse les anciennes routes bénévoles de la foire retirée", async () => {
+    const fairId = "sagra-barbagia-demo";
+    expect((await post("/register", {
+      fairId,
+      lastName: "Rossi",
+      firstName: "Giulia",
+      age: 24,
+      phone: "06 11 22 33 44",
+      availabilities: ["samedi_matin"],
+    })).status).toBe(404);
+    expect((await fetch(`${base}/shifts/${fairId}`)).status).toBe(404);
+    expect((await fetch(`${base}/planning/${fairId}`, { headers: ORG })).status).toBe(404);
+    expect((await fetch(`${base}/${fairId}`, { headers: ORG })).status).toBe(404);
   });
 });
