@@ -91,11 +91,15 @@ export function VisitorMap({ fair, data, site, lang, selected, highlight, showPo
           </div>
           <div className="chips" role="group" aria-label={d.category}>
             <button type="button" className={category === null ? "on" : ""} aria-pressed={category === null}
-              onClick={() => chooseCategory(null)}>{t.all} ({siteStands.length})</button>
+              onClick={() => chooseCategory(null)}>
+              <span className="chip-name">{t.all}</span><span className="chip-count">{siteStands.length}</span>
+            </button>
             {categories.map((option) => (
               <button key={option.key} type="button" className={category === option.key ? "on" : ""}
                 aria-pressed={category === option.key} onClick={() => chooseCategory(option.key)}>
-                <span className="dot" style={{ backgroundColor: categoryColor(option.color) }} />{label(option.labels, lang)}
+                <span className="dot" style={{ backgroundColor: categoryColor(option.color) }} />
+                <span className="chip-name">{label(option.labels, lang)}</span>
+                <span className="chip-count">{siteStands.filter((stand) => stand.category === option.key).length}</span>
               </button>
             ))}
           </div>

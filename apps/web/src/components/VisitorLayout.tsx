@@ -7,6 +7,7 @@
 import { LANGS, type Lang } from "@fierelink/shared";
 import type { ReactNode } from "react";
 import type { DemoFair } from "../demoFair";
+import { fairDates } from "../communication";
 import { STRINGS } from "../i18n";
 import { PRO } from "../pro/i18n";
 import { UI } from "../uiI18n";
@@ -41,7 +42,7 @@ export function VisitorLayout({ lang, onLang, fair, tab, onTab, onJoin, hasSaved
         event.preventDefault();
         document.getElementById("visitor-content")?.focus();
       }}>{d.skip}</a>
-      <header className="visitor-header">
+      <header className={`visitor-header${tab === "program" || tab === "weather" ? " has-band" : ""}`}>
         <button type="button" className="visitor-brand" onClick={() => onTab("plan")}>
           <span className="visitor-mark" aria-hidden="true" />
           <span className="visitor-wordmark">FiereLink</span>
@@ -71,7 +72,12 @@ export function VisitorLayout({ lang, onLang, fair, tab, onTab, onJoin, hasSaved
       </nav>
       {!online && <div className="offline" role="status">{t.offline}</div>}
       <main id="visitor-content" tabIndex={-1} className="content">
-        {tab !== "plan" && tab !== "more" && <h1 className="visitor-section-title serif">{fair.name}</h1>}
+        {tab !== "plan" && tab !== "more" && (
+          <div className="visitor-band">
+            <h1 className="visitor-section-title">{fair.name}</h1>
+            <p className="visitor-band-dates">{fairDates(fair.startDate, fair.endDate, lang)}</p>
+          </div>
+        )}
         {children}
       </main>
     </div>

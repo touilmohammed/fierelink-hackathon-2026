@@ -73,10 +73,10 @@ export function buildMessage(kind: MessageKind, c: CommContext, lang: Lang): str
     const lines = highlights(c.program).map((i) => `• ${weekday(i.start, lang)} ${hour(i.start, lang)} — ${i.title} · ${siteName(i.siteId)}`);
     const head = { fr: "Au programme :", en: "On the programme:", co: "À u prugramma :", it: "In programma:" }[lang];
     const tail = {
-      fr: "Et bien plus : programme complet, plan des stands et points d'intérêt sur la carte, même sans réseau 👉",
-      en: "And much more: full programme, stall map and points of interest on the map, even without signal 👉",
-      co: "È assai di più : prugramma sanu, pianu di i banchi è punti d'interessu nant'à a carta, ancu senza reta 👉",
-      it: "E molto altro: programma completo, pianta dei banchi e punti di interesse sulla mappa, anche senza rete 👉",
+      fr: "Et bien plus : programme complet, plan des stands et points d'intérêt sur la carte, même sans réseau",
+      en: "And much more: full programme, stall map and points of interest on the map, even without signal",
+      co: "È assai di più : prugramma sanu, pianu di i banchi è punti d'interessu nant'à a carta, ancu senza reta",
+      it: "E molto altro: programma completo, pianta dei banchi e punti di interesse sulla mappa, anche senza rete",
     }[lang];
     return [`${c.fairName}`, `${dates} · ${where}`, "", ...(lines.length ? [head, ...lines, ""] : []), `${tail} ${c.appUrl}`].join("\n");
   }
@@ -86,10 +86,10 @@ export function buildMessage(kind: MessageKind, c: CommContext, lang: Lang): str
     const missing = open.reduce((n, r) => n + r.missing, 0);
     const posts = list([...new Set(open.map((r) => r.shift.title.split(/[&—,]/)[0].trim().toLowerCase()))].slice(0, 3), lang);
     const intro = {
-      fr: `🤝 ${c.fairName} (${dates}) cherche des bénévoles !`,
-      en: `🤝 ${c.fairName} (${dates}) is looking for volunteers!`,
-      co: `🤝 ${c.fairName} (${dates}) cerca vuluntarii !`,
-      it: `🤝 ${c.fairName} (${dates}) cerca volontari!`,
+      fr: `${c.fairName} (${dates}) cherche des bénévoles !`,
+      en: `${c.fairName} (${dates}) is looking for volunteers!`,
+      co: `${c.fairName} (${dates}) cerca vuluntarii !`,
+      it: `${c.fairName} (${dates}) cerca volontari!`,
     }[lang];
     const need = missing > 0 ? {
       fr: `${missing} places à pourvoir : ${posts}…`,
@@ -98,18 +98,18 @@ export function buildMessage(kind: MessageKind, c: CommContext, lang: Lang): str
       it: `${missing} posti da coprire: ${posts}…`,
     }[lang] : null;
     const cta = {
-      fr: "Choisissez votre mission en 1 minute, sans créer de compte 👉",
-      en: "Pick your task in 1 minute, no account needed 👉",
-      co: "Sceglite a vostra missione in 1 minutu, senza creà contu 👉",
-      it: "Iscriviti in 1 minuto, senza creare un account 👉",
+      fr: "Choisissez votre mission en 1 minute, sans créer de compte",
+      en: "Pick your task in 1 minute, no account needed",
+      co: "Sceglite a vostra missione in 1 minutu, senza creà contu",
+      it: "Iscriviti in 1 minuto, senza creare un account",
     }[lang];
     return [intro, ...(need ? [need] : []), `${cta} ${c.joinUrl}`].join("\n");
   }
 
   return {
-    fr: `🧰 Artisans, producteurs, associations : ${c.fairName} accueille des exposants (${dates}), à ${where}.\nDémonstrations de savoir-faire bienvenues.\nInscriptions auprès du comité d'organisation : [contact à compléter]\nPlan et infos pratiques 👉 ${c.appUrl}`,
-    en: `🧰 Craftspeople, producers, associations: ${c.fairName} welcomes exhibitors (${dates}) in ${where}.\nCraft demonstrations welcome.\nSign up with the organising committee: [contact to add]\nMap and practical info 👉 ${c.appUrl}`,
-    co: `🧰 Artigiani, pruduttori, associ : ${c.fairName} accoglie espusitori (${dates}), in ${where}.\nDimustrazioni di sapè fà benvenute.\nIscrizzioni à u cumitatu d'urganizazione : [cuntattu da cumplettà]\nPianu è infurmazioni pratiche 👉 ${c.appUrl}`,
-    it: `🧰 Artigiani, produttori, associazioni: ${c.fairName} accoglie espositori (${dates}) a ${where}.\nDimostrazioni di saper fare benvenute.\nIscrizioni presso il comitato organizzatore: [contatto da completare]\nPianta e informazioni pratiche 👉 ${c.appUrl}`,
+    fr: `Artisans, producteurs, associations : ${c.fairName} accueille des exposants (${dates}), à ${where}.\nDémonstrations de savoir-faire bienvenues.\nInscriptions auprès du comité d'organisation : [contact à compléter]\nPlan et infos pratiques ${c.appUrl}`,
+    en: `Craftspeople, producers, associations: ${c.fairName} welcomes exhibitors (${dates}) in ${where}.\nCraft demonstrations welcome.\nSign up with the organising committee: [contact to add]\nMap and practical info ${c.appUrl}`,
+    co: `Artigiani, pruduttori, associ : ${c.fairName} accoglie espusitori (${dates}), in ${where}.\nDimustrazioni di sapè fà benvenute.\nIscrizzioni à u cumitatu d'urganizazione : [cuntattu da cumplettà]\nPianu è infurmazioni pratiche ${c.appUrl}`,
+    it: `Artigiani, produttori, associazioni: ${c.fairName} accoglie espositori (${dates}) a ${where}.\nDimostrazioni di saper fare benvenute.\nIscrizioni presso il comitato organizzatore: [contatto da completare]\nPianta e informazioni pratiche ${c.appUrl}`,
   }[lang];
 }

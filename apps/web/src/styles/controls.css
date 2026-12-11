@@ -101,6 +101,24 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+/* Action secondaire : lien d'encre souligné de 2 px, suivi d'une flèche quand il mène ailleurs. */
+:where(.text-link) {
+  --control-bg: transparent;
+  --control-border: transparent;
+  --control-fg: var(--text);
+  --control-hover: transparent;
+  --control-hover-border: transparent;
+  --control-active: transparent;
+  --control-active-fg: var(--cyan-active);
+  position: relative;
+  justify-content: flex-start;
+  padding: 0 1.5em 0 0;
+  border: 0;
+  text-decoration: underline 2px;
+  text-underline-offset: 4px;
+}
+:where(.text-link)::after { content: "→"; position: absolute; right: var(--space-1); top: 50%; transform: translateY(-55%); }
+:where(.text-link:hover) { color: var(--cyan); }
 :where(.link:hover) { color: var(--cyan-hover); text-decoration-thickness: 2px; }
 
 :where(input:not([type="checkbox"], [type="radio"], [type="file"], [type="range"], [type="hidden"]), select, textarea) {
