@@ -166,6 +166,10 @@
   --size-band: clamp(1.9rem, 3.4vw, 2.6rem);
   --size-figure: 3.6rem;
   --size-stamp: 15px;
+  --size-dash-figure: 4rem;
+  --size-dash-figure-phone: clamp(2.5rem, 12vw, 4rem);
+  --progress-h: 12px;
+  --side-width: 232px;
 
   /* Polices */
   --sans: "FL Chiffres", "Atkinson Hyperlegible Next", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
