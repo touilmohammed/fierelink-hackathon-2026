@@ -41,7 +41,7 @@ export function Dashboard({ fair, site, data, roster, planning, checks, now, lan
     { label: d.stands, value: data.stands.length, detail: "" },
     { label: d.program, value: data.program.length, detail: "" },
     { label: d.registered, value: roster.data?.volunteers.length ?? (roster.error ? "—" : "…"), detail: roster.error ? t.planningOffline : "" },
-    { label: d.staffing, value: staff ? `${staff.filled}/${staff.total}` : planning.error ? "—" : "…",
+    { label: t.spotsFilled, value: staff ? `${staff.filled}/${staff.total}` : planning.error ? "—" : "…",
       detail: staff ? `${staff.missing} ${t.toFill} · ${incomplete} ${d.incompletePosts(incomplete)}` : planning.error ? t.planningOffline : "",
       ratio: staff && staff.total > 0 ? staff.filled / staff.total : undefined },
   ];
@@ -91,7 +91,7 @@ export function Dashboard({ fair, site, data, roster, planning, checks, now, lan
           )}
           <div className="table-actions">
             <button type="button" className="text-link" onClick={() => onSection("map")}>{t.checkTitle}</button>
-            {incomplete > 0 && <button type="button" className="text-link" onClick={() => onSection("staffing")}>{d.staffing}</button>}
+            {incomplete > 0 && <button type="button" className="text-link" onClick={() => onSection("planning")}>{d.planning}</button>}
             <button type="button" className="text-link" onClick={() => onSection("team")}>{s.inviteVolunteers}</button>
           </div>
         </section>

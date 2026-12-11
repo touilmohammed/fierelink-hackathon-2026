@@ -3,7 +3,6 @@ const paths = {
   fairs: "M4 10l8-6 8 6v10H4z M9 20v-6h6v6",
   program: "M3 6h18v15H3z M7 3v6 M17 3v6 M3 11h18 M7 15h4",
   map: "M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z M9 3v15 M15 6v15",
-  staffing: "M8 5H5v16h14V5h-3 M8 3h8v5H8z M8 12h8 M8 16h8",
   planning: "M3 4h18v16H3z M3 10h18 M9 10v10 M15 10v10",
   team: "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8 M22 21v-2a4 4 0 0 0-3-4 M16 3a4 4 0 0 1 0 8",
   artisans: "M12 3 3 8v2h18V8z M5 10v9 M10 10v9 M14 10v9 M19 10v9 M3 21h18",

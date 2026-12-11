@@ -2,7 +2,7 @@
 // sans erreur, vue visiteur vide, retour à la Festa. Contexte isolé : la foire choisie ne touche pas les autres scénarios.
 import assert from "node:assert/strict";
 
-const SECTIONS = ["", "/foires", "/programme", "/carte", "/postes", "/planning", "/equipe", "/communiquer", "/artisans", "/statistiques"];
+const SECTIONS = ["", "/foires", "/programme", "/carte", "/planning", "/equipe", "/communiquer", "/artisans", "/statistiques"];
 
 async function fill(page, sel, value) {
   await page.focus(sel);
@@ -54,7 +54,7 @@ export default async function ({ base, newPage, shot, wait }) {
     await page.evaluate((h) => { location.hash = `#organiser${h}`; }, hash);
     await wait(700);
     assert.ok(await page.$(".org-main main, .org-main .section-scroll"), `écran ${hash || "/"} affiché`);
-    if (["/programme", "/postes", "/planning", "/equipe"].includes(hash)) await shot(page, `vide${hash.replace("/", "-")}`);
+    if (["/programme", "/planning", "/equipe"].includes(hash)) await shot(page, `vide${hash.replace("/", "-")}`);
   }
   // États vides avec action.
   await page.evaluate(() => { location.hash = "#organiser/communiquer"; });

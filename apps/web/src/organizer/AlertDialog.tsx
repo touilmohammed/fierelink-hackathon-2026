@@ -14,7 +14,7 @@ interface Props {
 
 /** Section où traiter une alerte (aussi utilisée par le tableau de bord). */
 export function alertSection(alert: CheckItem): OrganizerSection {
-  if (alert.share) return "team";
+  if (alert.id === "volunteers") return "planning";
   if (alert.id === "events") return "program";
   return "map";
 }
