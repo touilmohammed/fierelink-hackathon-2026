@@ -13,11 +13,13 @@ interface Props {
   /** Boutons du bas ; reçoivent `close` pour fermer avec l'animation. */
   actions: (close: () => void) => ReactNode;
   className?: string;
+  /** Pour aria-controls du bouton qui ouvre la boîte. */
+  id?: string;
 }
 
 const FOCUSABLE = "button:not(:disabled), [href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex='-1'])";
 
-export function Dialog({ title, onClose, children, actions, className }: Props) {
+export function Dialog({ title, onClose, children, actions, className, id }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const { closing, close } = useAnimatedClose(onClose);
@@ -45,7 +47,7 @@ export function Dialog({ title, onClose, children, actions, className }: Props) 
   };
 
   return (
-    <dialog ref={ref} className={`fl-dialog${className ? ` ${className}` : ""}`} aria-modal="true" aria-labelledby={titleId}
+    <dialog ref={ref} id={id} className={`fl-dialog${className ? ` ${className}` : ""}`} aria-modal="true" aria-labelledby={titleId}
       data-closing={closing || undefined}
       onCancel={(event) => { event.preventDefault(); close(); }}
       onKeyDown={trapTab}

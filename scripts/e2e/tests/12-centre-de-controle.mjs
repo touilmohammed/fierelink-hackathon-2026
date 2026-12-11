@@ -128,7 +128,7 @@ export default async function ({ base, newPage, clickText, shot }) {
   await phone.waitForSelector(".hero");
   // Sur téléphone, la barre latérale laisse la place au bouton « Menu » du bandeau de titre.
   assert.equal(await phone.$eval(".org-side", (el) => getComputedStyle(el).display), "none");
-  await phone.click(".org-tabs button[aria-haspopup]");
+  await phone.click(".org-menu-logo");
   await phone.waitForSelector(".org-menu[open]");
   await clickText(phone, "Zones et stands", ".org-menu-nav button");
   await phone.waitForSelector(".org-panel");

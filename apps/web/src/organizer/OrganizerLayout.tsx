@@ -81,8 +81,18 @@ export function OrganizerLayout({ lang, onLang, section, onSection, fairName, si
 
       <div className="org-main" id="organizer-content">
         <header className="org-top">
+          {/* Téléphone : le logo ouvre le menu complet (flèche vers le bas, comme la liste des langues). */}
+          <button type="button" className="org-menu-logo" aria-label={s.menu} aria-haspopup="dialog" aria-expanded={menuOpen}
+            aria-controls="org-menu" onClick={() => setMenuOpen(true)}>
+            <img src="/emblem-ink.png" alt="" width={34} height={34} />
+            <span className="org-menu-wordmark" aria-hidden="true">FiereLink</span>
+          </button>
           <div className="org-top-title">
-            <h1>{labels[section][0]}</h1>
+            {/* Titre long : sa forme courte prend le relais sur les très petits écrans (moins de 400 px). */}
+            <h1>
+              <span className={labels[section][0].length > 18 ? "title-full" : undefined}>{labels[section][0]}</span>
+              {labels[section][0].length > 18 && <span className="title-short">{labels[section][1]}</span>}
+            </h1>
             {section !== "dashboard" && <p className="muted small">{fairName}</p>}
           </div>
           <div className="org-top-actions">
@@ -105,17 +115,15 @@ export function OrganizerLayout({ lang, onLang, section, onSection, fairName, si
         </header>
         {children}
       </div>
-      {/* Téléphone : barre d'onglets du bas, sur le modèle de la vue visiteur ; « Plus » ouvre le menu complet. */}
+      {/* Téléphone : barre d'onglets du bas, sur le modèle de la vue visiteur ; le menu complet s'ouvre depuis le logo. */}
       <nav className="org-tabs" aria-label={s.control}>
         {tabSections.map(([key, label]) => (
           <button key={key} type="button" className={section === key ? "on" : ""} aria-current={section === key ? "page" : undefined}
             onClick={() => onSection(key)}><span>{label}</span></button>
         ))}
-        <button type="button" className={menuOpen || !tabSections.some(([key]) => key === section) ? "on" : ""}
-          aria-haspopup="dialog" aria-expanded={menuOpen} onClick={() => setMenuOpen(true)}><span>{d.moreTab}</span></button>
       </nav>
       {menuOpen && (
-        <Dialog title={s.menuTitle} className="org-menu" onClose={() => setMenuOpen(false)}
+        <Dialog id="org-menu" title={s.menuTitle} className="org-menu" onClose={() => setMenuOpen(false)}
           actions={(close) => (
             <>
               <button type="button" className="text-link" onClick={() => { setMenuOpen(false); onVisitorView(); }}>{ORG[lang].visitorView}</button>
@@ -123,7 +131,7 @@ export function OrganizerLayout({ lang, onLang, section, onSection, fairName, si
               <button type="button" className="text-link no-arrow" onClick={close}>{s.closeMenu}</button>
             </>
           )}>
-          {/* Choisir une entrée ferme le menu ; le focus revient à l'onglet « Plus ». */}
+          {/* Choisir une entrée ferme le menu ; le focus revient au logo. */}
           <nav className="org-menu-nav" aria-label={s.control}>
             <h3>{d.general}</h3>
             {link("dashboard", pick)}

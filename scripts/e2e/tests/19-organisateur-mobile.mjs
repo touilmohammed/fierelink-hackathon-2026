@@ -37,19 +37,28 @@ export default async function ({ base, newPage, shot, wait }) {
   // Vue visiteur : lien « Organisateur » visible dans l'en-tête, il mène à la connexion.
   await page.goto(`${base}/#plan`, { waitUntil: "domcontentloaded" });
   await page.waitForSelector(".visitor-header .org-link", { visible: true });
+  // La vue visiteur garde son onglet « Plus ».
+  assert.deepEqual(await page.$$eval(".visitor-tabs button", (b) => b.filter((x) => x.offsetParent).map((x) => x.textContent.trim())), ["Plan", "Programme", "Infos", "Plus"]);
   await shot(page, "visiteur-lien");
   await page.click(".visitor-header .org-link");
   await page.waitForSelector("#pro-email", { visible: true });
   await page.type("#pro-email", "admin@fierelink.demo");
   await page.type("#pro-password", "FiereLink2027");
   await page.click(".pro-form button[type=submit]");
-  await page.waitForSelector(".org-shell .org-tabs button[aria-haspopup]", { visible: true });
+  await page.waitForSelector(".org-shell .org-menu-logo", { visible: true });
   assert.equal(await page.$eval(".org-side", (e) => getComputedStyle(e).display), "none", "barre latérale remplacée par le menu sous 900 px");
   assert.ok(await noHorizontalScroll(), "tableau de bord sans défilement horizontal");
   await checkHeader(page, "390");
 
-  // Barre d'onglets du bas : Tableau de bord, Bénévoles, Communiquer, Plus ; l'onglet actif est marqué.
-  assert.deepEqual(await page.$$eval(".org-tabs button", (b) => b.map((x) => x.textContent.trim())), ["Tableau de bord", "Bénévoles", "Communiquer", "Plus"]);
+  // Logo = bouton du menu : nommé « Menu », relié au panneau, fermé au départ.
+  assert.deepEqual(await page.$eval(".org-menu-logo", (b) => [b.getAttribute("aria-label"), b.getAttribute("aria-expanded"), b.getAttribute("aria-controls")]), ["Menu", "false", "org-menu"]);
+  assert.equal(await page.$(".org-menu-btn"), null, "plus de bouton « MENU » séparé");
+
+  // Barre d'onglets du bas : trois onglets (pas de « Plus » côté organisateur), même largeur, l'onglet actif est marqué.
+  assert.deepEqual(await page.$$eval(".org-tabs button", (b) => b.map((x) => x.textContent.trim())), ["Tableau de bord", "Bénévoles", "Communiquer"]);
+  const widths = await page.$$eval(".org-tabs button", (b) => b.map((x) => Math.round(x.getBoundingClientRect().width)));
+  assert.ok(Math.max(...widths) - Math.min(...widths) <= 1 && widths.reduce((a, w) => a + w, 0) >= 388, `onglets répartis (${widths})`);
+  assert.notEqual(await page.$eval(".org-tabs button.on", (b) => getComputedStyle(b).boxShadow), "none", "filet de l'onglet actif");
   for (const [tab, title] of [["Bénévoles", "Équipe"], ["Communiquer", "Communiquer"], ["Tableau de bord", "Tableau de bord"]]) {
     await page.evaluate((t) => [...document.querySelectorAll(".org-tabs button")].find((b) => b.textContent.trim() === t).click(), tab);
     await wait(300);
@@ -66,9 +75,11 @@ export default async function ({ base, newPage, shot, wait }) {
   await page.waitForFunction(() => !document.querySelector(".alert-dialog"), { timeout: 2000 });
 
   // Menu : modal, 9 entrées, entrée active marquée, focus gardé, Échap ferme et rend le focus au bouton.
-  await page.focus(".org-tabs button[aria-haspopup]");
+  await page.focus(".org-menu-logo");
   await page.keyboard.press("Enter");
   await page.waitForSelector(".org-menu[open]");
+  assert.equal(await page.$eval(".org-menu-logo", (b) => b.getAttribute("aria-expanded")), "true", "logo : aria-expanded à l'ouverture");
+  assert.ok(await page.$("dialog#org-menu[open]"), "aria-controls désigne le panneau");
   const menu = await page.evaluate(() => {
     const d = document.querySelector(".org-menu");
     const items = [...d.querySelectorAll(".org-menu-nav button")];
@@ -85,17 +96,17 @@ export default async function ({ base, newPage, shot, wait }) {
   assert.ok(await page.evaluate(() => document.querySelector(".org-menu").contains(document.activeElement)), "Tab reste dans le menu");
   await page.keyboard.press("Escape");
   await page.waitForFunction(() => !document.querySelector(".org-menu"), { timeout: 2000 });
-  assert.ok(await page.evaluate(() => document.activeElement?.matches(".org-tabs button[aria-haspopup]")), "focus rendu à l'onglet Plus");
+  assert.ok(await page.evaluate(() => document.activeElement?.matches(".org-menu-logo")), "focus rendu au logo");
 
   // Tap sur le fond (bande à droite du tiroir) : fermeture.
-  await page.click(".org-tabs button[aria-haspopup]");
+  await page.click(".org-menu-logo");
   await page.waitForSelector(".org-menu[open]");
   await page.mouse.click(380, 400);
   await page.waitForFunction(() => !document.querySelector(".org-menu"), { timeout: 2000 });
 
   // Chaque entrée : le menu se ferme, la section s'affiche, aucun défilement horizontal de la page.
   for (const label of SECTIONS) {
-    await page.click(".org-tabs button[aria-haspopup]");
+    await page.click(".org-menu-logo");
     await page.waitForSelector(".org-menu[open]");
     await page.evaluate((t) => [...document.querySelectorAll(".org-menu-nav button")].find((b) => b.textContent.includes(t)).click(), label);
     await page.waitForFunction(() => !document.querySelector(".org-menu"), { timeout: 2000 });
@@ -121,7 +132,7 @@ export default async function ({ base, newPage, shot, wait }) {
   await page.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true });
 
   // Communiquer : génération, aperçu pleine largeur, légende modifiable, actions empilées, partage avec repli.
-  await page.click(".org-tabs button[aria-haspopup]");
+  await page.click(".org-menu-logo");
   await page.waitForSelector(".org-menu[open]");
   await page.evaluate(() => [...document.querySelectorAll(".org-menu-nav button")].find((b) => b.textContent.includes("Communiquer")).click());
   await page.waitForSelector(".communicate button.big-btn");
