@@ -28,6 +28,9 @@ services:
         sync: false
       - key: SUPABASE_SERVICE_ROLE_KEY
         sync: false
+      # Légende des visuels par Claude (facultatif : sans clé, légende de repli).
+      - key: ANTHROPIC_API_KEY
+        sync: false
       - key: ADMIN_EMAIL
         sync: false
       - key: ADMIN_PASSWORD

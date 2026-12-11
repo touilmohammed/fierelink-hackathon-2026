@@ -14,6 +14,7 @@ import { supabaseFromEnv } from "./lib/supabase";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { geoRouter } from "./modules/geo/router";
 import { volunteersRouter } from "./modules/volunteers/router";
+import { visualsRouter, type VisualsOptions } from "./modules/visuals/router";
 
 export interface AppOptions {
   /**
@@ -31,6 +32,8 @@ export interface AppOptions {
   publicAppUrl?: string;
   /** Plafonds de la limite de requêtes (tests). */
   limits?: { volunteerPosts?: number; logins?: number; signups?: number };
+  /** Générateur de visuels (tests : client Claude simulé, plafond par minute). */
+  visuals?: VisualsOptions;
 }
 
 export function createApp(cache: Cache = new MemoryCache(), opts: AppOptions = {}) {
@@ -47,7 +50,10 @@ export function createApp(cache: Cache = new MemoryCache(), opts: AppOptions = {
   app.use(securityHeaders);
   app.use("/api", (_req, _res, next) => void ready.then(() => next()));
   // Plan de la foire : la photo du plan papier peut peser quelques Mo (avant la limite générale de 100 ko).
-  app.use("/api/fairs", express.json({ limit: "8mb" }), fairsRouter(db ? createSupabasePlanRepo(db) : createMemoryPlanRepo(), admin));
+  const plans = db ? createSupabasePlanRepo(db) : createMemoryPlanRepo();
+  app.use("/api/fairs", express.json({ limit: "8mb" }), fairsRouter(plans, admin));
+  // Visuels de communication (PNG + légende), réservés à l'organisateur.
+  app.use("/api/fairs", visualsRouter(plans, admin, { publicAppUrl: opts.publicAppUrl, ...opts.visuals }));
   app.use(express.json({ limit: "100kb" }));
   app.get("/health", (_req, res) => res.json({ ok: true, storage: db ? "supabase" : "memory" }));
   app.use("/api/geo", geoRouter(cache));
