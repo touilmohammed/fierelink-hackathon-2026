@@ -48,7 +48,7 @@ export function ArtisanSpace({ account, unverified, lang, onLang, onSignOut, onP
     <div className="app">
       <header className="top topo">
         <div className="brand">
-          <img src="/emblem.png" alt="FiereLink" width={44} height={44} />
+          <img src="/emblem-ink.png" alt="FiereLink" width={44} height={44} />
           <div>
             <h1>{t.artisanSpace}</h1>
             <p className="muted small">{account.business ?? account.name} · {account.craft}</p>

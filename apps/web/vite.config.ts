@@ -7,7 +7,7 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: "autoUpdate",
-      includeAssets: ["favicon.png", "emblem.png", "logo-full.png"],
+      includeAssets: ["favicon.png", "emblem.png", "emblem-ink.png", "logo-full.png"],
       manifest: {
         name: "FiereLink",
         short_name: "FiereLink",
