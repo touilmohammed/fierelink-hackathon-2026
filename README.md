@@ -64,6 +64,26 @@ Sécurité : mots de passe hachés (scrypt salé) ; session dans un cookie `Http
 
 Captures et exemples : [`docs/screenshots/generateur-visuels/`](docs/screenshots/generateur-visuels/) (`exemple-carre.png`, `exemple-story.png`, écran avant/après en 375 et 1280 px).
 
+### 5. Interactions et animations
+
+Écrans visiteur seulement (Plan, Programme, Infos, Plus) : des mouvements courts, en CSS et SVG, sans nouvelle dépendance.
+
+- **Boussole du logo** : un clic, Entrée ou Espace sur le logo lui fait faire un tour (600 ms) et ramène toujours au plan. Le bouton est nommé (« FiereLink, … : revenir au plan »).
+- **Petite boussole** (48 px, papier sur châtaigne) dans le bandeau de titre de Programme, Infos et Plan (sur ordinateur ; le bandeau du plan est masqué sur téléphone pour laisser la place à la carte). C'est un bouton : un tour par clic, jamais posé sur la carte.
+- **Onglets** : le soulignement glisse vers l'onglet choisi (transform seulement).
+- **Boutons encadrés** : au survol (souris), l'ombre décalée se rapproche ; à l'appui, le bouton s'enfonce de 2 px et l'ombre disparaît. Pas d'effet de soulèvement.
+- **Filtres** (légende de la carte, jours du programme) : fond et couleur en transition.
+- **Repères de stand** : agrandis à 110 % au survol, sur l'élément intérieur (le placement Leaflet n'est pas touché).
+- **Changement d'écran** : fondu de 150 ms ; la page « Plus » monte de 8 px.
+
+**Règles** : durées et courbe dans les jetons (`--motion-fast` 120 ms, `--motion-base` 200 ms, `--motion-screen` 150 ms, `--motion-spin` 600 ms, `--motion-ease`), couleurs des jetons uniquement, seulement `transform` et `opacity` (le fond des filtres excepté), aucune boucle. Composants réutilisables : `Compass` (`components/Compass.tsx`) et le crochet `useSpin` (`motion.ts`).
+
+**Mouvement réduit** : avec `prefers-reduced-motion: reduce`, tout est coupé (`document.getAnimations()` reste vide) ; l'aiguille de la boussole change de position d'un quart de tour, sans rotation. Les tests de bout en bout émulent ce réglage par défaut ; `newPage({ motion: true })` les active (scénario `17-animations`).
+
+**Contrastes** : papier sur châtaigne 7,1:1 ; focus bleu 3 px sur papier 7,0:1, doublé d'un anneau papier sur le bandeau (le bleu seul sur châtaigne ferait 1,0:1) ; soulignement terre cuite sur papier 5,0:1.
+
+**Mesures** (Edge sans interface, 375 px, processeur ralenti ×4) : tour de la boussole sans image au-delà de 33 ms (p95 7 ms) ; changement d'onglet p95 7 ms, une seule image lente au montage de l'écran ; aucune animation active au repos. Détail dans [`docs/screenshots/interactions/perf.json`](docs/screenshots/interactions/perf.json), captures avant/après en 375 et 1280 px dans [`docs/screenshots/interactions/`](docs/screenshots/interactions/).
+
 ---
 
 ## Architecture du monorepo

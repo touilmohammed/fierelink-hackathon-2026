@@ -99,10 +99,13 @@ function makeHelpers(context, name) {
    * login : compte de démo déjà connecté ("admin" par défaut, "artisan"), ou false pour tester sans compte.
    * La session (cookie HttpOnly) est ouverte par l'API puis posée dans le contexte du navigateur.
    * isolated : contexte de navigateur à part (cookies séparés), pour faire jouer deux comptes en même temps.
+   * motion : animations actives (sinon le navigateur émule prefers-reduced-motion: reduce).
    */
-  async function newPage({ mobile = true, login = "admin", isolated = false } = {}) {
+  async function newPage({ mobile = true, login = "admin", isolated = false, motion = false } = {}) {
     const ctx = isolated ? await context.browser().createBrowserContext() : context;
     const page = await ctx.newPage();
+    // Animations coupées par défaut (prefers-reduced-motion) pour des tests stables ; motion: true pour les tester.
+    if (!motion) await page.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "reduce" }]);
     if (mobile) await page.setViewport({ width: 412, height: 860, isMobile: true, hasTouch: true });
     if (login) {
       const { cookie, account } = await loginAs(login);
