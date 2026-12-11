@@ -84,6 +84,16 @@ Captures et exemples : [`docs/screenshots/generateur-visuels/`](docs/screenshots
 
 **Mesures** (Edge sans interface, 375 px, processeur ralenti ×4) : tour de la boussole sans image au-delà de 33 ms (p95 7 ms) ; changement d'onglet p95 7 ms, une seule image lente au montage de l'écran ; aucune animation active au repos. Détail dans [`docs/screenshots/interactions/perf.json`](docs/screenshots/interactions/perf.json), captures avant/après en 375 et 1280 px dans [`docs/screenshots/interactions/`](docs/screenshots/interactions/).
 
+**Dialogues** (`components/Dialog.tsx`, base commune) : `<dialog>` natif ouvert en modal, `aria-modal`, titre relié, Échap et clic sur le fond pour fermer, Tab qui reste dans la boîte, focus initial sur l'action principale puis rendu au bouton d'origine ; cadre 2 px, ombre décalée, fond sombre sans flou ; ouverture et fermeture animées (opacity et transform).
+
+- **Agenda** (Programme, « Agenda → ») : titre, date, lieu, puis « Ajouter à mon agenda » crée le même fichier `.ics` qu'avant. « Tout le programme dans mon agenda » reste direct.
+- **Devenir bénévole** (« Bénévole » dans l'en-tête ou « Plus ») : âge minimum (18 ans), informations demandées, puis « Commencer » ouvre le parcours d'inscription existant. Si une inscription est déjà enregistrée sur l'appareil, « Mon inscription » y mène directement.
+- **Fiche stand** : monte à l'ouverture, redescend à la fermeture ; affiche l'exposant (s'il est renseigné) et le lieu (site et emplacement). Elle reste non modale pour que la carte reste utilisable ; Échap la ferme et le focus revient à l'élément d'origine. L'étiquette des zones ne change pas.
+
+**Tracé d'exploration** (`components/RouteDecoration.tsx`, monté une fois dans la mise en page visiteur) : un chemin pointillé courbe dans chaque marge latérale (terre cuite à gauche, olive à droite), parcouru par trois points en 24 s (`--route-cycle`). Décor seulement (`aria-hidden`, `pointer-events: none`), sous le contenu, jamais sur le plan. Il n'est dessiné que dans les marges vides à côté de la colonne de contenu (au moins `--route-min-gutter`, soit à partir d'environ 1 140 px de large) : aucun texte ne passe dessus, donc aucun contraste de texte ne baisse (le texte secondaire, à 7,5:1 sur papier, tomberait à environ 6:1 sous un trait même très léger). Sur téléphone et tablette, il n'apparaît donc pas ; il est aussi masqué sous 360 px. Les points sont des éléments HTML déplacés par `transform` (une animation de transform sur un élément SVG recalcule la mise en page à chaque image dans Chrome) ; pause quand l'onglet est caché ; immobiles en mouvement réduit.
+
+Mesures (même méthode, processeur ralenti ×4) : au repos, 0 calcul de mise en page en 3 s, aucune image au-delà de 33 ms ; ouverture d'un dialogue : une seule mise en page, une image lente (≈ 45 ms, montage du dialogue) ; fermeture sans image lente. Détail dans [`docs/screenshots/interactions-2/perf.json`](docs/screenshots/interactions-2/perf.json), captures avant/après dans [`docs/screenshots/interactions-2/`](docs/screenshots/interactions-2/).
+
 ---
 
 ## Architecture du monorepo

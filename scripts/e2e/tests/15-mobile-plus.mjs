@@ -39,6 +39,7 @@ export default async function ({ base, newPage, clickText, shot, wait }) {
   await page.goBack();
   await page.waitForSelector(".more-page");
   await clickText(page, "Bénévole", ".more-volunteer button");
+  await clickText(page, "Commencer", ".fl-dialog button");
   await page.waitForSelector("#vol-firstname");
   assert.match(page.url(), /\/join\/festa-legnu-demo$/);
 

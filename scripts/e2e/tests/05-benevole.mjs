@@ -7,6 +7,10 @@ export default async function ({ base, newPage, clickText, shot, wait }) {
   await page.goto(`${base}/#plan`, { waitUntil: "domcontentloaded" });
   await page.waitForSelector(".stand-pin");
   await clickText(page, "Bénévole");
+  // Dialogue d'accueil (âge minimum, informations demandées), puis « Commencer ».
+  await page.waitForSelector(".volunteer-welcome[open]");
+  assert.match(await page.$eval(".volunteer-welcome", (e) => e.textContent), /18 ans/);
+  await clickText(page, "Commencer", ".fl-dialog button");
   await page.waitForSelector("#vol-firstname");
   assert.match(page.url(), /\/join\/festa-legnu-demo$/);
 

@@ -381,7 +381,7 @@
 }
 
 /* ---------- Programme ---------- */
-.visitor .list { width: min(100%, 960px); margin-inline: auto; padding: var(--space-4) var(--space-4) var(--space-6); }
+.visitor .list { width: min(100%, var(--content-max)); margin-inline: auto; padding: var(--space-4) var(--space-4) var(--space-6); }
 .visitor .program .chips { width: 100%; margin: var(--space-4) 0 var(--space-2); }
 .visitor .program h2 { margin: var(--space-5) 0 var(--space-2); color: var(--section-title); font: 700 var(--size-section)/1.25 var(--slab); }
 .program-ics { margin: var(--space-2) 0 var(--space-3); }

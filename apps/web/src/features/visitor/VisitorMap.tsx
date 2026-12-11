@@ -142,6 +142,7 @@ export function VisitorMap({ fair, data, site, lang, selected, highlight, showPo
             lang={lang} selectedId={selected?.id ?? null} onSelect={onSelect} highlight={highlight} />
           {selected && <StandSheet stand={selected}
             category={fair.categories.find((option) => option.key === selected.category)}
+            siteName={fair.sites.find((option) => option.id === selected.siteId)?.name}
             lang={lang} onClose={onClose} />}
         </Suspense>
       </section>
