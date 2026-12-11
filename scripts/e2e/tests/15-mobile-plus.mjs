@@ -1,7 +1,7 @@
-// Téléphone : onglets en bas d'écran, onglet « Plus » (bénévole, espace pro, langue, thème, foire).
+// Téléphone : onglets en bas d'écran et onglet « Plus » (bénévole, espace pro et langue).
 import assert from "node:assert/strict";
 
-export default async function ({ base, newPage, clickText, shot, wait }) {
+export default async function ({ base, newPage, clickText, shot }) {
   const page = await newPage({ login: false });
   await page.goto(`${base}/#plan`, { waitUntil: "domcontentloaded" });
   await page.waitForSelector(".stand-pin");
@@ -30,7 +30,8 @@ export default async function ({ base, newPage, clickText, shot, wait }) {
   // Langue depuis « Plus » (une seule apparence : pas de réglage de thème).
   await clickText(page, "EN", ".more-row .seg button");
   await page.waitForFunction(() => document.querySelector(".more-volunteer h2")?.textContent === "Volunteer");
-  assert.equal(await page.$$eval(".more-row", (rows) => rows.length), 2);
+  assert.equal(await page.$$eval(".more-row", (rows) => rows.length), 1);
+  assert.equal(await page.$(".more-page select"), null);
   await clickText(page, "FR", ".more-row .seg button");
 
   // Espace pro puis retour, et inscription bénévole.
@@ -43,14 +44,5 @@ export default async function ({ base, newPage, clickText, shot, wait }) {
   await page.waitForSelector("#vol-firstname");
   assert.match(page.url(), /\/join\/festa-legnu-demo$/);
 
-  // Changement de foire depuis « Plus ».
-  await page.goto(`${base}/#plus`, { waitUntil: "domcontentloaded" });
-  await page.waitForSelector(".more-page select");
-  await page.select(".more-page select", "sagra");
-  await page.waitForSelector(".stand-pin");
-  assert.match(page.url(), /demo=sagra/);
-  await wait(300);
-  assert.equal(await page.$$eval(".stand-pin", (pins) => pins.length), 16);
-
-  return "onglets en bas, « Plus » : langue, espace pro, bénévole, changement de foire";
+  return "onglets en bas, « Plus », langue, espace pro et inscription bénévole";
 }

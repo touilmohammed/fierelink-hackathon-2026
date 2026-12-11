@@ -48,9 +48,6 @@ describe("plan partagé de la foire (/api/fairs)", () => {
     const body = (await read.json()) as { data: typeof plan; updatedAt: string };
     expect(body.data).toEqual(plan);
     expect(Date.parse(body.updatedAt)).not.toBeNaN();
-    // Une autre foire reste indépendante.
-    expect((await fetch(`${root}/api/fairs/sagra/plan`)).status).toBe(404);
-
     const del = await fetch(`${root}/api/fairs/festa/plan`, { method: "DELETE", headers: { Cookie: cookies.admin } });
     expect(del.status).toBe(204);
     expect((await fetch(`${root}/api/fairs/festa/plan`)).status).toBe(404);
@@ -60,6 +57,13 @@ describe("plan partagé de la foire (/api/fairs)", () => {
     expect((await put("festa", { data: { stands: "x" } }, "admin")).status).toBe(400);
     expect((await put("festa", {}, "admin")).status).toBe(400);
     expect((await put("Festa%20!", { data: plan }, "admin")).status).toBe(404);
+  });
+
+  it("refuse les anciennes routes du plan de la foire retirée", async () => {
+    const url = `${root}/api/fairs/sagra/plan`;
+    expect((await fetch(url)).status).toBe(404);
+    expect((await put("sagra", { data: plan }, "admin")).status).toBe(404);
+    expect((await fetch(url, { method: "DELETE", headers: { Cookie: cookies.admin } })).status).toBe(404);
   });
 
   it("accepte une photo de plan au-delà de la limite JSON générale (100 ko)", async () => {

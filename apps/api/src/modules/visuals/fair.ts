@@ -5,27 +5,11 @@
  * Tout ce texte est saisi par des personnes : il est traité comme donnée non fiable
  * (jamais interprété comme HTML ni comme instruction).
  */
-import { sortProgram } from "@fierelink/shared";
+import { FESTA_VOLUNTEER_FAIR_ID, sortProgram } from "@fierelink/shared";
 import { z } from "zod";
 import festa from "../../../../../supabase/seed/demo-festa-legnu.json" with { type: "json" };
-import sagra from "../../../../../supabase/seed/demo-sagra-barbagia.json" with { type: "json" };
 
 interface SeedEntry { siteId: string; kind: string; start: string; end: string; title: string; standSlot?: string; zoneType?: string }
-interface Seed {
-  fair: { name: string; startDate: string; endDate: string };
-  sites: { id: string; name: string }[];
-  stands: { siteId: string; slot: string; name: string }[];
-  zones: { siteId: string; type: string; label: string }[];
-  program: SeedEntry[];
-}
-
-/** Foires connues (mêmes clés que /api/fairs/:key/plan et ?demo= côté front). */
-export const VISUAL_FAIRS = {
-  festa: { seed: festa as unknown as Seed, volunteerFairId: "festa-legnu-demo" },
-  sagra: { seed: sagra as unknown as Seed, volunteerFairId: "sagra-barbagia-demo" },
-} as const;
-export type VisualFairKey = keyof typeof VISUAL_FAIRS;
-export const isVisualFairKey = (k: string): k is VisualFairKey => Object.hasOwn(VISUAL_FAIRS, k);
 
 export interface VisualEvent {
   id: string;
@@ -37,7 +21,6 @@ export interface VisualEvent {
 }
 
 export interface VisualFair {
-  key: VisualFairKey;
   name: string;
   startDate: string;
   endDate: string;
@@ -62,8 +45,8 @@ export const clip = (text: string, max: number) => {
   return t.length <= max ? t : `${t.slice(0, max - 1).trimEnd()}…`;
 };
 
-export function loadVisualFair(key: VisualFairKey, storedProgram?: unknown[]): VisualFair {
-  const seed = VISUAL_FAIRS[key].seed;
+export function loadVisualFair(storedProgram?: unknown[]): VisualFair {
+  const seed = festa;
   const siteName = (id: string) => seed.sites.find((s) => s.id === id)?.name ?? "";
   let events: VisualEvent[];
   if (storedProgram && storedProgram.length > 0) {
@@ -73,7 +56,7 @@ export function loadVisualFair(key: VisualFairKey, storedProgram?: unknown[]): V
     });
   } else {
     // Mêmes identifiants que le front (prog-<rang dans le jeu de démo>).
-    events = seed.program.map((e, i) => ({
+    events = seed.program.map((e: SeedEntry, i) => ({
       id: `prog-${i}`,
       title: e.title,
       start: e.start,
@@ -83,13 +66,12 @@ export function loadVisualFair(key: VisualFairKey, storedProgram?: unknown[]): V
     }));
   }
   return {
-    key,
     name: seed.fair.name,
     startDate: seed.fair.startDate,
     endDate: seed.fair.endDate,
     sites: seed.sites.map((s) => s.name),
     events: sortProgram(events),
-    volunteerFairId: VISUAL_FAIRS[key].volunteerFairId,
+    volunteerFairId: FESTA_VOLUNTEER_FAIR_ID,
   };
 }
 

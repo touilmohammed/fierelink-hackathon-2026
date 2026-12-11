@@ -1,13 +1,13 @@
 # FiereLink
 
-Application web de gestion et de consultation pour les foires rurales. Le bureau organisateur est conçu pour ordinateur, avec une PWA pour la consultation sur le terrain. Les démonstrations couvrent la **Festa di u Legnu è di a Furesta** à Vezzani et Padula, et la **Sagra dei Sapori di Barbagia** à Fonni.
+Application web de gestion et de consultation pour les foires rurales. Le bureau organisateur est conçu pour ordinateur, avec une PWA pour la consultation sur le terrain. La démonstration porte sur la **Festa di u Legnu è di a Furesta**, sur les deux sites corses de Vezzani et de la forêt de Padula.
 
 ---
 
 ## Fonctionnalités principales
 
 ### Espace organisateur
-Le tableau de bord présente l’avancement de la foire. Le bureau ouvre directement les foires, le programme, les zones et stands, les postes, le planning et l’équipe. Les actions disponibles, les liens historiques et les limites sont décrits dans [la documentation de la refonte](docs/refonte-desktop.md).
+Le tableau de bord présente l’avancement de la foire. Le bureau donne accès à la fiche de la foire, au programme, aux zones et stands, aux postes, au planning et à l’équipe. Les actions disponibles, les liens historiques et les limites sont décrits dans [la documentation de la refonte](docs/refonte-desktop.md).
 
 ### 1. Plan interactif, offre locale & météo (Module M3)
 - **Plan multi-sites (Leaflet / OpenStreetMap)** : affichage des stands numérotés, zones fonctionnelles (accueil, buvette, concerts, parking, secours…) et filtrage par catégorie avec fiche détaillée.
@@ -175,7 +175,6 @@ Accéder ensuite à :
 - **Accueil public et plan des stands** http://localhost:5173/
 - **Lien direct vers le plan** http://localhost:5173/#plan
 - **Bureau organisateur** http://localhost:5173/#organiser
-- **Seconde démonstration** http://localhost:5173/?demo=sagra
 - **Formulaire d'inscription bénévole (démo) :** http://localhost:5173/join/festa-legnu-demo
 
 ---

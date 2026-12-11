@@ -18,9 +18,8 @@ Puis ouvrir http://localhost:5173.
 | `/#programme` | Programme seul sur téléphone; section de la vue regroupée sur ordinateur (`?now=2027-07-10T11:00` fixe l'heure pour la démo) |
 | `/#pro` | Espace pro : connexion admin ou artisan, création de compte artisan |
 | `/#organiser` | Centre de contrôle organisateur (admin connecté) : tableau de bord |
-| `/#organiser/carte` · `/#organiser/foires` · `/#organiser/equipe` | Sections Carte, Foires, Équipe & communication |
+| `/#organiser/carte` · `/#organiser/foires` · `/#organiser/equipe` | Sections Carte, La foire, Équipe |
 | `/join/festa-legnu-demo` | Inscription bénévole |
-| `/?demo=sagra#plan` | Deuxième foire de démo : sagra en Sardaigne (fictive) |
 | `/?site=<id>#plan` | Plan d'un site précis (lien du QR code) |
 
 ### Sur téléphone (démo devant le jury)
@@ -40,7 +39,7 @@ Pour montrer le hors ligne sur un vrai téléphone, il faut une adresse **HTTPS*
 
 ## Scénario A : l'organisatrice prépare le plan (mode simplifié)
 
-1. Cliquer sur **🔐 Espace pro**, puis se connecter avec `admin@fierelink.demo` / `FiereLink2027` (compte de démonstration ; `ADMIN_EMAIL` / `ADMIN_PASSWORD` le remplacent). Le **centre de contrôle** s'ouvre sur le tableau de bord : la foire ouverte en grand (compte à rebours), 4 chiffres clés (public potentiel estimé d'après les hébergements touristiques, foires à venir, places de bénévoles pourvues, points à vérifier), les foires à venir, une carte du territoire et les alertes. Navigation : barre latérale sur ordinateur, onglets en bas sur téléphone (**Tableau de bord**, **Carte**, **Foires**, **Équipe & communication**, **Artisans**). La fréquentation réelle n'est pas mesurée : le tableau de bord ne l'invente pas. Dans **Carte**, le résumé affiche ce qu'elle suit aujourd'hui dans ses tableurs : stands, électricité, barnums à prêter, mètres linéaires.
+1. Cliquer sur **🔐 Espace pro**, puis se connecter avec `admin@fierelink.demo` / `FiereLink2027` (compte de démonstration). Le **centre de contrôle** affiche la Festa di u Legnu, son compte à rebours, le nombre de stands, les rendez-vous, les inscriptions bénévoles, les places pourvues et les alertes. La barre latérale sur ordinateur et les onglets sur téléphone donnent accès aux sections. Dans **Carte**, le résumé affiche les stands, l'électricité, les barnums à prêter et les mètres linéaires.
 2. **Plan papier** : prendre en photo le plan papier, puis faire glisser les 3 coins pour le poser sur la carte.
 3. **Ajouter un stand** :
    - choisir le type (gros boutons) ;
@@ -72,21 +71,10 @@ Pour montrer la mise à jour en direct, garder un second onglet ouvert sur `/#pl
 4. **Météo** : prévision, ou relevé des mêmes dates l'an dernier si la foire est à plus de 16 jours. Puis les règles pratiques.
 5. **Hors ligne** : consulter une fois, passer en mode avion, recharger. Le plan, les points d'intérêt déjà chargés et la météo restent consultables, avec un bandeau qui signale l'absence de réseau.
 
-## Scénario international : la même application sur une sagra en Sardaigne
-
-`/?demo=sagra` ouvre une **deuxième foire de démonstration, fictive** : « Sagra dei Sapori di Barbagia », les 18 et 19 septembre 2027 dans le vrai village de Fonni (Sardaigne). Elle montre que FiereLink n'est pas écrit pour une seule foire :
-- **autre modèle de foire** (`sagra` : plats typiques, vins, produits locaux, musique, artisanat) et données en italien ;
-- 16 stands placés le long du Corso Vittorio Emanuele III, places et parkings réels (géométrie OpenStreetMap) ;
-- les points d'intérêt sur la carte et les données d'accès de l'organisateur viennent d'OSM; la météo vient d'Open-Meteo. Les sources propres à la Corse (data.corsica : public potentiel, agenda) ne s'affichent pas, sans rien affirmer à tort ;
-- postes bénévoles propres (`/join/sagra-barbagia-demo`), programme, messages, affiche et `.ics` gardent `?demo=sagra` ;
-- stockage séparé : modifier la sagra ne touche pas la Festa.
-
-Idée de pitch : coopération Corse–Sardaigne (même langue de travail proche, mêmes foires rurales), ou une fédération qui équipe toutes ses foires avec le même outil.
-
 ## Fiabilité le jour du pitch
 
 - **Juste avant de passer devant le jury**, mode organisateur → « Réinitialiser la démo » → « Oui, tout remettre » : plan, inscriptions bénévoles (places restantes) et pass de l'appareil reviennent à l'état de départ, sans redémarrer l'API.
-- **Avant chaque démo**, `npm run e2e` rejoue en 1 minute les scénarios visiteur, organisateur, bénévole, programme, planning, communication, connexion, niveaux d'accès, sagra et hors ligne dans un vrai navigateur (voir `docs/sprints-finaux.md`).
+- **Avant chaque démo**, `npm run e2e` rejoue les parcours visiteur, organisateur, bénévole et hors ligne dans un vrai navigateur.
 
 - **La veille de la démo**, lancer `npm run snapshot:demo -w @fierelink/api`. La commande enregistre les réponses d'Overpass, data.corsica et Open-Meteo pour les deux sites dans `apps/api/data/demo-snapshot.json`. Si une API tombe pendant le pitch, l'API sert cet instantané au lieu d'une erreur. C'est la parade au risque « dépendance aux APIs externes » du PRD. Testé avec toutes les connexions sortantes de l'API coupées : le plan, les adresses et la météo de Vezzani restent servis.
 - **Hors ligne côté téléphone** : testé sur la version de production (`npm run build` puis `vite preview`). Après une visite en ligne, réseau coupé et rechargement, on retrouve les 26 stands, les tuiles déjà vues, les points d'intérêt déjà chargés, la météo et le bandeau « Hors ligne ». **Avant le pitch**, ouvrir une fois les trois onglets sur le téléphone de démo, avec du réseau.
@@ -97,9 +85,9 @@ Idée de pitch : coopération Corse–Sardaigne (même langue de travail proche,
 - **Niveaux d'accès** : public et bénévoles sans compte ; artisans et admin avec e-mail + mot de passe (scrypt), session en cookie `HttpOnly` `SameSite=Strict`. L'artisan crée son compte, l'admin le valide puis lui envoie des formulaires (section **Artisans**). Le plan lui-même est modifié dans le navigateur de l'admin : la connexion en est la porte d'entrée. Comptes en mémoire pour le prototype (Supabase Auth ensuite).
 - **Protections en place** : en-têtes de sécurité et CSP stricte (aucun script externe ni inline), 60 inscriptions par IP et par 10 minutes, 10 essais de connexion par IP et par 10 minutes, 10 créations de compte par IP et par 10 minutes. Derrière un tunnel ou un proxy HTTPS, définir `TRUST_PROXY=1` pour que la limite voie l'IP réelle.
 
-## Centre de contrôle : section Foires
+## La foire dans le centre de contrôle
 
-La section **Foires** liste les foires de l'espace (dates, lieux, statut à venir / en cours / terminée, nombre de stands et de rendez-vous) ; **Gérer cette foire** ouvre l'autre démo (Sagra) en gardant le code. La fiche de la foire ouverte regroupe le programme jour par jour (**Gérer le programme sur la carte** ouvre la liste du programme sur le plan), les sites (**Voir sur la carte**), les infos pratiques et les supports à diffuser (QR code, affiche A4, agenda .ics).
+La section **La foire** présente la Festa di u Legnu, ses dates, son statut et le nombre de stands et de rendez-vous. La fiche regroupe le programme jour par jour, les liens vers Vezzani et Padula, les infos pratiques et les supports à diffuser (QR code, affiche A4, agenda .ics).
 
 Pas encore dans le prototype (base de données du bloc A) : créer une nouvelle foire, publier ou archiver, photos des lieux, envoi direct de messages aux bénévoles (le message se partage ou se copie). La génération de messages s'appuie sur les données de la foire (modèles FR/CO/EN), sans service d'IA externe.
 

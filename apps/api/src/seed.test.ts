@@ -1,17 +1,10 @@
-/** Vérifie que les jeux de démo restent cohérents avec les schémas et leur modèle de foire. */
+/** Vérifie que le jeu de démo reste cohérent avec les schémas et le modèle de foire. */
 import { FairSiteInputSchema, StandInputSchema, ZoneInputSchema, getTemplate } from "@fierelink/shared";
 import { describe, expect, it } from "vitest";
-import festa from "../../../supabase/seed/demo-festa-legnu.json";
-import sagra from "../../../supabase/seed/demo-sagra-barbagia.json";
+import seed from "../../../supabase/seed/demo-festa-legnu.json";
 import { haversineM } from "./lib/geo";
 
-type Seed = typeof festa;
-const SEEDS: [string, Seed, string][] = [
-  ["Festa di u Legnu (Corse)", festa, "foire-rurale-corse"],
-  ["Sagra dei Sapori di Barbagia (Sardaigne, fictive)", sagra as unknown as Seed, "sagra"],
-];
-
-describe.each(SEEDS)("seed démo %s", (_name, seed, templateId) => {
+describe("jeu de démo de la Festa di u Legnu", () => {
   const sites = seed.sites.map((s) => ({ ...FairSiteInputSchema.parse(s), id: s.id }));
 
   it("valide stands et zones avec les schémas partagés", () => {
@@ -21,7 +14,7 @@ describe.each(SEEDS)("seed démo %s", (_name, seed, templateId) => {
 
   it("n'utilise que des catégories et des zones du modèle", () => {
     const template = getTemplate(seed.fair.templateId)!;
-    expect(template.id).toBe(templateId);
+    expect(template.id).toBe("foire-rurale-corse");
     const keys = new Set(template.categories.map((c) => c.key));
     expect(seed.stands.filter((s) => !keys.has(s.category))).toEqual([]);
     expect(seed.zones.filter((z) => !template.zoneTypes.includes(z.type as never))).toEqual([]);
@@ -49,11 +42,6 @@ describe.each(SEEDS)("seed démo %s", (_name, seed, templateId) => {
   it("ne contient aucune donnée personnelle", () => {
     const text = JSON.stringify(seed);
     expect(seed.stands.every((s) => s.exhibitor === null)).toBe(true);
-    expect(text).not.toMatch(/@|\b0[67](\s?\d{2}){4}\b|\b\d{14}\b|\+39/); // e-mail, portable, SIRET, téléphone italien
+    expect(text).not.toMatch(/@|\b0[67](\s?\d{2}){4}\b|\b\d{14}\b/); // e-mail, portable, SIRET
   });
-});
-
-it("les deux foires n'ont aucun identifiant de site en commun", () => {
-  const ids = (s: Seed) => new Set(s.sites.map((x) => x.id));
-  expect([...ids(festa)].filter((id) => ids(sagra as unknown as Seed).has(id))).toEqual([]);
 });

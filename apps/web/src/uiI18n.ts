@@ -66,7 +66,6 @@ export const UI = {
     "appearance": "Affichage",
     "themeLight": "Clair",
     "themeDark": "Sombre",
-    "fairLabel": "Foire",
     "sources": "Sources : OpenStreetMap, Open-Meteo",
     "myRegistration": "Mon inscription bénévole"
   },
@@ -137,7 +136,6 @@ export const UI = {
     "appearance": "Display",
     "themeLight": "Light",
     "themeDark": "Dark",
-    "fairLabel": "Fair",
     "sources": "Sources: OpenStreetMap, Open-Meteo",
     "myRegistration": "My volunteer sign-up"
   },
@@ -208,7 +206,6 @@ export const UI = {
     "appearance": "Aspettu",
     "themeLight": "Chjaru",
     "themeDark": "Scuru",
-    "fairLabel": "Fiera",
     "sources": "Fonti : OpenStreetMap, Open-Meteo",
     "myRegistration": "A mo iscrizzione"
   },
@@ -279,7 +276,6 @@ export const UI = {
     "appearance": "Aspetto",
     "themeLight": "Chiaro",
     "themeDark": "Scuro",
-    "fairLabel": "Fiera",
     "sources": "Fonti: OpenStreetMap, Open-Meteo",
     "myRegistration": "La mia iscrizione"
   }

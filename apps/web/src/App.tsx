@@ -1,10 +1,10 @@
-import { LANGS, type Lang, type ProgramItem, type Stand } from "@fierelink/shared";
+import { FESTA_VOLUNTEER_FAIR_ID, LANGS, type Lang, type ProgramItem, type Stand } from "@fierelink/shared";
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { api } from "./api";
 import type { Highlight } from "./components/FairMapView";
 import { ProgramView } from "./components/ProgramView";
 import { WeatherCard } from "./components/WeatherCard";
-import { demoKeyFrom, loadDemoFair } from "./demoFair";
+import { loadDemoFair } from "./demoFair";
 import { loadSavedRegistration } from "./features/volunteers/registration";
 import { VolunteerWelcome } from "./features/volunteers/VolunteerWelcome";
 import { MorePage } from "./features/visitor/MorePage";
@@ -40,7 +40,6 @@ export function App() {
     try { return LANGS.find((code) => code === sessionStorage.getItem("fierelink.lang")) ?? "fr"; }
     catch { return "fr"; }
   });
-  const demo = demoKeyFrom(location.search, location.pathname);
   const online = useOnline();
 
   useEffect(() => {
@@ -48,23 +47,34 @@ export function App() {
     try { sessionStorage.setItem("fierelink.lang", lang); } catch { /* Stockage indisponible. */ }
   }, [lang]);
 
-  return <FairExperience key={demo} demo={demo} location={location} navigate={navigate} lang={lang} setLang={setLang} online={online} />;
+  useEffect(() => {
+    const obsoleteJoin = location.pathname.startsWith("/join/") && joinFairIdFromPath(location.pathname) !== FESTA_VOLUNTEER_FAIR_ID;
+    if (!obsoleteJoin && !location.searchParams.has("demo")) return;
+    const url = new URL(location);
+    url.searchParams.delete("demo");
+    if (obsoleteJoin) {
+      url.pathname = "/";
+      url.hash = HASHES.plan;
+    }
+    navigate(url, true);
+  }, [location, navigate]);
+
+  return <FairExperience location={location} navigate={navigate} lang={lang} setLang={setLang} online={online} />;
 }
 
 interface FairExperienceProps extends ReturnType<typeof useNavigation> {
-  demo: ReturnType<typeof demoKeyFrom>;
   lang: Lang;
   setLang: (lang: Lang) => void;
   online: boolean;
 }
 
-function FairExperience({ demo, location, navigate, lang, setLang, online }: FairExperienceProps) {
-  const fair = useMemo(() => loadDemoFair(demo), [demo]);
+function FairExperience({ location, navigate, lang, setLang, online }: FairExperienceProps) {
+  const fair = useMemo(loadDemoFair, []);
   const initialData = useCallback(() => ({ stands: fair.stands, zones: fair.zones, overlays: fair.overlays, program: fair.program }), [fair]);
-  const store = useFairData(initialData, demo);
+  const store = useFairData(initialData);
   const data = store.data;
   const tab = tabFromHash(location.hash);
-  const joinFairId = joinFairIdFromPath(location.pathname);
+  const isJoin = joinFairIdFromPath(location.pathname) === fair.volunteerFairId;
   const setTab = (next: VisitorTab) => navigate(HASHES[next]);
   const siteId = siteFromUrl(location.search, fair.sites.map((s) => s.id));
   const [showPoi, setShowPoi] = useState(location.hash === "#autour");
@@ -93,12 +103,12 @@ function FairExperience({ demo, location, navigate, lang, setLang, online }: Fai
   const site = fair.sites.find((s) => s.id === siteId)!;
 
   const organizerPage = organizerSection(location.hash);
-  const usesLogistics = !joinFairId && tab === "organize" && account?.role === "admin";
+  const usesLogistics = !isJoin && tab === "organize" && account?.role === "admin";
   const access = useAsync(() => api.access(site.lat, site.lng), `access:${siteId}`, usesLogistics);
   const fairMonth = Number(fair.startDate.slice(5, 7));
   const tourist = useAsync(() => api.tourist(site.lat, site.lng, fairMonth), `tourist:${siteId}`, usesLogistics);
   const events = useAsync(() => api.events(site.lat, site.lng, fair.startDate), `events:${siteId}`, usesLogistics);
-  const weather = useAsync(() => api.weather(site.lat, site.lng, fair.startDate, fair.endDate), `weather:${siteId}`, usesLogistics || (!joinFairId && tab === "weather"));
+  const weather = useAsync(() => api.weather(site.lat, site.lng, fair.startDate, fair.endDate), `weather:${siteId}`, usesLogistics || (!isJoin && tab === "weather"));
 
   const switchSite = (id: string) => {
     setSelected(null); setHighlight(null);
@@ -106,16 +116,6 @@ function FairExperience({ demo, location, navigate, lang, setLang, online }: Fai
     const u = new URL(window.location.href);
     u.searchParams.set("site", id);
     navigate(u, true);
-  };
-
-  /** Change de foire de démonstration (Festa ↔ Sagra) en repartant du plan. */
-  const switchFair = (key: string) => {
-    const url = new URL(location);
-    if (key === "festa") url.searchParams.delete("demo");
-    else url.searchParams.set("demo", key);
-    url.searchParams.delete("site");
-    url.hash = "";
-    navigate(url);
   };
 
   /** Programme → plan : sélectionne le stand du créneau, sinon met le lieu en avant. */
@@ -127,14 +127,14 @@ function FairExperience({ demo, location, navigate, lang, setLang, online }: Fai
     setTab("plan");
   };
 
-  if (tab === "organize" && !joinFairId && !account) {
+  if (tab === "organize" && !isJoin && !account) {
     return (
       <ProGate lang={lang} onLang={setLang} onSignedIn={session.signIn}
         onVolunteer={() => navigate(`/join/${fair.volunteerFairId}`)} onPublic={() => setTab("plan")} />
     );
   }
 
-  if (tab === "organize" && !joinFairId && account?.role === "artisan") {
+  if (tab === "organize" && !isJoin && account?.role === "artisan") {
     return (
       <ArtisanSpace account={account} unverified={session.unverified} lang={lang} onLang={setLang}
         onSignOut={() => void session.signOut()} onPublic={() => setTab("plan")} onRefreshAccount={session.refresh}
@@ -142,7 +142,7 @@ function FairExperience({ demo, location, navigate, lang, setLang, online }: Fai
     );
   }
 
-  if (tab === "organize" && !joinFairId && account) {
+  if (tab === "organize" && !isJoin && account) {
     return (
       <Suspense fallback={<p className="pad" role="status">{t.loading}</p>}>
         <OrganizerApp
@@ -171,18 +171,16 @@ function FairExperience({ demo, location, navigate, lang, setLang, online }: Fai
     );
   }
 
-  if (joinFairId) {
+  if (isJoin) {
     return (
       <Suspense fallback={<p className="pad" role="status">{t.loading}</p>}>
         <VolunteerJoinFlow
-          key={joinFairId}
-          fairId={joinFairId}
+          fair={fair}
           lang={lang}
           onLang={setLang}
           onBackToFair={(targetSiteId) => {
             const url = new URL("/", window.location.origin);
             url.search = location.search;
-            if (demo !== "festa") url.searchParams.set("demo", demo);
             if (targetSiteId && fair.sites.some((s) => s.id === targetSiteId)) url.searchParams.set("site", targetSiteId);
             url.hash = HASHES.plan;
             navigate(url);
@@ -199,7 +197,6 @@ function FairExperience({ demo, location, navigate, lang, setLang, online }: Fai
       {tab === "plan" && (
         <VisitorMap fair={fair} data={data} site={site} lang={lang} selected={selected}
           showPoi={showPoi} highlight={highlight} onSite={switchSite}
-          onFair={switchFair}
           onSelect={(stand) => {
             if (stand.siteId !== siteId) switchSite(stand.siteId);
             setHighlight(null);
@@ -214,8 +211,8 @@ function FairExperience({ demo, location, navigate, lang, setLang, online }: Fai
         />
       )}
       {tab === "program" && <ProgramView items={data.program} sites={fair.sites} fairName={fair.name} lang={lang} now={now} onShow={showOnMap} />}
-      {tab === "more" && <MorePage lang={lang} onLang={setLang} fair={fair} hasSavedRegistration={hasSavedRegistration}
-        onJoin={openJoin} onPro={() => setTab("organize")} onFair={switchFair} />}
+      {tab === "more" && <MorePage lang={lang} onLang={setLang} hasSavedRegistration={hasSavedRegistration}
+        onJoin={openJoin} onPro={() => setTab("organize")} />}
       {tab === "weather" && <WeatherCard weather={weather.data} startDate={fair.startDate} lang={lang}
         loading={weather.loading} failed={!!weather.error} rules={fair.rules} />}
       {welcome && <VolunteerWelcome lang={lang} onClose={() => setWelcome(false)} onStart={() => {
