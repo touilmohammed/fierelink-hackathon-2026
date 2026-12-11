@@ -11,6 +11,7 @@ import type {
   LoginInput,
   AccessPoint,
   FairWeather,
+  Lang,
   LocalEvent,
   Poi,
   VolunteerPlanning,
@@ -125,4 +126,29 @@ export const api = {
   },
   putFairPlan: (demo: string, data: unknown) => send<{ updatedAt: string }>("PUT", `/api/fairs/${encodeURIComponent(demo)}/plan`, { data }),
   resetFairPlan: (demo: string) => send<void>("DELETE", `/api/fairs/${encodeURIComponent(demo)}/plan`),
+  /** Visuel de communication (PNG + légende), réservé à l'organisateur. */
+  visual: (demo: string, input: VisualRequest) => send<VisualResult>("POST", `/api/fairs/${encodeURIComponent(demo)}/visuals`, input),
 };
+
+export interface VisualRequest {
+  format: "carre" | "story";
+  lang: Lang;
+  highlights?: string[];
+  target: "benevole" | "public";
+}
+
+export interface VisualResult {
+  format: "carre" | "story";
+  lang: Lang;
+  width: number;
+  height: number;
+  /** PNG en data URI. */
+  image: string;
+  link: string;
+  caption: string;
+  /** « repli » : la légende vient du modèle fixe (Claude indisponible). */
+  captionSource: "claude" | "repli";
+  relecture_humaine_requise: boolean;
+  highlights: string[];
+  timings: { imageMs: number; totalMs: number };
+}

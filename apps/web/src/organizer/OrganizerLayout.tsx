@@ -8,6 +8,7 @@ import { PRO } from "../pro/i18n";
 import { UI } from "../uiI18n";
 import type { CheckItem } from "../logistics";
 import { AlertDialog } from "./AlertDialog";
+import { COMM } from "./communicateI18n";
 import { SHELL } from "./shellI18n";
 import type { OrganizerSection } from "./navigation";
 
@@ -38,13 +39,14 @@ export function OrganizerLayout({ lang, onLang, section, onSection, fairName, si
     staffing: [d.staffing, d.shortStaffing],
     planning: [d.planning, d.shortPlanning],
     team: [d.team, s.navTeamShort],
+    communicate: [COMM[lang].nav, COMM[lang].navShort],
     artisans: [PRO[lang].navArtisans, PRO[lang].navArtisans],
   };
   function link(key: OrganizerSection) {
     return (
       <button key={key} className={section === key ? "on" : ""} aria-current={section === key ? "page" : undefined}
         onClick={() => onSection(key)}>
-        <span className="nav-icon"><Icon name={key} /></span>
+        <span className="nav-icon">{key !== "communicate" && <Icon name={key} />}</span>
         <span className="nav-label">{labels[key][0]}</span>
         <span className="nav-short">{labels[key][1]}</span>
       </button>
@@ -67,7 +69,7 @@ export function OrganizerLayout({ lang, onLang, section, onSection, fairName, si
           {link("dashboard")}
           {link("fairs")}
           <div className="side-nav-heading">{d.fairGroup}</div>
-          {(["program", "map", "staffing", "planning", "team", "artisans"] as const).map(link)}
+          {(["program", "map", "staffing", "planning", "team", "communicate", "artisans"] as const).map(link)}
         </nav>
       </aside>
 

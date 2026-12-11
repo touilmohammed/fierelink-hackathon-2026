@@ -53,6 +53,7 @@ const server = spawn(process.execPath, [path.join(ROOT, "node_modules/tsx/dist/c
     HOST: "localhost",
     LOGIN_RATE_LIMIT: "1000", // les scénarios ouvrent beaucoup de sessions depuis la même adresse
     STORAGE: "memory", // jamais la vraie base Supabase, même si le .env la configure
+    ANTHROPIC_API_KEY: "", // légende de repli : aucun appel à l'API Claude pendant les tests
   },
   stdio: ["ignore", "pipe", "pipe"],
 });
