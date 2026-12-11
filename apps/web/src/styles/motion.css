@@ -1,0 +1,81 @@
+/*
+ * Interactions et animations de l'interface visiteur (« explorateur et cartographie »).
+ * Règles : transform et opacity seulement, durées des jetons --motion-*, courbe --motion-ease,
+ * aucune boucle ; tout est coupé par prefers-reduced-motion (règle globale de tokens.css).
+ * Les écrans organisateur et espace pro ne sont pas concernés (sélecteurs limités à .app.visitor).
+ */
+
+/* ---------- Boussoles : un tour complet au clic ---------- */
+@keyframes fl-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+.visitor-mark[data-spin], .compass-rose[data-spin] { animation: fl-spin var(--motion-spin) var(--motion-ease); }
+
+.compass {
+  --control-bg: transparent;
+  --control-border: transparent;
+  --control-fg: currentColor;
+  --control-hover: transparent;
+  --control-hover-border: transparent;
+  --control-active: transparent;
+  --control-active-fg: currentColor;
+  flex: none;
+  width: var(--compass-size);
+  height: var(--compass-size);
+  min-height: var(--compass-size);
+  padding: 0;
+  color: inherit;
+}
+.compass-rose { display: block; width: 100%; height: 100%; }
+/* Sur le bandeau châtaigne, le contour bleu de 3 px est posé sur un liseré papier pour rester visible. */
+.compass:focus-visible { outline: var(--focus-ring); outline-offset: 3px; box-shadow: 0 0 0 3px var(--band-fg); }
+
+/* Bandeaux de titre (Programme, Infos, colonne du Plan) : texte à gauche, boussole à droite. */
+.visitor-band, .visitor-fair-title { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); }
+.visitor-band-text { min-width: 0; }
+.visitor-fair-title .visitor-band-text p { margin: var(--space-1) 0 0; }
+
+/* ---------- Onglets : le soulignement glisse ---------- */
+.visitor-tabs { position: relative; }
+.visitor-tabs.has-indicator button.on { box-shadow: none; }
+.tab-indicator {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 1px;
+  height: var(--tab-mark);
+  background: var(--cyan);
+  transform-origin: 0 0;
+  transform: translateX(var(--ind-x)) scaleX(var(--ind-w));
+  transition: transform var(--motion-base) var(--motion-ease);
+  pointer-events: none;
+}
+@media (max-width: 720px) {
+  .tab-indicator { top: 0; bottom: auto; }
+}
+
+/* ---------- Boutons : l'ombre glisse au survol, le bouton s'aplatit à l'appui ---------- */
+.app.visitor :is(.join-cta, .btn-primary, .visitor-map-tools .sites button) {
+  transition: transform var(--motion-fast) var(--motion-ease);
+}
+@media (hover: hover) and (pointer: fine) {
+  .app.visitor :is(.join-cta, .btn-primary, .visitor-map-tools .sites button):not(:disabled):hover { box-shadow: var(--shadow-hover); }
+}
+.app.visitor :is(.join-cta, .btn-primary, .visitor-map-tools .sites button):not(:disabled):active {
+  transform: translate(var(--press-offset), var(--press-offset));
+  box-shadow: none;
+}
+
+/* ---------- Légende du Plan et filtres du programme : fond et texte en douceur ---------- */
+.app.visitor :is(.visitor-map-tools .chips button, .program .chips button) {
+  transition: background-color var(--motion-fast) var(--motion-ease), color var(--motion-fast) var(--motion-ease);
+}
+
+/* ---------- Repères de la carte : léger agrandissement de l'élément interne seulement ---------- */
+/* Le conteneur Leaflet (.leaflet-marker-icon) garde son transform de placement : on ne touche qu'au repère. */
+.stand-pin { transition: transform var(--motion-fast) var(--motion-ease); }
+@media (hover: hover) and (pointer: fine) {
+  .leaflet-marker-icon:hover > .stand-pin { transform: scale(var(--hover-scale)); }
+}
+
+/* ---------- Page « Plus » : arrivée en douceur ---------- */
+@keyframes fl-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.app.visitor .more-page { animation: fl-rise var(--motion-base) var(--motion-ease); }

@@ -1,6 +1,8 @@
 import { label, type FairSite, type Lang, type Stand } from "@fierelink/shared";
 import { lazy, Suspense, useState, type CSSProperties } from "react";
 import { api } from "../../api";
+import { Compass } from "../../components/Compass";
+import { MOTION_TEXT } from "../../components/motionI18n";
 import { fairDates } from "../../communication";
 import type { Highlight } from "../../components/FairMapView";
 import { Icon } from "../../components/Icon";
@@ -64,8 +66,11 @@ export function VisitorMap({ fair, data, site, lang, selected, highlight, showPo
       <aside className="visitor-map-sidebar" aria-labelledby="visitor-fair-name">
         <div className="visitor-map-tools">
           <div className="visitor-fair-title">
-            <h1 id="visitor-fair-name">{fair.name}</h1>
-            <p>{fairDates(fair.startDate, fair.endDate, lang)}</p>
+            <div className="visitor-band-text">
+              <h1 id="visitor-fair-name">{fair.name}</h1>
+              <p>{fairDates(fair.startDate, fair.endDate, lang)}</p>
+            </div>
+            <Compass label={MOTION_TEXT[lang].compass} className="band-compass" />
           </div>
           <label className="visitor-fair-picker">
             <span>{labels[lang].fair}</span>
