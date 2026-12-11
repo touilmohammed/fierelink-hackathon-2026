@@ -16,6 +16,7 @@ import { PRO } from "../pro/i18n";
 import { Artisans } from "./Artisans";
 import { siteChecks } from "./checks";
 import { Dashboard } from "./Dashboard";
+import { Communicate } from "./Communicate";
 import { ORGANIZER_SECTIONS, type OrganizerSection } from "./navigation";
 import { OrganizerLayout } from "./OrganizerLayout";
 import { ProgramWorkspace } from "./ProgramWorkspace";
@@ -165,6 +166,10 @@ export function OrganizerApp({ fair, data, store, siteId, onSite, access, access
             volunteerFairId={fair.volunteerFairId} planning={planning} roster={roster}
             onRefresh={refreshPlanning} onSite={onSite} onPrint={printAs}
             focusMessages={teamFocus} toast={setToast} lang={lang} />
+        )}
+
+        {section === "communicate" && (
+          <Communicate fairKey={fair.key} fairName={fair.name} program={data.program} lang={lang} toast={setToast} />
         )}
 
         {section === "artisans" && <Artisans lang={lang} toast={setToast} />}

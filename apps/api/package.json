@@ -13,10 +13,14 @@
     "snapshot:demo": "tsx scripts/snapshot-demo.ts"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.20.0",
     "@fierelink/shared": "*",
+    "@resvg/resvg-js": "^2.6.2",
     "@supabase/supabase-js": "^2.120.0",
     "express": "^5.1.0",
     "nodemailer": "^10.6.6",
+    "qrcode-generator": "^1.5.2",
+    "satori": "^0.64.3",
     "zod": "^3.24.0"
   },
   "devDependencies": {

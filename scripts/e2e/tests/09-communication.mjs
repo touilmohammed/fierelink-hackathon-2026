@@ -22,7 +22,7 @@ export default async function ({ base, newPage, clickText, shot, wait }) {
   await page.waitForFunction(() => [...document.querySelectorAll(".org-panel button")].some((b) => /Bénévoles \(\d+\/\d+\)/.test(b.textContent)));
 
   const text = () => page.$eval("textarea.message", (e) => e.value);
-  await clickText(page, "Communiquer");
+  await clickText(page, "Communiquer", ".org-panel button");
   await page.waitForSelector("textarea.message");
   let msg = await text();
   assert.match(msg, /^Festa di u Legnu/);

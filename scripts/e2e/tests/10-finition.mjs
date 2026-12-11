@@ -94,7 +94,7 @@ export default async function ({ base, newPage, clickText, shot, wait, fetchAs }
   await clickText(lan, "Enregistrer");
   await wait(400);
   assert.equal(await lan.$$eval(".stand-pin:not(.ghost)", (e) => e.length), 27, "stand ajouté sans randomUUID");
-  await clickText(lan, "Communiquer");
+  await clickText(lan, "Communiquer", ".org-panel button");
   await clickText(lan, "Copier");
   await lan.waitForSelector(".toast");
   assert.equal(await lan.$eval(".toast", (e) => e.textContent), "Copié ✓");
