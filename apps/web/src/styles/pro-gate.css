@@ -25,10 +25,9 @@
 .pro-brand { font-size: 1.2rem; font-weight: 750; }
 .pro-brand img {
   flex: none;
-  padding: var(--space-1);
-  border: var(--frame);
-  border-radius: var(--radius);
-  background: var(--brand-bg);
+  padding: 0;
+  border: 0;
+  background: none;
 }
 .pro-top-actions { flex-wrap: wrap; }
 

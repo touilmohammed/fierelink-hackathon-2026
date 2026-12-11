@@ -125,7 +125,7 @@ export function ProGate({ lang, onLang, onSignedIn, onVolunteer, onPublic }: Pro
     <div className="pro-gate">
       <header className="pro-gate-top">
         <div className="pro-brand">
-          <img src="/emblem.png" alt="" width={36} height={36} />
+          <img src="/emblem-ink.png" alt="" width={36} height={36} />
           <span>FiereLink</span>
         </div>
         <div className="pro-top-actions">

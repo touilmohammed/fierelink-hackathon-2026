@@ -44,8 +44,8 @@
   flex: none;
   width: 34px;
   height: 34px;
-  border-radius: var(--radius);
-  background: var(--brand-bg) url("/emblem.png") center / 78% no-repeat;
+  border-radius: 0;
+  background: url("/emblem-ink.png") center / contain no-repeat;
 }
 .visitor-wordmark { font: 700 1.3rem/1 var(--slab); color: var(--text); white-space: nowrap; }
 .visitor-fairname { display: none; }
