@@ -161,10 +161,18 @@ function FairExperience({ demo, location, navigate, lang, setLang, online }: Fai
           account={account}
           unverified={session.unverified}
           onSignOut={() => void session.signOut()}
+          onSessionExpired={session.refresh}
           lang={lang}
           onLang={setLang}
           section={organizerPage}
           onSection={(section) => navigate(ORGANIZER_SECTIONS[section])}
+          artisanId={location.searchParams.get("artisan")}
+          decisionAction={location.searchParams.get("decision")}
+          onConsumeDecision={() => {
+            const url = new URL(location);
+            url.searchParams.delete("decision");
+            navigate(url, true);
+          }}
           onVisitorView={() => setTab("plan")}
         />
       </Suspense>

@@ -180,6 +180,19 @@ Accéder ensuite à :
 
 ---
 
+## Notifications push pour les demandes artisan
+
+1. Appliquer la migration `supabase/migrations/20261211010000_artisan_web_push.sql` avec les autres migrations. Les abonnements sont réservés au serveur. En mode mémoire, ils sont perdus au redémarrage.
+2. Générer une paire VAPID stable avec `npm exec --workspace=@fierelink/api -- web-push generate-vapid-keys`. Renseigner `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` et `VAPID_SUBJECT` côté API. Utiliser une adresse de contact comme `mailto:admin@example.org` comme sujet. Garder la clé privée hors de Git et du frontend. Un changement de paire nécessite un nouvel abonnement sur les appareils.
+3. Servir le frontend construit en **HTTPS**. Si un proxy termine TLS, configurer `TRUST_PROXY` conformément au déploiement pour que l’API reconnaisse l’origine HTTPS. Sur ordinateur, `npm run demo` sur `localhost` permet aussi de vérifier la PWA. L’adresse IP locale en HTTP ne permet pas l’activation du push.
+4. Se connecter comme organisateur et ouvrir **Alertes**, puis **Activer les notifications**. Autoriser les notifications. Sur un autre navigateur ou appareil, créer un compte artisan avec une adresse de test. L’organisateur peut laisser la PWA en arrière-plan ou fermée pour vérifier la réception système.
+
+Sur iOS et iPadOS compatibles (16.4 ou ultérieur), ajouter la PWA à l’écran d’accueil et l’ouvrir depuis son icône avant de demander l’autorisation. Les actions natives dépendent du navigateur et du système. Le corps de la notification ouvre toujours la demande. Les boutons natifs, quand ils sont affichés, ouvrent la confirmation dans FiereLink. En cas de session expirée, la connexion est demandée avant toute décision. Hors ligne, aucune décision n’est confirmée par l’interface.
+
+La notification contient un libellé générique et l’identifiant de la demande. Seuls les abonnements des organisateurs actifs sont utilisés. L’envoi commence après l’enregistrement du compte et reste indépendant de la réponse HTTP. Une réponse 404 ou 410 du fournisseur retire l’abonnement. Un envoi interrompu par l’arrêt de l’API ou par une panne temporaire du fournisseur n’est pas rejoué. Les demandes restent consultables dans **Comptes artisans**. Après un changement d’abonnement, rouvrir **Alertes** permet de vérifier l’état ou de réactiver cet appareil.
+
+`npm run check` vérifie les transitions et la diffusion avec un fournisseur simulé. `npm run e2e` vérifie le parcours organisateur et le service worker de la version construite. La réception avec une PWA fermée et les actions système doivent aussi être testées sur des appareils réels.
+
 ## Tests et vérifications
 
 ### Vérification TypeScript (tous les workspaces)

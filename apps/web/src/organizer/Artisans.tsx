@@ -3,8 +3,10 @@
  * leur envoyer des formulaires (dans leur espace + par e-mail), lire les réponses.
  */
 import { FORM_FIELD_TYPES, type Account, type ArtisanFormWithResponses, type FormFieldType, type Lang } from "@fierelink/shared";
-import { useEffect, useState } from "react";
-import { api } from "../api";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { api, ApiError } from "../api";
+import { ConfirmDialog } from "../components/ConfirmDialog";
+import { PUSH } from "../features/push/i18n";
 import { appUrl } from "../demoFair";
 import { localeOf } from "../lib";
 import { PRO, proError } from "../pro/i18n";
@@ -12,6 +14,10 @@ import { PRO, proError } from "../pro/i18n";
 interface Props {
   lang: Lang;
   toast: (msg: string) => void;
+  artisanId: string | null;
+  decisionAction: string | null;
+  onConsumeDecision: () => void;
+  onSessionExpired: () => Promise<void>;
 }
 
 type Draft = { title: string; message: string; fields: { label: string; type: FormFieldType }[]; recipientIds: string[] };
@@ -22,8 +28,9 @@ export function mailtoLink(emails: string[], subject: string, body: string): str
   return `mailto:?bcc=${emails.map(encodeURIComponent).join(",")}&subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 }
 
-export function Artisans({ lang, toast }: Props) {
+export function Artisans({ lang, toast, artisanId, decisionAction, onConsumeDecision, onSessionExpired }: Props) {
   const t = PRO[lang];
+  const p = PUSH[lang];
   const [artisans, setArtisans] = useState<Account[] | null>(null);
   const [forms, setForms] = useState<ArtisanFormWithResponses[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -31,27 +38,76 @@ export function Artisans({ lang, toast }: Props) {
   const [draftError, setDraftError] = useState<string | null>(null);
   const [lastMail, setLastMail] = useState<string | null>(null);
   const [openForm, setOpenForm] = useState<string | null>(null);
+  const [confirmation, setConfirmation] = useState<{ account: Account; status: "active" | "rejected" } | null>(null);
+  const [processing, setProcessing] = useState<string | null>(null);
+  const focusedRow = useRef<HTMLElement>(null);
+  const request = useRef(0);
 
-  const load = async () => {
+  const load = useCallback(async () => {
+    const version = ++request.current;
     try {
       const [a, f] = await Promise.all([api.artisans(), api.forms()]);
+      if (version !== request.current) return;
       setArtisans(a.artisans); setForms(f.forms); setError(null);
-    } catch (e) { setError(proError(e, lang)); }
-  };
-  useEffect(() => { void load(); }, []);
+    } catch (e) {
+      if (version !== request.current) return;
+      setError(proError(e, lang));
+      if (e instanceof ApiError && e.status === 401) void onSessionExpired();
+    }
+  }, [lang, onSessionExpired]);
+  useEffect(() => {
+    void load();
+    const refresh = () => { if (document.visibilityState === "visible") void load(); };
+    document.addEventListener("visibilitychange", refresh);
+    window.addEventListener("online", refresh);
+    return () => {
+      ++request.current;
+      document.removeEventListener("visibilitychange", refresh);
+      window.removeEventListener("online", refresh);
+    };
+  }, [load]);
 
   const active = (artisans ?? []).filter((a) => a.status === "active");
   const pending = (artisans ?? []).filter((a) => a.status === "pending");
-  const statusLabel = (a: Account) => ({ pending: t.statusPending, active: t.statusActive, suspended: t.statusSuspended })[a.status];
+  const statusLabel = (a: Account) => ({ pending: t.statusPending, active: t.statusActive, suspended: t.statusSuspended, rejected: p.rejected })[a.status];
   const typeLabel: Record<FormFieldType, string> = { text: t.typeText, long: t.typeLong, yesno: t.typeYesNo, number: t.typeNumber };
   const date = (iso: string) => new Date(iso).toLocaleDateString(localeOf(lang), { day: "numeric", month: "short" });
 
-  async function setStatus(a: Account, status: Account["status"]) {
+  const focused = artisans?.find((account) => account.id === artisanId);
+  const focusedId = focused?.id;
+  useEffect(() => {
+    if (!focusedId) return;
+    focusedRow.current?.focus({ preventScroll: true });
+    focusedRow.current?.scrollIntoView({ block: "nearest" });
+  }, [focusedId]);
+  useEffect(() => {
+    if (!artisanId || !artisans || !decisionAction) return;
+    if (focused?.status === "pending" && (decisionAction === "approve" || decisionAction === "reject")) {
+      setConfirmation({ account: focused, status: decisionAction === "approve" ? "active" : "rejected" });
+    }
+    onConsumeDecision();
+  }, [artisanId, artisans, decisionAction, focused, onConsumeDecision]);
+
+  async function setStatus(a: Account, status: "active" | "suspended" | "rejected") {
+    setProcessing(a.id);
     try {
-      await api.setArtisanStatus(a.id, status);
-      toast(status === "active" ? t.validated : t.suspendedToast);
+      if (a.status === "pending" && status !== "suspended") await api.decideArtisan(a.id, status);
+      else if ((a.status === "active" || a.status === "suspended") && status !== "rejected") {
+        await api.setArtisanStatus(a.id, status, a.status);
+      } else {
+        return;
+      }
+      toast(status === "active" ? t.validated : status === "rejected" ? p.rejectedToast : t.suspendedToast);
       await load();
-    } catch (e) { toast(proError(e, lang)); }
+    } catch (e) {
+      if (e instanceof ApiError && e.code === "artisan_already_decided") {
+        toast(p.alreadyDecided);
+        await load();
+      } else {
+        toast(proError(e, lang));
+        if (e instanceof ApiError && e.status === 401) void onSessionExpired();
+      }
+    } finally { setProcessing(null); }
   }
 
   async function createForm() {
@@ -91,19 +147,25 @@ export function Artisans({ lang, toast }: Props) {
           <h2>{t.accountsTitle}</h2>
           {pending.length > 0 && <span className="score-badge">{t.pendingCount(pending.length)}</span>}
         </header>
+        {artisanId && artisans && !focused && <p role="status">{p.notFound}</p>}
+        {focused && focused.status !== "pending" && <p role="status">{p.alreadyDecided}</p>}
         {artisans?.length === 0 && <p className="muted">{t.noArtisans}</p>}
         {artisans?.map((a) => (
-          <article key={a.id} className={`card artisan-row ${a.status}`} data-email={a.email}>
+          <article key={a.id} className={`card artisan-row ${a.status}`} data-email={a.email} data-artisan={a.id}
+            tabIndex={a.id === focusedId ? -1 : undefined} ref={a.id === focusedId ? focusedRow : undefined}
+            data-focused={a.id === focusedId ? "true" : undefined}>
             <div className="match-head">
               <strong>{a.business ?? a.name}</strong>
               <span className={a.status === "active" ? "slot-badge" : "score-badge"}>{statusLabel(a)}</span>
             </div>
             <div className="small">{a.name} · {a.craft} · {a.town}</div>
             <div className="small muted">{a.email} · {a.phone}</div>
-            <div className="row">
-              {a.status !== "active" && <button type="button" className="big-btn" onClick={() => void setStatus(a, "active")}>✓ {a.status === "pending" ? t.validate : t.reactivate}</button>}
-              {a.status !== "suspended" && <button type="button" className="big-btn secondary" onClick={() => void setStatus(a, "suspended")}>{t.suspend}</button>}
-            </div>
+            {a.status === "pending" && <div className="row artisan-decisions">
+              <button type="button" className="big-btn" disabled={processing === a.id} onClick={() => setConfirmation({ account: a, status: "active" })}>{p.approve}</button>
+              <button type="button" className="big-btn secondary" disabled={processing === a.id} onClick={() => setConfirmation({ account: a, status: "rejected" })}>{p.reject}</button>
+            </div>}
+            {a.status === "active" && <button type="button" className="big-btn secondary" disabled={processing === a.id} onClick={() => void setStatus(a, "suspended")}>{t.suspend}</button>}
+            {a.status === "suspended" && <button type="button" className="big-btn" disabled={processing === a.id} onClick={() => void setStatus(a, "active")}>{t.reactivate}</button>}
           </article>
         ))}
       </section>
@@ -197,6 +259,17 @@ export function Artisans({ lang, toast }: Props) {
         ))}
       </section>
       </div>
+      {confirmation && <ConfirmDialog
+        className="artisan-decision" title={confirmation.status === "active" ? p.confirmApprove : p.confirmReject}
+        detail={confirmation.account.business ?? confirmation.account.name}
+        confirmStyle={confirmation.status === "active" ? "primary" : "danger"}
+        confirmLabel={confirmation.status === "active" ? p.approve : p.reject} cancelLabel={p.cancel}
+        onCancel={() => setConfirmation(null)}
+        onConfirm={() => {
+          setConfirmation(null);
+          void setStatus(confirmation.account, confirmation.status);
+        }}
+      />}
     </div>
   );
 }

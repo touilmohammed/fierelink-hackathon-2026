@@ -6,6 +6,7 @@ import { AppearanceControls } from "../components/AppearanceControls";
 import { ORG } from "../i18n";
 import { PRO } from "../pro/i18n";
 import { UI } from "../uiI18n";
+import { PushSettings, usePushSettings } from "../features/push/PushSettings";
 import type { CheckItem } from "../logistics";
 import { AlertDialog } from "./AlertDialog";
 import { COMM } from "./communicateI18n";
@@ -24,13 +25,15 @@ interface Props {
   onVisitorView: () => void;
   onSignOut: () => void;
   accountName: string;
+  accountId: string;
   children: ReactNode;
 }
 
-export function OrganizerLayout({ lang, onLang, section, onSection, fairName, siteName, alerts, warnings, onVisitorView, onSignOut, accountName, children }: Props) {
+export function OrganizerLayout({ lang, onLang, section, onSection, fairName, siteName, alerts, warnings, onVisitorView, onSignOut, accountName, accountId, children }: Props) {
   const d = UI[lang];
   const s = SHELL[lang];
   const [alertsOpen, setAlertsOpen] = useState(false);
+  const pushSettings = usePushSettings(accountId, lang, alertsOpen);
   // Barre d'onglets du bas (téléphone) : l'onglet actif reste visible même quand la barre défile.
   useEffect(() => {
     document.querySelector(".side-nav button.on")?.scrollIntoView({ block: "nearest", inline: "nearest" });
@@ -102,6 +105,7 @@ export function OrganizerLayout({ lang, onLang, section, onSection, fairName, si
         {children}
       </div>
       {alertsOpen && <AlertDialog alerts={alerts} siteName={siteName} lang={lang} onClose={() => setAlertsOpen(false)}
+        settings={<PushSettings lang={lang} settings={pushSettings} />}
         onOpenSection={(target) => { setAlertsOpen(false); onSection(target); }} />}
     </div>
   );

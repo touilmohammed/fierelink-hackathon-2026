@@ -1,0 +1,58 @@
+import type { Lang } from "@fierelink/shared";
+
+const fr = {
+  title: "Notifications push",
+  description: "Recevez une notification lorsqu’un nouvel artisan demande à rejoindre FiereLink.",
+  loading: "Vérification de cet appareil…",
+  off: "Notifications désactivées sur cet appareil.",
+  on: "Notifications activées sur cet appareil.",
+  denied: "L’autorisation a été refusée. Vous pouvez la modifier dans les réglages du navigateur.",
+  unsupported: "Notifications indisponibles dans ce navigateur ou sur cette adresse.",
+  unavailable: "Le service de notifications est indisponible.",
+  error: "Impossible de mettre à jour les notifications de cet appareil.",
+  enable: "Activer les notifications", disable: "Désactiver sur cet appareil",
+  approve: "Valider", reject: "Refuser", cancel: "Annuler",
+  confirmApprove: "Valider cette demande artisan ?", confirmReject: "Refuser cette demande artisan ?",
+  alreadyDecided: "Cette demande a déjà été traitée par un organisateur.",
+  notFound: "Cette demande artisan est introuvable.",
+  rejected: "Refusé", rejectedTitle: "Demande refusée",
+  rejectedText: "L’organisateur a refusé votre demande d’inscription.",
+  rejectedToast: "Demande refusée.",
+};
+
+export const PUSH: Record<Lang, typeof fr> = {
+  fr,
+  co: {
+    title: "Nutificazione push", description: "Ricevite una nutificazione quandu un novu artigianu dumanda d’entre in FiereLink.",
+    loading: "Verificazione di st’apparechju…", off: "Nutificazione disattivate nant’à st’apparechju.",
+    on: "Nutificazione attivate nant’à st’apparechju.", denied: "Auturizazione ricusata. Pudete cambialla in i paràmetri di u navigatore.",
+    unsupported: "Nutificazione indisponibule in stu navigatore o à st’indirizzu.",
+    unavailable: "U serviziu di nutificazione hè indisponibule.", error: "Impussibule d’aghjurnà e nutificazione di st’apparechju.",
+    enable: "Attivà e nutificazione", disable: "Disattivà nant’à st’apparechju", approve: "Cunvalidà", reject: "Ricusà", cancel: "Annullà",
+    confirmApprove: "Cunvalidà sta dumanda d’artigianu ?", confirmReject: "Ricusà sta dumanda d’artigianu ?",
+    alreadyDecided: "Sta dumanda hè digià stata trattata da un urganizatore.", notFound: "Sta dumanda d’artigianu ùn si trova.",
+    rejected: "Ricusatu", rejectedTitle: "Dumanda ricusata", rejectedText: "L’urganizatore hà ricusatu a vostra dumanda d’iscrizzione.", rejectedToast: "Dumanda ricusata.",
+  },
+  en: {
+    title: "Push notifications", description: "Get notified when a new craftsperson applies to join FiereLink.",
+    loading: "Checking this device…", off: "Notifications are off on this device.", on: "Notifications are on on this device.",
+    denied: "Permission was denied. You can change it in your browser settings.",
+    unsupported: "Notifications are unavailable in this browser or at this address.",
+    unavailable: "The notification service is unavailable.", error: "Could not update notifications on this device.",
+    enable: "Enable notifications", disable: "Disable on this device", approve: "Approve", reject: "Decline", cancel: "Cancel",
+    confirmApprove: "Approve this craftsperson’s application?", confirmReject: "Decline this craftsperson’s application?",
+    alreadyDecided: "An organiser has already processed this application.", notFound: "This application could not be found.",
+    rejected: "Declined", rejectedTitle: "Application declined", rejectedText: "The organiser declined your application.", rejectedToast: "Application declined.",
+  },
+  it: {
+    title: "Notifiche push", description: "Ricevi una notifica quando un nuovo artigiano chiede di entrare in FiereLink.",
+    loading: "Verifica del dispositivo…", off: "Notifiche disattivate su questo dispositivo.", on: "Notifiche attivate su questo dispositivo.",
+    denied: "Autorizzazione negata. Puoi cambiarla nelle impostazioni del browser.",
+    unsupported: "Notifiche non disponibili in questo browser o a questo indirizzo.",
+    unavailable: "Il servizio di notifica non è disponibile.", error: "Impossibile aggiornare le notifiche su questo dispositivo.",
+    enable: "Attiva le notifiche", disable: "Disattiva su questo dispositivo", approve: "Convalida", reject: "Rifiuta", cancel: "Annulla",
+    confirmApprove: "Convalidare questa richiesta?", confirmReject: "Rifiutare questa richiesta?",
+    alreadyDecided: "Un organizzatore ha già elaborato questa richiesta.", notFound: "Richiesta non trovata.",
+    rejected: "Rifiutato", rejectedTitle: "Richiesta rifiutata", rejectedText: "L’organizzatore ha rifiutato la tua richiesta.", rejectedToast: "Richiesta rifiutata.",
+  },
+};

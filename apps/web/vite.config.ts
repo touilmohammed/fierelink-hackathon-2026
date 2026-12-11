@@ -24,6 +24,7 @@ export default defineConfig({
         ],
       },
       workbox: {
+        importScripts: ["push-worker.js"],
         // Polices auto-hébergées (WOFF2) incluses dans le cache hors ligne.
         globPatterns: ["**/*.{js,css,html,woff2}"],
         // Adresses du serveur ouvertes directement (/health, /api/…) : jamais remplacées par l'application.

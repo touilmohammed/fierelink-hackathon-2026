@@ -75,7 +75,7 @@ textarea.message { resize: vertical; }
 .bell { position: relative; flex: none; }
 .bell-count { position: absolute; top: -6px; right: -6px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: var(--radius); background: var(--gold-fill); color: var(--on-accent); font-size: var(--size-small); font-weight: 800; line-height: 20px; }
 .shell-toast { top: 4.6rem; }
-.alert-dialog { position: fixed; margin: auto; width: min(760px, calc(100vw - 32px)); max-height: min(80dvh, 720px); padding: 0; overflow: hidden; color: var(--text); border: var(--frame); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); }
+.alert-dialog { position: fixed; margin: auto; width: min(760px, calc(100vw - 32px)); max-height: min(80dvh, 720px); padding: 0; overflow: auto; color: var(--text); border: var(--frame); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); }
 .alert-dialog::backdrop { background: var(--backdrop); }
 .alert-dialog-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem 1.2rem; border-bottom: 1px solid var(--line); }
 .alert-dialog-header h2, .alert-dialog-header p { margin: 0; }
@@ -167,3 +167,8 @@ textarea.message { resize: vertical; }
 @media (max-width: 900px) {
   .communicate-grid { grid-template-columns: minmax(0, 1fr); }
 }
+.push-settings { padding: var(--space-4) var(--space-5); border-top: 1px solid var(--line); }
+.push-settings h3 { margin-top: 0; }
+.push-settings p { margin-block: var(--space-2); }
+.push-settings button, .artisan-decisions button, .artisan-decision button { min-height: 48px; }
+.artisan-row[data-focused="true"] { outline: 2px solid var(--cyan); outline-offset: -2px; }

@@ -5,6 +5,7 @@
 import type { Account } from "@fierelink/shared";
 import { useCallback, useEffect, useState } from "react";
 import { api, savedAccount } from "../api";
+import { detachPushDevice } from "../features/push/device";
 
 export function useSession() {
   const [account, setAccount] = useState<Account | null>(() => savedAccount.get());
@@ -27,7 +28,8 @@ export function useSession() {
 
   const signIn = (a: Account) => { savedAccount.set(a); setAccount(a); setUnverified(false); };
   const signOut = async () => {
-    try { await api.logout(); } catch { /* hors ligne : on oublie quand même le compte sur cet appareil */ }
+    const endpoint = account?.role === "admin" ? await detachPushDevice() : undefined;
+    try { await api.logout(endpoint); } catch { /* hors ligne : on oublie quand même le compte sur cet appareil */ }
     savedAccount.clear();
     setAccount(null);
   };

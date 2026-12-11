@@ -7,6 +7,7 @@ import { api } from "../api";
 import { AppearanceControls } from "../components/AppearanceControls";
 import { localeOf } from "../lib";
 import { PRO, proError } from "./i18n";
+import { PUSH } from "../features/push/i18n";
 
 interface Props {
   account: Account;
@@ -68,6 +69,12 @@ export function ArtisanSpace({ account, unverified, lang, onLang, onSignOut, onP
           <div className="card pending-card" role="status">
             <strong>{t.pendingTitle}</strong>
             <span>{t.pendingText}</span>
+          </div>
+        )}
+        {account.status === "rejected" && (
+          <div className="card" role="status">
+            <strong>{PUSH[lang].rejectedTitle}</strong>
+            <span>{PUSH[lang].rejectedText}</span>
           </div>
         )}
 

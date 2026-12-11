@@ -1,7 +1,6 @@
 /** Appels à l'API FiereLink (modules M3 géo et M2 bénévoles). En dev, /api est proxifié vers apps/api. */
 import type {
   Account,
-  AccountStatus,
   ArtisanFormWithResponses,
   ArtisanInboxItem,
   ArtisanSignupInput,
@@ -103,7 +102,7 @@ export const api = {
   // ---------- Comptes (espace pro) ----------
   login: (input: LoginInput) => send<{ account: Account }>("POST", "/api/auth/login", input),
   signupArtisan: (input: ArtisanSignupInput) => send<{ account: Account }>("POST", "/api/auth/signup", input),
-  logout: () => send<void>("POST", "/api/auth/logout"),
+  logout: (endpoint?: string) => send<void>("POST", "/api/auth/logout", endpoint ? { endpoint } : undefined),
   /** Compte de la session, null si personne n'est connecté. Erreur réseau : lève (hors ligne). */
   me: async (): Promise<Account | null> => {
     try { return (await send<{ account: Account }>("GET", "/api/auth/me")).account; }
@@ -111,7 +110,14 @@ export const api = {
   },
   // Admin
   artisans: () => send<{ artisans: Account[] }>("GET", "/api/admin/artisans"),
-  setArtisanStatus: (id: string, status: AccountStatus) => send<{ account: Account }>("PATCH", `/api/admin/artisans/${encodeURIComponent(id)}`, { status }),
+  setArtisanStatus: (id: string, status: "active" | "suspended", expectedStatus: "active" | "suspended") =>
+    send<{ account: Account }>("PATCH", `/api/admin/artisans/${encodeURIComponent(id)}`, { status, expectedStatus }),
+  decideArtisan: (id: string, status: "active" | "rejected") =>
+    send<{ account: Account }>("POST", `/api/admin/artisans/${encodeURIComponent(id)}/decision`, { status }),
+  pushConfig: () => send<{ publicKey: string | null }>("GET", "/api/admin/push/config"),
+  savePushSubscription: (input: { endpoint: string; keys: { p256dh: string; auth: string }; lang: Lang }) =>
+    send<void>("PUT", "/api/admin/push/subscription", input),
+  removePushSubscription: (endpoint: string) => send<void>("DELETE", "/api/admin/push/subscription", { endpoint }),
   forms: () => send<{ forms: ArtisanFormWithResponses[] }>("GET", "/api/admin/forms"),
   createForm: (input: CreateFormInput) => send<{ form: ArtisanFormWithResponses; delivery: FormEmailDelivery }>("POST", "/api/admin/forms", input),
   // Artisan

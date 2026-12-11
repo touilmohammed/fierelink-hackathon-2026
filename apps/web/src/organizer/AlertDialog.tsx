@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import type { ReactNode } from "react";
 import type { Lang } from "@fierelink/shared";
 import type { CheckItem } from "../logistics";
 import { ORGANIZER_SECTIONS, type OrganizerSection } from "./navigation";
@@ -10,6 +11,7 @@ interface Props {
   lang: Lang;
   onClose: () => void;
   onOpenSection: (section: OrganizerSection) => void;
+  settings: ReactNode;
 }
 
 /** Section où traiter une alerte (aussi utilisée par le tableau de bord). */
@@ -19,7 +21,7 @@ export function alertSection(alert: CheckItem): OrganizerSection {
   return "map";
 }
 
-export function AlertDialog({ alerts, siteName, lang, onClose, onOpenSection }: Props) {
+export function AlertDialog({ alerts, siteName, lang, onClose, onOpenSection, settings }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
   const s = SHELL[lang];
   const activeAlerts = alerts.filter((alert) => alert.level !== "ok");
@@ -59,6 +61,7 @@ export function AlertDialog({ alerts, siteName, lang, onClose, onOpenSection }: 
           })}
         </ul>
       )}
+      {settings}
     </dialog>
   );
 }

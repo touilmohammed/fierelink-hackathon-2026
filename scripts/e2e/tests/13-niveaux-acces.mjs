@@ -67,6 +67,7 @@ export default async function ({ base, newPage, clickText, shot, wait }) {
   assert.match(await adm.$eval(row, (e) => e.textContent), /Poterie Pieri[\s\S]*En attente[\s\S]*Potière · Corte/);
   await shot(adm, "admin-artisans");
   await clickText(adm, "Valider", `${row} button`);
+  await clickText(adm, "Valider", ".artisan-decision button");
   await adm.waitForFunction((sel) => document.querySelector(sel)?.textContent.includes("Validé"), {}, row);
 
   await clickText(adm, "Nouveau formulaire", "#artisan-forms button");

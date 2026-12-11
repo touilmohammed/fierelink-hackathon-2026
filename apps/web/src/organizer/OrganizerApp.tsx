@@ -44,14 +44,18 @@ interface Props {
   /** Session non confirmée par le serveur (hors ligne). */
   unverified: boolean;
   onSignOut: () => void;
+  onSessionExpired: () => Promise<void>;
   lang: Lang;
   onLang: (l: Lang) => void;
   section: OrganizerSection;
   onSection: (section: OrganizerSection) => void;
   onVisitorView: () => void;
+  artisanId: string | null;
+  decisionAction: string | null;
+  onConsumeDecision: () => void;
 }
 
-export function OrganizerApp({ fair, data, store, siteId, onSite, access, accessFailed, weather, events, tourist, now, online, account, unverified, lang, onLang, section, onSection, onSignOut, onVisitorView }: Props) {
+export function OrganizerApp({ fair, data, store, siteId, onSite, access, accessFailed, weather, events, tourist, now, online, account, unverified, lang, onLang, section, onSection, onSignOut, onVisitorView, artisanId, decisionAction, onConsumeDecision, onSessionExpired }: Props) {
   const t = ORG[lang];
   const [teamFocus, setTeamFocus] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
@@ -101,7 +105,7 @@ export function OrganizerApp({ fair, data, store, siteId, onSite, access, access
   return (
     <OrganizerLayout lang={lang} onLang={onLang} section={section} onSection={setSection}
       fairName={fair.name} siteName={site.name} alerts={checks} warnings={warnCount}
-      onVisitorView={onVisitorView} onSignOut={onSignOut} accountName={account.name}>
+      onVisitorView={onVisitorView} onSignOut={onSignOut} accountName={account.name} accountId={account.id}>
         {!online && <div className="offline" role="status">{STRINGS[lang].offline}</div>}
         {unverified && <div className="offline" role="status">{PRO[lang].offlineSession}</div>}
         {toast && <div className="toast shell-toast" role="status">{toast}</div>}
@@ -172,7 +176,8 @@ export function OrganizerApp({ fair, data, store, siteId, onSite, access, access
           <Communicate fairKey={fair.key} fairName={fair.name} program={data.program} lang={lang} toast={setToast} />
         )}
 
-        {section === "artisans" && <Artisans lang={lang} toast={setToast} />}
+        {section === "artisans" && <Artisans lang={lang} toast={setToast} artisanId={artisanId}
+          decisionAction={decisionAction} onConsumeDecision={onConsumeDecision} onSessionExpired={onSessionExpired} />}
 
         {planning.data && <PrintPlanning rows={planning.data.rows} lang={lang} />}
         <PrintPoster fairName={fair.name} fairStart={fair.startDate} fairEnd={fair.endDate} sites={fair.sites} program={data.program} lang={lang} />
