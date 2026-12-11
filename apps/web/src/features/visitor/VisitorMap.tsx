@@ -4,6 +4,7 @@ import { api } from "../../api";
 import { Compass } from "../../components/Compass";
 import { MOTION_TEXT } from "../../components/motionI18n";
 import { fairDates } from "../../communication";
+import { NEW_FAIR } from "../../organizer/newFairI18n";
 import type { Highlight } from "../../components/FairMapView";
 import { Icon } from "../../components/Icon";
 import { StandSearch } from "../../components/StandSearch";
@@ -100,6 +101,8 @@ export function VisitorMap({ fair, data, site, lang, selected, highlight, showPo
               </button>
             ))}
           </div>
+          {/* Foire neuve : aucun stand encore placé. */}
+          {data.stands.length === 0 && <p className="muted visitor-empty" role="status">{NEW_FAIR[lang].visitorEmptyPlan}</p>}
           {showPoi && <NearbyPlaces lang={lang} places={pois.data} unavailable={Boolean(pois.error)}
             loading={pois.loading} onSelect={(place) => onHighlight({ lat: place.lat, lng: place.lng, label: place.name })} />}
         </div>
