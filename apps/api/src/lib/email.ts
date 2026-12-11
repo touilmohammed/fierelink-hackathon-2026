@@ -9,6 +9,7 @@ export interface OutgoingEmail {
 
 export interface EmailSender {
   ready: boolean;
+  missingVariables?: string[];
   send(email: OutgoingEmail): Promise<void>;
 }
 
@@ -43,22 +44,30 @@ const COPY: Record<Lang, { greeting: string; intro: string; form: string; respon
   },
 };
 
-/** PUBLIC_APP_URL, sinon l'adresse publique fournie automatiquement par Render (RENDER_EXTERNAL_URL). */
-export function buildFormResponseUrl(formId: string, configuredUrl = process.env.PUBLIC_APP_URL || process.env.RENDER_EXTERNAL_URL): string | undefined {
-  const base = configuredUrl?.trim() || (process.env.NODE_ENV === "production" ? "" : "http://localhost:5173");
-  if (!base) return undefined;
+function isLocalHostname(hostname: string): boolean {
+  const host = hostname.replace(/\.$/, "");
+  return host === "localhost" || host.endsWith(".localhost") || /^127(?:\.\d+){3}$/.test(host)
+    || host === "0.0.0.0" || host === "[::1]" || host === "[::]";
+}
 
-  try {
-    const url = new URL(base);
-    if (!["http:", "https:"].includes(url.protocol) || url.username || url.password) return undefined;
+/** En production, une URL locale ne peut pas servir de lien d'invitation. */
+export function buildFormResponseUrl(formId: string, configuredUrl = process.env.PUBLIC_APP_URL): string | undefined {
+  const renderUrl = process.env.RENDER_EXTERNAL_URL?.trim();
+  const allowLocalUrl = !renderUrl && process.env.NODE_ENV !== "production";
+  const appUrl = configuredUrl?.trim() || (allowLocalUrl ? "http://localhost:5173" : undefined);
+
+  for (const base of [appUrl, renderUrl]) {
+    if (!base) continue;
+    const url = URL.parse(base);
+    if (!url || !["http:", "https:"].includes(url.protocol) || url.username || url.password) continue;
+    if (!allowLocalUrl && isLocalHostname(url.hostname)) continue;
     url.pathname = "/";
     url.search = "";
     url.searchParams.set("form", formId);
     url.hash = "pro";
     return url.href;
-  } catch {
-    return undefined;
   }
+  return undefined;
 }
 
 export function buildFormInvitation(
@@ -83,26 +92,90 @@ export function buildFormInvitation(
   };
 }
 
-export function createGmailEmailSender(
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null;
+}
+
+export function createGmailApiEmailSender(
   config: {
     user?: string;
-    appPassword?: string;
-    sendMail?: (message: OutgoingEmail & { from: string }) => Promise<unknown>;
+    clientId?: string;
+    clientSecret?: string;
+    refreshToken?: string;
+    fetch?: typeof globalThis.fetch;
   } = {},
 ): EmailSender {
   const user = (config.user ?? process.env.GMAIL_USER)?.trim();
-  const appPassword = (config.appPassword ?? process.env.GMAIL_APP_PASSWORD)?.replace(/\s/g, "");
-  const ready = Boolean(user && appPassword);
-  const transporter = ready && !config.sendMail
-    ? createTransport({ host: "smtp.gmail.com", port: 465, secure: true, auth: { user, pass: appPassword } })
+  const clientId = (config.clientId ?? process.env.GMAIL_CLIENT_ID)?.trim();
+  const clientSecret = (config.clientSecret ?? process.env.GMAIL_CLIENT_SECRET)?.trim();
+  const refreshToken = (config.refreshToken ?? process.env.GMAIL_REFRESH_TOKEN)?.trim();
+  const fetcher = config.fetch ?? globalThis.fetch;
+  const credentials = user && clientId && clientSecret && refreshToken
+    ? { user, clientId, clientSecret, refreshToken }
     : undefined;
-  const sendMail = config.sendMail ?? (transporter ? (message) => transporter.sendMail(message) : undefined);
+  const missingVariables = Object.entries({
+    GMAIL_USER: user,
+    GMAIL_CLIENT_ID: clientId,
+    GMAIL_CLIENT_SECRET: clientSecret,
+    GMAIL_REFRESH_TOKEN: refreshToken,
+  }).filter(([, value]) => !value).map(([name]) => name);
+  const composer = createTransport({ streamTransport: true, buffer: true, newline: "windows" });
+  let cachedToken: { value: string; expiresAt: number } | undefined;
+  let refreshInProgress: Promise<string> | undefined;
+
+  const getAccessToken = async (): Promise<string> => {
+    if (!credentials) throw new Error("email_not_configured");
+    if (cachedToken && cachedToken.expiresAt > Date.now() + 60_000) return cachedToken.value;
+    if (refreshInProgress) return refreshInProgress;
+
+    refreshInProgress = (async () => {
+      const response = await fetcher("https://oauth2.googleapis.com/token", {
+        method: "POST",
+        headers: { "content-type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams({
+          client_id: credentials.clientId,
+          client_secret: credentials.clientSecret,
+          refresh_token: credentials.refreshToken,
+          grant_type: "refresh_token",
+        }),
+      });
+      if (!response.ok) {
+        const payload: unknown = await response.json().catch(() => undefined);
+        const code = isRecord(payload) ? payload.error : undefined;
+        const detail = code === "invalid_grant" || code === "invalid_client" || code === "unauthorized_client"
+          ? `_${code}` : "";
+        throw new Error(`gmail_oauth_failed_${response.status}${detail}`);
+      }
+
+      const payload: unknown = await response.json();
+      if (!isRecord(payload) || typeof payload.access_token !== "string"
+        || typeof payload.expires_in !== "number" || !Number.isFinite(payload.expires_in) || payload.expires_in <= 0) {
+        throw new Error("gmail_oauth_invalid_response");
+      }
+      cachedToken = { value: payload.access_token, expiresAt: Date.now() + payload.expires_in * 1000 };
+      return cachedToken.value;
+    })().finally(() => { refreshInProgress = undefined; });
+
+    return refreshInProgress;
+  };
 
   return {
-    ready,
+    ready: Boolean(credentials),
+    missingVariables,
     async send(email) {
-      if (!user || !appPassword || !sendMail) throw new Error("email_not_configured");
-      await sendMail({ ...email, from: user });
+      if (!credentials) throw new Error("email_not_configured");
+
+      const composed = await composer.sendMail({ ...email, from: credentials.user });
+      if (!Buffer.isBuffer(composed.message)) throw new Error("gmail_message_composition_failed");
+      const raw = composed.message.toString("base64url");
+      const accessToken = await getAccessToken();
+      const response = await fetcher("https://gmail.googleapis.com/gmail/v1/users/me/messages/send", {
+        method: "POST",
+        headers: { authorization: `Bearer ${accessToken}`, "content-type": "application/json" },
+        body: JSON.stringify({ raw }),
+      });
+      await response.arrayBuffer();
+      if (!response.ok) throw new Error(`gmail_send_failed_${response.status}`);
     },
   };
 }

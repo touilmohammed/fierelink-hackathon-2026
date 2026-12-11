@@ -19,7 +19,7 @@ import {
 } from "@fierelink/shared";
 import { randomUUID } from "node:crypto";
 import { Router, type Request, type RequestHandler, type Response } from "express";
-import { buildFormInvitation, buildFormResponseUrl, createGmailEmailSender, type EmailSender } from "../../lib/email";
+import { buildFormInvitation, buildFormResponseUrl, createGmailApiEmailSender, type EmailSender } from "../../lib/email";
 import { rateLimit } from "../../lib/security";
 import {
   SESSION_TTL_MS,
@@ -79,7 +79,7 @@ export function authRouter(store: AuthStore, opts: AuthRouterOptions = {}): Rout
   const r = Router();
   const admin = requireRole(store, "admin");
   const artisan = requireRole(store, "artisan");
-  const emailSender = opts.emailSender ?? createGmailEmailSender();
+  const emailSender = opts.emailSender ?? createGmailApiEmailSender();
   // 10 essais de connexion par IP et par 10 minutes : contre l'essai systématique des mots de passe.
   const loginLimit = rateLimit({ windowMs: 10 * 60_000, max: opts.limits?.logins ?? 10 });
   const signupLimit = rateLimit({ windowMs: 10 * 60_000, max: opts.limits?.signups ?? 10 });
@@ -164,8 +164,17 @@ export function authRouter(store: AuthStore, opts: AuthRouterOptions = {}): Rout
     const responseUrl = buildFormResponseUrl(form.id, opts.publicAppUrl);
     const delivery: FormEmailDelivery = { sentRecipientIds: [], failedRecipientIds: [] };
     if (!emailSender.ready || !responseUrl) {
+      const configurationIssues = [...(emailSender.missingVariables ?? [])];
+      if (!emailSender.ready) {
+        console.warn("[e-mail] configuration Gmail OAuth incomplète", configurationIssues.join(", "));
+      }
+      if (!responseUrl) {
+        console.warn("[e-mail] URL d’invitation absente ou invalide (PUBLIC_APP_URL, RENDER_EXTERNAL_URL)");
+        configurationIssues.push("PUBLIC_APP_URL");
+      }
       delivery.failedRecipientIds = formWithRecipients.recipients.map((recipient) => recipient.id);
       delivery.failureReason = "not_configured";
+      if (configurationIssues.length) delivery.configurationIssues = configurationIssues;
     } else {
       for (let i = 0; i < formWithRecipients.recipients.length; i += 3) {
         const batch = formWithRecipients.recipients.slice(i, i + 3);
