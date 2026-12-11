@@ -21,13 +21,13 @@ L’audit du README, des sprints, des migrations, des fixtures, des contrats et 
 | Zones et stands | `#organiser/carte` | Liste consultable et recherche, placement, déplacement, gestion du plan importé et outils d’impression |
 | Planning des bénévoles | `#organiser/planning` | Besoins par site et créneau, progression, filtre des postes incomplets, détails, CSV et impression. L'ancien lien `#organiser/postes` ouvre aussi le planning. |
 | Équipe | `#organiser/equipe` | Registre protégé, disponibilités, téléphone, WhatsApp, QR d’invitation, messages multilingues et partage |
-| Communiquer | `#organiser/communiquer` | Visuel de la Festa avec QR code et légende modifiable |
+| Visuels de la foire | `#organiser/communiquer` | Visuel de la Festa avec QR code et légende modifiable |
 | Artisans | `#organiser/artisans` | Validation et suspension des comptes, création des formulaires et suivi des réponses |
 | Statistiques | `#organiser/statistiques` | Bilan et filtre par site, besoins matériels et export Excel des listings et du suivi du livret |
 | Visiteur | `#plan`, `#programme`, `#meteo` | Onglets Plan, Programme et Infos. Le lien historique `#autour` ouvre le plan avec le filtre Autour. |
 | Bénévole | `/join/:fairId` | Inscription avec validation au champ, confirmation et restauration du récapitulatif local |
 
-Sur ordinateur, la barre latérale donne accès aux sections. Sur téléphone, le logo ouvre le menu complet et la barre du bas affiche **Tableau de bord**, **Bénévoles** et **Communiquer**.
+Sur ordinateur, la barre latérale donne accès aux sections. Sur téléphone, le logo ouvre le menu complet et la barre du bas affiche **Tableau de bord**, **Bénévoles** et **Visuels**.
 
 Les couleurs, espacements et dimensions communes sont définis dans `apps/web/src/styles/tokens.css`. Le point d’entrée CSS charge les règles par espace et les styles d’impression. Les composants partagés couvrent les tableaux, les confirmations, les icônes SVG et le choix de langue. Le programme réutilise le placement Leaflet et les fonctions de conversion du brouillon. La langue est conservée pendant la session. Les données géographiques sont demandées dans les sections qui les utilisent, avec le cache PWA existant pour les services publics consultés. Le bureau organisateur et l’inscription bénévole sont chargés à la demande et inclus dans le précache du service worker.
 

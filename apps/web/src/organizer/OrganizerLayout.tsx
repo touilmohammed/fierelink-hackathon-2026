@@ -46,7 +46,7 @@ export function OrganizerLayout({ lang, onLang, section, onSection, fairName, si
     artisans: [PRO[lang].navArtisans, PRO[lang].navArtisans],
     statistics: [STATISTICS[lang].title, STATISTICS[lang].title],
   };
-  const tabSections: [OrganizerSection, string][] = [["dashboard", s.navDashboard], ["team", s.tabVolunteers], ["communicate", COMM[lang].nav]];
+  const tabSections: [OrganizerSection, string][] = [["dashboard", s.navDashboard], ["team", s.tabVolunteers], ["communicate", COMM[lang].navShort]];
   const pick = (key: OrganizerSection) => { setMenuOpen(false); onSection(key); };
   const fairSections = ["program", "map", "planning", "team", "communicate", "artisans", "statistics"] as const;
   function link(key: OrganizerSection, onPick: (key: OrganizerSection) => void = onSection) {
