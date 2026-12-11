@@ -9,7 +9,9 @@ import { downloadText } from "../export";
 import { PROGRAM_KIND_LABELS, STRINGS } from "../i18n";
 import { icsFileName, programIcs } from "../ics";
 import { hourOf, localeOf } from "../lib";
+import { Dialog } from "./Dialog";
 import { Icon } from "./Icon";
+import { DIALOG_TEXT } from "./motionI18n";
 
 interface Props {
   items: ProgramItem[];
@@ -31,6 +33,9 @@ export function ProgramView({ items, sites, fairName, lang: l, now, onShow }: Pr
   const days = programDays(items);
   const today = now.slice(0, 10);
   const [selectedDay, setDay] = useState<string>();
+  /** Rendez-vous à confirmer avant de créer le fichier d'agenda. */
+  const [toConfirm, setToConfirm] = useState<ProgramItem | null>(null);
+  const dt = DIALOG_TEXT[l];
   const day = selectedDay && days.includes(selectedDay) ? selectedDay : days.includes(today) ? today : days[0];
   const { now: current, next } = nowAndNext(items, now);
   const siteName = (id: string) => sites.find((s) => s.id === id)?.name ?? "";
@@ -55,7 +60,7 @@ export function ProgramView({ items, sites, fairName, lang: l, now, onShow }: Pr
           </div>
           <div className="row-inline program-actions">
             <button type="button" className="quiet-btn" onClick={() => onShow(item)}><Icon name="pin" />{t.seeOnMap}</button>
-            <button type="button" className="quiet-btn" onClick={() => toCalendar([item], item.title)}><Icon name="calendarAdd" />{t.addToCalendar}</button>
+            <button type="button" className="quiet-btn" aria-haspopup="dialog" onClick={() => setToConfirm(item)}><Icon name="calendarAdd" />{t.addToCalendar}</button>
           </div>
         </div>
       </article>
@@ -84,6 +89,23 @@ export function ProgramView({ items, sites, fairName, lang: l, now, onShow }: Pr
         {sortProgram(items.filter((i) => i.start.startsWith(day ?? ""))).map((i) => card(i))}
         {!items.some((i) => i.start.startsWith(day ?? "")) && <p className="muted">{t.noProgram}</p>}
       </section>
+      {toConfirm && (
+        <Dialog title={toConfirm.title} onClose={() => setToConfirm(null)} actions={(close) => (<>
+          <button type="button" className="big-btn secondary" onClick={close}>{dt.cancel}</button>
+          <button type="button" className="big-btn" autoFocus onClick={() => {
+            toCalendar([toConfirm], toConfirm.title);
+            close();
+          }}><Icon name="calendarAdd" />{dt.agendaAdd}</button>
+        </>)}>
+          <dl className="fl-dialog-facts">
+            <dt>{dt.date}</dt>
+            <dd>{dayLabel(toConfirm.start.slice(0, 10), l)}, {timeLabel(toConfirm.start, l)} – {timeLabel(toConfirm.end, l)}</dd>
+            <dt>{dt.place}</dt>
+            <dd>{siteName(toConfirm.siteId)}{toConfirm.placeLabel ? ` · ${toConfirm.placeLabel}` : ""}</dd>
+          </dl>
+          <p className="muted small">{dt.agendaHint}</p>
+        </Dialog>
+      )}
     </div>
   );
 }
