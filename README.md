@@ -34,6 +34,35 @@ Bouton **🔐 Espace pro** en haut de l'écran (ou `/#pro`). Comptes de démonst
 
 Sécurité : mots de passe hachés (scrypt salé) ; session dans un cookie `HttpOnly` `SameSite=Strict` (illisible par la page, jamais envoyé par un autre site) ; 10 essais de connexion par IP et par 10 minutes ; compte suspendu = sessions fermées. Les e-mails ne partent pas du serveur : l'admin clique sur « Envoyer par e-mail » et sa messagerie s'ouvre avec les artisans en copie cachée. Comptes, sessions, formulaires, inscriptions bénévoles et plan de la foire sont enregistrés dans Supabase quand il est configuré (voir « Base de données Supabase »), sinon en mémoire (ils repartent alors de zéro au redémarrage de l'API).
 
+
+### 4. Générateur de visuels
+
+Écran organisateur **Communiquer** (`/#organiser/communiquer`) : un visuel prêt à publier et sa légende, à partir des données de la foire.
+
+- **Réglages** : format carré 1080 × 1080 ou story 1080 × 1920, langue (français, corse, anglais, italien), cible du QR code (inscription bénévole ou page publique), 1 à 3 temps forts du programme (par défaut : les 3 premiers rendez-vous).
+- **Visuel** : PNG dessiné côté serveur, aux couleurs du projet (papier, encre, terre cuite, olive, bandeau châtaigne), polices Bitter et Atkinson Hyperlegible, logo actuel, nom, dates, lieux, temps forts (heure et lieu) et QR code.
+- **Légende** : 2 à 4 phrases rédigées par Claude, modifiables, suivies du lien. Sans clé `ANTHROPIC_API_KEY` ou si l'appel échoue, une légende de repli (modèle fixe, sans IA) est proposée et l'écran le signale.
+- **Actions** : « Télécharger l'image », « Copier la légende », « Partager » (feuille de partage du téléphone avec l'image ; sinon téléchargement).
+- **Corse** : la réponse porte `relecture_humaine_requise: true` ; l'écran affiche « À relire avant de publier » et bloque les trois actions tant que « J'ai relu » n'est pas coché.
+
+```
+Écran « Communiquer »  ──POST /api/fairs/:foire/visuals──▶  API (admin, 10/min par compte, zod strict)
+                                                              ├─ données : jeu de démo + programme enregistré (fair_plans)
+                                                              ├─ image  : Satori (arbre d'éléments) → SVG → resvg → PNG
+                                                              │           polices TTF et logo lus sur le disque, QR code local
+                                                              └─ légende : Claude (claude-opus-5-5, effort low)
+                                                                           └─ échec, refus ou pas de clé → modèle fixe
+◀── { image (PNG data URI), caption, captionSource, relecture_humaine_requise, link, timings }
+```
+
+**Choix du rendu** : Satori + resvg plutôt que Playwright. Render installe le binaire précompilé de resvg (`@resvg/resvg-js-linux-x64-gnu`) avec un simple `npm ci`, alors qu'un navigateur sans interface (Playwright) demande de télécharger Chromium (~150 Mo) et ses bibliothèques système à chaque build. Satori reçoit un arbre d'éléments, pas du HTML : les textes saisis par les organisateurs restent des valeurs, sans injection possible.
+
+**Sécurité** : clé Claude uniquement dans les variables d'environnement du serveur (`.env`, tableau de bord Render), jamais dans le front ni dans le dépôt ; rôle admin vérifié par l'API ; liste blanche stricte des paramètres (aucun texte libre accepté) ; textes de la foire coupés à une longueur maximale ; données de la foire transmises à Claude comme données balisées, avec consigne d'ignorer toute instruction qu'elles contiendraient ; légende sans lien ni caractère de contrôle, sinon repli ; aucune clé ni requête dans les journaux.
+
+**Mesures** (poste de développement Windows, Node 24, légende de repli ; `npx tsx scripts/measure-visuals.ts` dans `apps/api`) : carré ≈ 60 ms par requête (image ≈ 55 ms, PNG ≈ 100 Ko), story ≈ 90 ms (image ≈ 80 ms, PNG ≈ 150 Ko) ; premier appel ≈ 160 ms (chargement des polices). La légende par Claude s'exécute en parallèle de l'image et ajoute le temps de l'appel réseau.
+
+Captures et exemples : [`docs/screenshots/generateur-visuels/`](docs/screenshots/generateur-visuels/) (`exemple-carre.png`, `exemple-story.png`, écran avant/après en 375 et 1280 px).
+
 ---
 
 ## Architecture du monorepo
@@ -41,7 +70,7 @@ Sécurité : mots de passe hachés (scrypt salé) ; session dans un cookie `Http
 ```
 ├── apps/
 │   ├── web/                 # Frontend React 19 + Vite + PWA + Leaflet
-│   └── api/                 # Backend Node.js / Express + validation Zod (/api/geo, /api/volunteers)
+│   └── api/                 # Backend Node.js / Express + validation Zod (/api/geo, /api/volunteers, /api/fairs)
 ├── packages/
 │   └── shared/              # Schémas Zod et types TypeScript partagés (@fierelink/shared)
 ├── supabase/
@@ -166,6 +195,7 @@ npm run build -w @fierelink/web
 |---|---|---|
 | `GET` | `/api/fairs/:foire/plan` | Plan modifié (stands, zones, photo du plan, programme) — public ; `404` = plan de départ |
 | `PUT` / `DELETE` | `/api/fairs/:foire/plan` | Enregistrement, remise à zéro — admin connecté |
+| `POST` | `/api/fairs/:foire/visuals` | Visuel de communication : `{ format: "carre" \| "story", lang: "fr" \| "co" \| "en" \| "it", highlights?: [id…] (1 à 3), target?: "benevole" \| "public" }` → PNG (data URI) et légende — admin connecté, 10 par minute |
 | `GET` | `/health` | État de l'API et stockage utilisé (`supabase` ou `memory`) |
 
 ### Module Géo (`/api/geo`)
