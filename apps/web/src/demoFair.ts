@@ -2,7 +2,7 @@
  * Foire de démonstration chargée depuis le jeu anonymisé (supabase/seed).
  * Remplacée par GET /api/fairs/:id/map dès que la base du bloc A est en place.
  */
-import { FESTA_VOLUNTEER_FAIR_ID, getTemplate, sortProgram, type FairMap, type ProgramItem, type Stand, type Zone } from "@fierelink/shared";
+import { DEFAULT_FAIR_TEMPLATE, FESTA_VOLUNTEER_FAIR_ID, getTemplate, sortProgram, type CreatedFair, type FairMap, type ProgramItem, type Stand, type Zone } from "@fierelink/shared";
 import seed from "../../../supabase/seed/demo-festa-legnu.json";
 
 export interface DemoFair extends FairMap {
@@ -61,3 +61,37 @@ export function loadDemoFair(): DemoFair {
     program: resolveProgram(seed.program as SeedProgramEntry[], stands, zones),
   };
 }
+
+/** Foire créée par l'organisateur : un site (le lieu principal), le modèle de stands de la Festa, tout le reste vide. */
+export function fairFromCreated(f: CreatedFair): DemoFair {
+  const template = getTemplate(DEFAULT_FAIR_TEMPLATE);
+  if (!template) throw new Error(`Modèle inconnu : ${DEFAULT_FAIR_TEMPLATE}`);
+  return {
+    volunteerFairId: f.key,
+    name: f.name,
+    templateId: DEFAULT_FAIR_TEMPLATE,
+    startDate: f.startDate,
+    endDate: f.endDate,
+    rules: [],
+    sites: [{ id: `${f.key}-site`, fairId: f.key, name: f.place, lat: f.lat, lng: f.lng, zoom: 16, forest: false }],
+    categories: template.categories,
+    stands: [],
+    zones: [],
+    overlays: [],
+    program: [],
+  };
+}
+
+/** Foire ouverte sur cet appareil (null : la Festa de démonstration). Gardée entière pour s'ouvrir hors ligne. */
+const CHOSEN_KEY = "fierelink:fair";
+export const chosenFair = {
+  get: (): CreatedFair | null => {
+    try { return JSON.parse(localStorage.getItem(CHOSEN_KEY) ?? "null") as CreatedFair | null; } catch { return null; }
+  },
+  /** Change de foire et rouvre l'application sur son tableau de bord (chaque foire a son plan et son stockage). */
+  open: (f: CreatedFair | null) => {
+    try { if (f) localStorage.setItem(CHOSEN_KEY, JSON.stringify(f)); else localStorage.removeItem(CHOSEN_KEY); } catch { /* navigation privée */ }
+    window.history.replaceState(null, "", "/#organiser");
+    window.location.reload();
+  },
+};

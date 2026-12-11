@@ -8,16 +8,18 @@ import { createVolunteerStore, getOrInitFairShifts, resetVolunteerStore, type Vo
 import { getPlanning, listVolunteers, registerVolunteer } from "./service";
 
 /** organizer : garde des routes réservées à l'admin (liste des inscrits, planning, remise à zéro). */
-export function volunteersRouter(store: VolunteerStore = createVolunteerStore(), organizer: RequestHandler): Router {
+/** isCreatedFair : foire créée par l'organisateur (sa clé sert aussi d'identifiant bénévoles ; pas de postes au départ). */
+export function volunteersRouter(store: VolunteerStore = createVolunteerStore(), organizer: RequestHandler,
+  isCreatedFair: (fairId: string) => Promise<boolean> = async () => false): Router {
   const r = Router();
+  const known = async (fairId: string) => fairId === FESTA_VOLUNTEER_FAIR_ID || await isCreatedFair(fairId).catch(() => false);
   r.param("fairId", (_req, res, next, fairId: string) => {
-    if (fairId !== FESTA_VOLUNTEER_FAIR_ID) return void res.status(404).json({ error: "not_found" });
-    next();
+    void known(fairId).then((ok) => (ok ? next() : res.status(404).json({ error: "not_found" })));
   });
 
   r.post("/register", async (req, res) => {
     const input = VolunteerRegistrationInputSchema.parse(req.body);
-    if (input.fairId !== FESTA_VOLUNTEER_FAIR_ID) return void res.status(404).json({ error: "not_found" });
+    if (!(await known(input.fairId))) return void res.status(404).json({ error: "not_found" });
     const volunteer = await registerVolunteer(store, input);
     res.status(201).json({ volunteer });
   });

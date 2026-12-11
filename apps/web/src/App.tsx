@@ -1,10 +1,10 @@
-import { FESTA_VOLUNTEER_FAIR_ID, LANGS, type Lang, type ProgramItem, type Stand } from "@fierelink/shared";
+import { FESTA_FAIR_KEY, FESTA_VOLUNTEER_FAIR_ID, LANGS, type Lang, type ProgramItem, type Stand } from "@fierelink/shared";
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { api } from "./api";
 import type { Highlight } from "./components/FairMapView";
 import { ProgramView } from "./components/ProgramView";
 import { WeatherCard } from "./components/WeatherCard";
-import { loadDemoFair } from "./demoFair";
+import { chosenFair, fairFromCreated, loadDemoFair } from "./demoFair";
 import { loadSavedRegistration } from "./features/volunteers/registration";
 import { VolunteerWelcome } from "./features/volunteers/VolunteerWelcome";
 import { MorePage } from "./features/visitor/MorePage";
@@ -48,7 +48,8 @@ export function App() {
   }, [lang]);
 
   useEffect(() => {
-    const obsoleteJoin = location.pathname.startsWith("/join/") && joinFairIdFromPath(location.pathname) !== FESTA_VOLUNTEER_FAIR_ID;
+    const joinId = joinFairIdFromPath(location.pathname);
+    const obsoleteJoin = location.pathname.startsWith("/join/") && joinId !== FESTA_VOLUNTEER_FAIR_ID && joinId !== chosenFair.get()?.key;
     if (!obsoleteJoin && !location.searchParams.has("demo")) return;
     const url = new URL(location);
     url.searchParams.delete("demo");
@@ -69,9 +70,12 @@ interface FairExperienceProps extends ReturnType<typeof useNavigation> {
 }
 
 function FairExperience({ location, navigate, lang, setLang, online }: FairExperienceProps) {
-  const fair = useMemo(loadDemoFair, []);
+  // Foire ouverte sur cet appareil : une foire créée par l'organisateur, sinon la Festa de démonstration.
+  const chosen = useMemo(() => chosenFair.get(), []);
+  const fair = useMemo(() => (chosen ? fairFromCreated(chosen) : loadDemoFair()), [chosen]);
+  const fairKey = chosen?.key ?? FESTA_FAIR_KEY;
   const initialData = useCallback(() => ({ stands: fair.stands, zones: fair.zones, overlays: fair.overlays, program: fair.program }), [fair]);
-  const store = useFairData(initialData);
+  const store = useFairData(initialData, fairKey);
   const data = store.data;
   const tab = tabFromHash(location.hash);
   const isJoin = joinFairIdFromPath(location.pathname) === fair.volunteerFairId;
@@ -147,6 +151,7 @@ function FairExperience({ location, navigate, lang, setLang, online }: FairExper
       <Suspense fallback={<p className="pad" role="status">{t.loading}</p>}>
         <OrganizerApp
           fair={fair}
+          fairKey={fairKey}
           data={data}
           store={store}
           siteId={siteId}

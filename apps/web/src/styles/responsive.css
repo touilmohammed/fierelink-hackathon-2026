@@ -81,7 +81,7 @@ dialog.confirm-box p { font-weight: 400; }
 
 /* Espace organisateur sous 900 px, sur le modèle de la vue visiteur : un en-tête compact d'une rangée,
    la barre d'onglets en bas (« Plus » ouvre le menu complet), les mêmes marges. Rien ne change au-dessus. */
-.org-tabs, .org-lang-mobile { display: none; }
+.org-tabs, .org-lang-mobile, .org-menu-logo { display: none; }
 @media screen and (max-width: 899px) {
   .org-shell { grid-template-rows: minmax(0, 1fr) auto; }
   .org-shell .org-side { display: none; }
@@ -97,6 +97,33 @@ dialog.confirm-box p { font-weight: 400; }
     border-bottom: var(--frame);
   }
   .org-shell .org-top-title { flex: 1 1 0; flex-basis: 0; min-width: 0; }
+  /* Logo = bouton du menu, avec une flèche vers le bas comme la liste des langues. */
+  .org-shell .org-menu-logo {
+    --control-bg: transparent;
+    --control-border: transparent;
+    --control-fg: var(--text);
+    --control-hover: var(--paper-deep);
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    flex: none;
+    min-width: var(--control);
+    min-height: var(--control);
+    padding: 0 var(--space-1);
+    border: 0;
+    border-radius: 0;
+  }
+  .org-shell .org-menu-logo img { display: block; width: 34px; height: 34px; }
+  .org-shell .org-menu-wordmark { display: none; font: 800 1.1rem/1 var(--slab); }
+  .org-shell .org-menu-logo::after {
+    content: "";
+    width: 0;
+    height: 0;
+    border-inline: 5px solid transparent;
+    border-top: 6px solid currentColor;
+    transition: rotate var(--motion-fast) ease;
+  }
+  .org-shell .org-menu-logo[aria-expanded="true"]::after { rotate: 180deg; }
   .org-shell .org-top-title h1 {
     display: -webkit-box;
     overflow: hidden;
@@ -110,6 +137,7 @@ dialog.confirm-box p { font-weight: 400; }
   .org-shell .org-top-actions { flex: none; flex-basis: auto; flex-wrap: nowrap; gap: var(--space-3); margin: 0; }
   .org-shell .org-top-actions :is(.appearance-controls, .visitor-view, .profile-name, .session-lock) { display: none; }
   .org-shell .org-lang-mobile { display: inline-flex; }
+  .org-shell .org-top { gap: var(--space-2); padding-inline: var(--space-3); }
   .org-shell .org-lang-mobile select { padding: 0 var(--space-2) 0 34px; }
   .org-shell .org-lang-mobile .icon { left: 10px; }
   .org-shell .bell { min-width: 0; gap: var(--space-2); padding: 0; }
@@ -121,7 +149,7 @@ dialog.confirm-box p { font-weight: 400; }
     grid-row: 2;
     grid-column: 1;
     display: grid;
-    grid-template-columns: 1.25fr 1fr 1.25fr .7fr;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     padding: 0 0 env(safe-area-inset-bottom);
     border-top: var(--frame);
     background: var(--surface);
@@ -229,4 +257,34 @@ dialog.confirm-box p { font-weight: 400; }
   .visual-actions { flex-direction: column; align-items: stretch; }
   .visual-actions > button, .visual-actions .download-btn { width: 100%; min-height: var(--control); justify-content: center; }
   .visual-preview.story, .visual-preview.carre { max-width: none; }
+}
+/* Logo du menu : « FiereLink » à côté de la boussole quand la place le permet. */
+@media screen and (min-width: 480px) and (max-width: 899px) {
+  .org-shell .org-menu-wordmark { display: inline; }
+}
+/* Moins de 400 px : forme courte des titres longs, liste des langues sans globe, pour garder le titre lisible. */
+.org-top-title .title-short { display: none; }
+@media screen and (max-width: 399px) {
+  .org-shell .org-top-title .title-full { display: none; }
+  .org-shell .org-top-title .title-short { display: inline; }
+  .org-shell .org-lang-mobile .icon { display: none; }
+  .org-shell .org-lang-mobile select { padding-inline: var(--space-2); }
+}
+
+/* Foire neuve : états vides (texte simple et lien d'action). */
+.empty-state { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); padding: var(--space-4) 0; border-top: var(--rule); }
+.empty-state p { margin: 0; }
+.visitor-empty { margin: 0; padding: var(--space-2) 0 0; }
+/* « Vos foires » : la foire ouverte (tampon) et les autres (lien « Ouvrir »). */
+.fair-choices { margin: 0; padding: 0; list-style: none; }
+.fair-choices li { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: var(--control); padding: var(--space-2) 0; border-bottom: var(--rule); }
+.fair-choice-text { display: grid; min-width: 0; }
+.fair-picker .panel-head { flex-wrap: wrap; gap: var(--space-3); }
+.fair-picker .new-fair-btn { width: auto; min-height: var(--control); padding-inline: var(--space-4); }
+.new-fair-dates { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
+.new-fair-form .field { margin: 0 0 var(--space-3); }
+.new-fair-form input, .new-fair-form textarea { font-size: max(16px, 1em); }
+@media (max-width: 480px) {
+  .new-fair-dates { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .fair-picker .new-fair-btn { width: 100%; }
 }

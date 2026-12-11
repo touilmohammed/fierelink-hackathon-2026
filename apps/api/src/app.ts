@@ -8,7 +8,9 @@ import { rateLimit, securityHeaders } from "./lib/security";
 import { authRouter, requireRole } from "./modules/auth/router";
 import { createMemoryAuthStore, createSupabaseAuthStore, seedAccounts, type AuthStore } from "./modules/auth/store";
 import type { EmailSender } from "./lib/email";
-import { createMemoryPlanRepo, createSupabasePlanRepo, fairsRouter } from "./modules/fairs/router";
+import { createMemoryPlanRepo, createSupabasePlanRepo, fairsRouter, type FairsOptions } from "./modules/fairs/router";
+import { createMemoryFairRegistry, createSupabaseFairRegistry } from "./modules/fairs/registry";
+import { geocode } from "./modules/geo/geocode";
 import { createVolunteerStore } from "./modules/volunteers/mockData";
 import { supabaseFromEnv } from "./lib/supabase";
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -32,6 +34,8 @@ export interface AppOptions {
   publicAppUrl?: string;
   /** Plafonds de la limite de requêtes (tests). */
   limits?: { volunteerPosts?: number; logins?: number; signups?: number };
+  /** Création de foires (tests : géocodage simulé, plafond). */
+  fairs?: Pick<FairsOptions, "locate" | "maxCreates">;
   /** Générateur de visuels (tests : client Claude simulé, plafond par minute). */
   visuals?: VisualsOptions;
 }
@@ -51,7 +55,12 @@ export function createApp(cache: Cache = new MemoryCache(), opts: AppOptions = {
   app.use("/api", (_req, _res, next) => void ready.then(() => next()));
   // Plan de la foire : la photo du plan papier peut peser quelques Mo (avant la limite générale de 100 ko).
   const plans = db ? createSupabasePlanRepo(db) : createMemoryPlanRepo();
-  app.use("/api/fairs", express.json({ limit: "8mb" }), fairsRouter(plans, admin));
+  const fairs = db ? createSupabaseFairRegistry(db) : createMemoryFairRegistry();
+  const locate = async (place: string) => {
+    const [first] = await geocode(place, 1);
+    return first ? { lat: first.lat, lng: first.lng } : null;
+  };
+  app.use("/api/fairs", express.json({ limit: "8mb" }), fairsRouter(plans, admin, { registry: fairs, locate, ...opts.fairs }));
   // Visuels de communication (PNG + légende), réservés à l'organisateur.
   app.use("/api/fairs", visualsRouter(plans, admin, { publicAppUrl: opts.publicAppUrl, ...opts.visuals }));
   app.use(express.json({ limit: "100kb" }));
@@ -60,7 +69,7 @@ export function createApp(cache: Cache = new MemoryCache(), opts: AppOptions = {
   // Inscriptions : 60 envois par IP et par 10 minutes (large : un jury peut partager le même Wi-Fi).
   const volunteerPosts = rateLimit({ windowMs: 10 * 60_000, max: opts.limits?.volunteerPosts ?? 60 });
   app.post("/api/volunteers/register", volunteerPosts);
-  app.use("/api/volunteers", volunteersRouter(createVolunteerStore(db), admin));
+  app.use("/api/volunteers", volunteersRouter(createVolunteerStore(db), admin, async (id) => Boolean(await fairs.get(id))));
   // LOGIN_RATE_LIMIT : uniquement pour les tests de bout en bout (nombreuses connexions depuis la même machine).
   const logins = opts.limits?.logins ?? (Number(process.env.LOGIN_RATE_LIMIT) || undefined);
   app.use("/api", authRouter(auth, {

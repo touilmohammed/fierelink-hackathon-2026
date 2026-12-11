@@ -8,6 +8,7 @@ import { ORG, PROGRAM_KIND_LABELS } from "../i18n";
 import { normalize } from "../search";
 import type { FairData, useFairData } from "../store";
 import { UI } from "../uiI18n";
+import { NEW_FAIR } from "./newFairI18n";
 import { Organizer } from "./Organizer";
 
 interface Props {
@@ -106,7 +107,15 @@ export function ProgramWorkspace({ fair, data, store, site, onSite, toast, lang 
         </section>
       )}
 
-      {filtered.length === 0 ? <p className="muted" role="status">{d.noResults}</p> : (
+      {data.program.length === 0 ? (
+        // Foire neuve : un état vide qui mène directement à l'ajout.
+        <div className="empty-state" role="status">
+          <p>{NEW_FAIR[lang].emptyProgram}</p>
+          <button type="button" className="text-link" onClick={(event) => openEditor({ action: "add", item: null, siteId: siteFilter || site.id }, event.currentTarget)}>
+            {NEW_FAIR[lang].addFirstEvent}
+          </button>
+        </div>
+      ) : filtered.length === 0 ? <p className="muted" role="status">{d.noResults}</p> : (
         <DataTable label={d.program} columns={[d.day, d.time, d.activity, d.category, t.progAt, d.actions]}>
           {filtered.map((item) => (
             <tr key={item.id}>
