@@ -24,6 +24,7 @@ export default async function ({ base, newPage, clickText, shot, wait }) {
   assert.ok(opened.title, "dialogue nommé par son titre");
   assert.ok(opened.anims.includes("fl-rise"), "ouverture animée");
   assert.ok(opened.inside, "focus dans le dialogue");
+  assert.match(await page.evaluate(() => document.activeElement.textContent), /Ajouter à mon agenda/, "focus initial sur l'action principale");
   for (let i = 0; i < 5; i++) await page.keyboard.press("Tab");
   assert.ok(await page.evaluate(() => document.querySelector(".fl-dialog").contains(document.activeElement)), "Tab reste dans le dialogue");
   await shot(page, "agenda");
@@ -39,6 +40,7 @@ export default async function ({ base, newPage, clickText, shot, wait }) {
   const welcome = await page.$eval(".volunteer-welcome", (e) => e.textContent);
   assert.match(welcome, /18 ans/);
   assert.match(welcome, /Téléphone/);
+  assert.equal(await page.evaluate(() => document.activeElement.textContent), "Commencer", "focus initial sur « Commencer »");
   await shot(page, "accueil-benevole");
   await page.keyboard.press("Escape");
   await page.waitForFunction(() => !document.querySelector(".fl-dialog"), { timeout: 2000 });

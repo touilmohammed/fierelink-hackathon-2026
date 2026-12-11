@@ -15,7 +15,7 @@ export function VolunteerWelcome({ lang, onStart, onClose }: Props) {
   return (
     <Dialog title={v.joinTitle} onClose={onClose} className="volunteer-welcome" actions={(close) => (<>
       <button type="button" className="big-btn secondary" onClick={close}>{d.later}</button>
-      <button type="button" className="big-btn" autoFocus onClick={onStart}>{d.start}</button>
+      <button type="button" className="big-btn" data-autofocus onClick={onStart}>{d.start}</button>
     </>)}>
       <p>{v.joinIntro}</p>
       <p className="fl-dialog-note"><strong>{v.ageMinTitle}</strong><br />{v.ageMinText}</p>

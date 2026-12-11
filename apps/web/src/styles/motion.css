@@ -117,8 +117,7 @@
 /* Fiche stand : monte à l'ouverture, redescend à la fermeture. */
 .app.visitor .sheet { animation: fl-rise var(--motion-base) var(--motion-ease); }
 .app.visitor .sheet[data-closing] { animation: fl-sink var(--motion-base) var(--motion-ease) forwards; }
-.sheet-fact { margin: 0 0 var(--space-1); }
-.sheet-fact .muted { display: inline-block; min-width: 5.5rem; }
+.sheet-fact { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); gap: var(--space-2); margin: 0 0 var(--space-1); }
 
 /* ---------- Tracé d'exploration (RouteDecoration) ---------- */
 .route-decoration {
@@ -137,6 +136,18 @@
 .route-line { fill: none; stroke-width: 2; stroke-dasharray: 6 8; stroke-linecap: round; opacity: var(--route-opacity); }
 .route-left .route-line { stroke: var(--terracotta); }
 .route-right .route-line { stroke: var(--olive); }
-.route-left .route-dot { fill: var(--terracotta); }
-.route-right .route-dot { fill: var(--olive); }
+.route-side svg { display: block; }
+/* Point centré sur sa position (marge négative), déplacé par transform seulement. */
+.route-dot {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--route-dot);
+  height: var(--route-dot);
+  margin: calc(var(--route-dot) / -2) 0 0 calc(var(--route-dot) / -2);
+  border-radius: 50%;
+  will-change: transform;
+}
+.route-left .route-dot { background: var(--terracotta); }
+.route-right .route-dot { background: var(--olive); }
 @media (max-width: 359px) { .route-decoration { display: none; } }

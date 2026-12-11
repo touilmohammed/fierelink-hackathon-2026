@@ -143,6 +143,7 @@
   --route-cycle: 24s;
   --route-min-gutter: 72px;
   --route-opacity: 0.55;
+  --route-dot: 8px;
   --rise-offset: 8px;
   --backdrop: rgb(35 28 20 / 45%);
   --focus-ring: 3px solid var(--focus);

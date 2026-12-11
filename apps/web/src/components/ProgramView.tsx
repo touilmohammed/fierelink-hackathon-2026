@@ -92,7 +92,7 @@ export function ProgramView({ items, sites, fairName, lang: l, now, onShow }: Pr
       {toConfirm && (
         <Dialog title={toConfirm.title} onClose={() => setToConfirm(null)} actions={(close) => (<>
           <button type="button" className="big-btn secondary" onClick={close}>{dt.cancel}</button>
-          <button type="button" className="big-btn" autoFocus onClick={() => {
+          <button type="button" className="big-btn" data-autofocus onClick={() => {
             toCalendar([toConfirm], toConfirm.title);
             close();
           }}><Icon name="calendarAdd" />{dt.agendaAdd}</button>

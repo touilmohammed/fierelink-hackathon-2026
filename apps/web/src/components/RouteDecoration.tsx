@@ -5,7 +5,7 @@
  * - Décor seulement : aria-hidden, pointer-events: none, sous le contenu (main, positionné, vient après), jamais sur la carte.
  * - Dessiné uniquement dans les marges vides, à côté de la colonne de contenu : aucun texte ne passe
  *   dessus, donc les contrastes du texte (7:1 et plus) ne changent pas. Masqué quand les marges sont trop étroites.
- * - Points animés en transform seulement (Web Animations API), mis en pause quand l'onglet est caché ;
+ * - Points en HTML animés en transform seulement (Web Animations API, composité), en pause quand l'onglet est caché ;
  *   avec « réduire les animations », les points restent immobiles le long du tracé.
  */
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
@@ -39,7 +39,7 @@ export function RouteDecoration({ active }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState<{ w: number; h: number } | null>(null);
   const paths = useRef<(SVGPathElement | null)[]>([]);
-  const dots = useRef<(SVGCircleElement | null)[]>([]);
+  const dots = useRef<(HTMLSpanElement | null)[]>([]);
 
   // Taille d'une marge : (largeur totale - colonne de contenu) / 2.
   useLayoutEffect(() => {
@@ -91,14 +91,16 @@ export function RouteDecoration({ active }: Props) {
   return (
     <div ref={box} className="route-decoration" aria-hidden="true" hidden={!active}>
       {size && SIDES.map((side, s) => (
-        <svg key={side.key} className={`route-side route-${side.key}`} width={size.w} height={size.h} style={{ width: size.w, height: size.h }}
-          viewBox={`0 0 ${size.w} ${size.h}`} focusable="false">
-          <path ref={(el) => { paths.current[s] = el; }} className="route-line" d={routePath(size.w, size.h, side.key === "right")} />
+        <div key={side.key} className={`route-side route-${side.key}`} style={{ width: size.w, height: size.h }}>
+          <svg width={size.w} height={size.h} viewBox={`0 0 ${size.w} ${size.h}`} focusable="false">
+            <path ref={(el) => { paths.current[s] = el; }} className="route-line" d={routePath(size.w, size.h, side.key === "right")} />
+          </svg>
+          {/* Points en HTML (pas en SVG) : leur transform est composité, sans recalcul de mise en page. */}
           {side.dots.map(() => {
             const i = n++;
-            return <circle key={i} ref={(el) => { dots.current[i] = el; }} className="route-dot" r="4" cx="0" cy="0" />;
+            return <span key={i} ref={(el) => { dots.current[i] = el; }} className="route-dot" />;
           })}
-        </svg>
+        </div>
       ))}
     </div>
   );

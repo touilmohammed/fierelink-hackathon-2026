@@ -1,6 +1,6 @@
 /**
  * Base des dialogues visiteur : <dialog> natif ouvert en modal (le reste de la page devient inerte).
- * Échap, clic sur le fond, focus gardé dans la boîte (Tab boucle), focus rendu au bouton d'origine,
+ * Échap, clic sur le fond, focus gardé dans la boîte (Tab boucle), focus initial sur [data-autofocus], rendu au bouton d'origine,
  * ouverture et fermeture animées (opacity et transform, coupées par prefers-reduced-motion).
  */
 import { useEffect, useId, useRef, type KeyboardEvent, type ReactNode } from "react";
@@ -26,6 +26,8 @@ export function Dialog({ title, onClose, children, actions, className }: Props) 
     const dialog = ref.current;
     const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     if (dialog && !dialog.open) dialog.showModal();
+    // showModal place le focus sur le premier élément : on le pose sur l'action principale si elle est marquée.
+    dialog?.querySelector<HTMLElement>("[data-autofocus]")?.focus();
     return () => {
       dialog?.close();
       if (opener?.isConnected) opener.focus();
