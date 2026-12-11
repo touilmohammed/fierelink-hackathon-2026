@@ -7,6 +7,7 @@ import { HttpError } from "./lib/http";
 import { rateLimit, securityHeaders } from "./lib/security";
 import { authRouter, requireRole } from "./modules/auth/router";
 import { createMemoryAuthStore, createSupabaseAuthStore, seedAccounts, type AuthStore } from "./modules/auth/store";
+import { createPushService, createPushStore, createVapidSender, type PushSender } from "./modules/auth/push";
 import type { EmailSender } from "./lib/email";
 import { createMemoryPlanRepo, createSupabasePlanRepo, fairsRouter } from "./modules/fairs/router";
 import { createVolunteerStore } from "./modules/volunteers/mockData";
@@ -28,6 +29,7 @@ export interface AppOptions {
   db?: SupabaseClient | null;
   /** Service d'e-mail (tests) ; par défaut Gmail API via les identifiants OAuth GMAIL_*. */
   emailSender?: EmailSender;
+  pushSender?: PushSender | null;
   /** URL publique de l'application pour les liens d'invitation ; par défaut localhost:5173 hors production. */
   publicAppUrl?: string;
   /** Plafonds de la limite de requêtes (tests). */
@@ -67,6 +69,7 @@ export function createApp(cache: Cache = new MemoryCache(), opts: AppOptions = {
     limits: { ...opts.limits, logins },
     emailSender: opts.emailSender,
     publicAppUrl: opts.publicAppUrl,
+    push: createPushService(auth, createPushStore(db), opts.pushSender === undefined ? createVapidSender() : opts.pushSender),
   }));
   app.use("/api", (_req, res) => void res.status(404).json({ error: "not_found" }));
 
@@ -77,7 +80,7 @@ export function createApp(cache: Cache = new MemoryCache(), opts: AppOptions = {
       setHeaders: (res, file) => {
         // Le service worker et la page doivent toujours être revalidés, sinon une nouvelle version n'arrive jamais.
         const name = path.basename(file);
-        if (name === "sw.js" || name === "index.html" || name.startsWith("workbox-") || name === "manifest.webmanifest") res.setHeader("Cache-Control", "no-cache");
+        if (name === "sw.js" || name === "push-worker.js" || name === "index.html" || name.startsWith("workbox-") || name === "manifest.webmanifest") res.setHeader("Cache-Control", "no-cache");
         else if (file.includes(`${path.sep}assets${path.sep}`)) res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
       },
     }));

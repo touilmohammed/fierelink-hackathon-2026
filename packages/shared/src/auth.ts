@@ -10,7 +10,7 @@ import { LANGS } from "./geo";
 export const ROLES = ["admin", "artisan"] as const;
 export type Role = (typeof ROLES)[number];
 
-export const ACCOUNT_STATUSES = ["pending", "active", "suspended"] as const;
+export const ACCOUNT_STATUSES = ["pending", "active", "suspended", "rejected"] as const;
 export const AccountStatusSchema = z.enum(ACCOUNT_STATUSES);
 export type AccountStatus = z.infer<typeof AccountStatusSchema>;
 
@@ -51,7 +51,12 @@ export interface Account {
   createdAt: string;
 }
 
-export const SetAccountStatusInputSchema = z.object({ status: AccountStatusSchema });
+export const SetAccountStatusInputSchema = z.object({
+  status: z.enum(["active", "suspended"]),
+});
+
+export const ArtisanDecisionSchema = z.enum(["active", "rejected"]);
+export type ArtisanDecision = z.infer<typeof ArtisanDecisionSchema>;
 
 // ---------- Formulaires envoyés par l'admin aux artisans ----------
 

@@ -6,12 +6,14 @@
  * jamais envoyé par un autre site, ce qui protège aussi les envois POST/PATCH).
  */
 import {
+  ArtisanDecisionSchema,
   ArtisanSignupInputSchema,
   CreateFormInputSchema,
   FormAnswersInputSchema,
   LoginInputSchema,
   SetAccountStatusInputSchema,
   type ArtisanForm,
+  type ArtisanDecision,
   type ArtisanFormWithResponses,
   type ArtisanInboxItem,
   type FormEmailDelivery,
@@ -19,10 +21,12 @@ import {
 } from "@fierelink/shared";
 import { randomUUID } from "node:crypto";
 import { Router, type Request, type RequestHandler, type Response } from "express";
+import { z } from "zod";
 import { buildFormInvitation, buildFormResponseUrl, createGmailApiEmailSender, type EmailSender } from "../../lib/email";
 import { rateLimit } from "../../lib/security";
 import {
   SESSION_TTL_MS,
+  AccountEmailTaken,
   addAccount,
   checkCredentials,
   closeSession,
@@ -32,6 +36,7 @@ import {
   type AuthStore,
   type StoredAccount,
 } from "./store";
+import { PushEndpointInput, PushSubscriptionInput, type ArtisanPush } from "./push";
 
 export const SESSION_COOKIE = "fl_session";
 
@@ -73,7 +78,20 @@ export interface AuthRouterOptions {
   limits?: { logins?: number; signups?: number };
   emailSender?: EmailSender;
   publicAppUrl?: string;
+  push?: ArtisanPush;
 }
+
+const sameOrigin: RequestHandler = (req, res, next) => {
+  const origin = req.get("origin");
+  const fetchSite = req.get("sec-fetch-site");
+  if ((fetchSite && fetchSite !== "same-origin" && fetchSite !== "none")
+    || (origin && origin !== `${req.protocol}://${req.get("host")}`)) {
+    return void res.status(403).json({ error: "forbidden_origin" });
+  }
+  next();
+};
+
+const alreadyDecided = (res: Response) => res.status(409).json({ error: "artisan_already_decided" });
 
 export function authRouter(store: AuthStore, opts: AuthRouterOptions = {}): Router {
   const r = Router();
@@ -83,6 +101,13 @@ export function authRouter(store: AuthStore, opts: AuthRouterOptions = {}): Rout
   // 10 essais de connexion par IP et par 10 minutes : contre l'essai systématique des mots de passe.
   const loginLimit = rateLimit({ windowMs: 10 * 60_000, max: opts.limits?.logins ?? 10 });
   const signupLimit = rateLimit({ windowMs: 10 * 60_000, max: opts.limits?.signups ?? 10 });
+  const pushLimit = rateLimit({ windowMs: 60_000, max: 30, key: (_req, res) => res.locals.account.id });
+
+  async function decideArtisan(id: string, status: ArtisanDecision, res: Response) {
+    const updated = await store.compareArtisanStatus(id, "pending", status, res.locals.account.id);
+    if (!updated) return void alreadyDecided(res);
+    res.json({ account: publicAccount(updated) });
+  }
 
   // ---------- Session ----------
 
@@ -95,8 +120,18 @@ export function authRouter(store: AuthStore, opts: AuthRouterOptions = {}): Rout
     res.json({ account: publicAccount(account) });
   });
 
-  r.post("/auth/logout", async (req, res) => {
-    await closeSession(store, readCookie(req, SESSION_COOKIE));
+  r.post("/auth/logout", sameOrigin, async (req, res) => {
+    const token = readCookie(req, SESSION_COOKIE);
+    const device = PushEndpointInput.safeParse(req.body);
+    if (device.success && opts.push) {
+      try {
+        const account = await sessionAccount(store, token);
+        if (account?.role === "admin") await opts.push.remove(account.id, device.data.endpoint);
+      } catch {
+        console.warn("[push] Désactivation serveur indisponible à la déconnexion");
+      }
+    }
+    await closeSession(store, token);
     clearSessionCookie(res);
     res.status(204).end();
   });
@@ -111,7 +146,12 @@ export function authRouter(store: AuthStore, opts: AuthRouterOptions = {}): Rout
   r.post("/auth/signup", signupLimit, async (req, res) => {
     const input = ArtisanSignupInputSchema.parse(req.body);
     if (await store.findByEmail(input.email)) return void res.status(409).json({ error: "email_taken" });
-    const account = await addAccount(store, { ...input, role: "artisan", status: "pending" });
+    const account = await addAccount(store, { ...input, role: "artisan", status: "pending" }).catch((error: unknown) => {
+      if (error instanceof AccountEmailTaken) return null;
+      throw error;
+    });
+    if (!account) return void res.status(409).json({ error: "email_taken" });
+    void opts.push?.artisanRegistered(account.id).catch(() => console.warn("[push] Diffusion indisponible"));
     setSessionCookie(req, res, await openSession(store, account.id));
     res.status(201).json({ account: publicAccount(account) });
   });
@@ -122,13 +162,46 @@ export function authRouter(store: AuthStore, opts: AuthRouterOptions = {}): Rout
     res.json({ artisans: (await store.listArtisans()).map(publicAccount) });
   });
 
-  r.patch("/admin/artisans/:id", admin, async (req, res) => {
-    const { status } = SetAccountStatusInputSchema.parse(req.body);
+  r.post("/admin/artisans/:id/decision", admin, sameOrigin, async (req, res) => {
+    const { status } = z.object({ status: ArtisanDecisionSchema }).parse(req.body);
     const target = isUuid(req.params.id) ? await store.getAccount(req.params.id) : undefined;
     if (!target || target.role !== "artisan") return void res.status(404).json({ error: "not_found" });
-    await store.setStatus(target.id, status);
+    await decideArtisan(target.id, status, res);
+  });
+
+  r.patch("/admin/artisans/:id", admin, sameOrigin, async (req, res) => {
+    const { status, expectedStatus } = SetAccountStatusInputSchema.extend({
+      expectedStatus: z.enum(["active", "suspended"]).optional(),
+    }).parse(req.body);
+    const target = isUuid(req.params.id) ? await store.getAccount(req.params.id) : undefined;
+    if (!target || target.role !== "artisan") return void res.status(404).json({ error: "not_found" });
+    if (expectedStatus && target.status !== expectedStatus) return void alreadyDecided(res);
+    if (target.status === "rejected") return void alreadyDecided(res);
+    if (target.status === "pending") {
+      if (status === "active") return void await decideArtisan(target.id, status, res);
+      return void res.status(409).json({ error: "artisan_pending_decision_required" });
+    }
+    if (target.status === status) return void res.json({ account: publicAccount(target) });
+    const updated = await store.compareArtisanStatus(target.id, target.status, status, res.locals.account.id);
+    if (!updated) return void alreadyDecided(res);
     if (status === "suspended") await store.deleteAccountSessions(target.id);
-    res.json({ account: publicAccount({ ...target, status }) });
+    res.json({ account: publicAccount(updated) });
+  });
+
+  r.get("/admin/push/config", admin, (_req, res) => {
+    res.set("Cache-Control", "no-store").json({ publicKey: opts.push?.publicKey ?? null });
+  });
+
+  r.put("/admin/push/subscription", admin, sameOrigin, pushLimit, async (req, res) => {
+    if (!opts.push?.publicKey) return void res.status(503).json({ error: "push_unavailable" });
+    await opts.push.save(res.locals.account.id, PushSubscriptionInput.parse(req.body));
+    res.status(204).end();
+  });
+
+  r.delete("/admin/push/subscription", admin, sameOrigin, pushLimit, async (req, res) => {
+    const { endpoint } = PushEndpointInput.parse(req.body);
+    await opts.push?.remove(res.locals.account.id, endpoint);
+    res.status(204).end();
   });
 
   // ---------- Admin : formulaires ----------

@@ -11,6 +11,16 @@ import { ok, okList } from "../../lib/supabase";
 
 export interface StoredAccount extends Account {
   passwordHash: string;
+  decidedAt?: string;
+  decidedBy?: string;
+}
+
+export class AccountEmailTaken extends Error {}
+
+function artisanStatusChanges(expected: AccountStatus, status: AccountStatus, actorId: string) {
+  return expected === "pending"
+    ? { status, decidedAt: new Date().toISOString(), decidedBy: actorId }
+    : { status };
 }
 
 export type NewAccount = { email: string; password: string; role: Role; status: AccountStatus; name: string } & Partial<Pick<Account, "business" | "craft" | "town" | "phone">>;
@@ -21,6 +31,7 @@ export interface AuthStore {
   listArtisans(): Promise<StoredAccount[]>;
   insertAccount(account: StoredAccount): Promise<void>;
   setStatus(id: string, status: AccountStatus): Promise<void>;
+  compareArtisanStatus(id: string, expected: AccountStatus, status: AccountStatus, actorId: string): Promise<StoredAccount | undefined>;
   insertSession(tokenHash: string, accountId: string, expiresAt: number): Promise<void>;
   getSession(tokenHash: string): Promise<{ accountId: string; expiresAt: number } | undefined>;
   deleteSession(tokenHash: string): Promise<void>;
@@ -55,7 +66,7 @@ const DUMMY_HASH = hashPassword(randomUUID());
 export const tokenDigest = (token: string) => createHash("sha256").update(token).digest("base64url");
 
 export function publicAccount(a: StoredAccount): Account {
-  const { passwordHash: _hash, ...account } = a;
+  const { passwordHash: _hash, decidedAt: _decidedAt, decidedBy: _decidedBy, ...account } = a;
   return account;
 }
 
@@ -170,8 +181,18 @@ export function createMemoryAuthStore(): AuthStore {
     findByEmail: async (email) => [...accounts.values()].find((a) => a.email === email.trim().toLowerCase()),
     getAccount: async (id) => accounts.get(id),
     listArtisans: async () => [...accounts.values()].filter((a) => a.role === "artisan").sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
-    insertAccount: async (a) => { accounts.set(a.id, a); },
+    insertAccount: async (a) => {
+      if ([...accounts.values()].some((account) => account.email === a.email)) throw new AccountEmailTaken();
+      accounts.set(a.id, a);
+    },
     setStatus: async (id, status) => { const a = accounts.get(id); if (a) a.status = status; },
+    compareArtisanStatus: async (id, expected, status, actorId) => {
+      const current = accounts.get(id);
+      if (current?.role !== "artisan" || current.status !== expected) return undefined;
+      const account = { ...current, ...artisanStatusChanges(expected, status, actorId) };
+      accounts.set(id, account);
+      return account;
+    },
     insertSession: async (hash, accountId, expiresAt) => {
       const now = Date.now();
       for (const [k, s] of sessions) if (s.expiresAt <= now) sessions.delete(k);
@@ -195,12 +216,14 @@ interface AccountRow {
   id: string; email: string; role: Role; status: AccountStatus; name: string;
   business: string | null; craft: string | null; town: string | null; phone: string | null;
   password_hash: string; created_at: string;
+  decided_at?: string | null; decided_by?: string | null;
 }
 const fromAccountRow = (r: AccountRow): StoredAccount => ({
   id: r.id, email: r.email, role: r.role, status: r.status, name: r.name,
   ...(r.business ? { business: r.business } : {}), ...(r.craft ? { craft: r.craft } : {}),
   ...(r.town ? { town: r.town } : {}), ...(r.phone ? { phone: r.phone } : {}),
   passwordHash: r.password_hash, createdAt: new Date(r.created_at).toISOString(),
+  ...(r.decided_at && r.decided_by ? { decidedAt: r.decided_at, decidedBy: r.decided_by } : {}),
 });
 interface FormRow { id: string; title: string; message: string; fields: ArtisanForm["fields"]; recipient_ids: string[]; created_at: string }
 const fromFormRow = (r: FormRow): ArtisanForm => ({
@@ -224,13 +247,22 @@ export function createSupabaseAuthStore(db: SupabaseClient): AuthStore {
     listArtisans: async () =>
       okList(await db.from("app_accounts").select("*").eq("role", "artisan").order("created_at", { ascending: false }).returns<AccountRow[]>()).map(fromAccountRow),
     insertAccount: async (a) => {
-      ok(await db.from("app_accounts").insert({
+      const result = await db.from("app_accounts").insert({
         id: a.id, email: a.email, role: a.role, status: a.status, name: a.name,
         business: a.business ?? null, craft: a.craft ?? null, town: a.town ?? null, phone: a.phone ?? null,
         password_hash: a.passwordHash, created_at: a.createdAt,
-      }));
+      });
+      if (result.error?.code === "23505") throw new AccountEmailTaken();
+      ok(result);
     },
     setStatus: async (id, status) => { ok(await db.from("app_accounts").update({ status }).eq("id", id)); },
+    compareArtisanStatus: async (id, expected, status, actorId) => {
+      const changes = artisanStatusChanges(expected, status, actorId);
+      const row = ok(await db.from("app_accounts")
+        .update({ status, ...(changes.decidedAt ? { decided_at: changes.decidedAt, decided_by: changes.decidedBy } : {}) })
+        .eq("id", id).eq("role", "artisan").eq("status", expected).select("*").maybeSingle<AccountRow>());
+      return row ? fromAccountRow(row) : undefined;
+    },
     insertSession: async (hash, accountId, expiresAt) => {
       ok(await db.from("app_sessions").delete().lt("expires_at", new Date().toISOString()));
       ok(await db.from("app_sessions").insert({ token_hash: hash, account_id: accountId, expires_at: new Date(expiresAt).toISOString() }));
