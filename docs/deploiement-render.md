@@ -39,7 +39,7 @@ Render demande les 9 valeurs marquées `sync: false`. Elles restent dans Render 
 | `GMAIL_CLIENT_ID` | Client ID OAuth créé dans Google Cloud |
 | `GMAIL_CLIENT_SECRET` | Secret du client OAuth |
 | `GMAIL_REFRESH_TOKEN` | Jeton affiché par le script local ; à garder secret |
-| `PUBLIC_APP_URL` | URL publique du service Render, par ex. `https://fierelink.onrender.com` (ou votre domaine personnalisé). Elle est intégrée aux liens d'invitation. |
+| `PUBLIC_APP_URL` | Adresse à utiliser dans les invitations, par exemple `https://fierelink-364a.onrender.com` ou votre domaine personnalisé. Si la valeur est vide, invalide ou pointe vers localhost, les invitations utilisent l’adresse publique fournie par Render. |
 
 L'envoi utilise Gmail API par HTTPS : il fonctionne donc aussi sur l'offre Free de Render, contrairement à SMTP.
 
@@ -51,9 +51,9 @@ Les autres variables sont déjà réglées dans `render.yaml`. Vous n'avez rien 
 | `VITE_DEMO_ACCOUNTS=0` | Les identifiants de démo ne sont ni affichés ni présents dans le code du site. |
 | `TRUST_PROXY=1` | Cookie de session `Secure` et limite d'essais de connexion par visiteur derrière le HTTPS de Render. |
 
-**Facultatif : e-mails automatiques aux artisans.** Dans Render → Environment, ajoutez `GMAIL_USER` et `GMAIL_APP_PASSWORD` (mot de passe d'application Google, avec la validation en 2 étapes activée ; jamais le mot de passe habituel). Sans elles, l'admin envoie les invitations depuis sa propre messagerie (bouton prévu à cet effet). Les liens des e-mails pointent automatiquement vers l'adresse Render du site (ou vers `PUBLIC_APP_URL` si elle est définie).
+Sans configuration Gmail OAuth complète, l’organisateur peut envoyer les invitations depuis sa propre messagerie. Le formulaire reste disponible dans l’espace artisan.
 
-Cliquez sur **Apply**. La première construction prend 3 à 5 minutes.
+Sur un service existant, choisissez **Save, rebuild, and deploy** pour appliquer les variables et déployer le code Gmail API de la branche `main`. Vérifiez dans **Events** que le déploiement est en ligne et que son commit inclut la migration OAuth (`a65efa6`). [Options de sauvegarde Render](https://render.com/docs/configure-environment-variables#setting-environment-variables)
 
 ## 3. Vérifier
 1. Ouvrez `https://<votre-service>.onrender.com/health`. Vous devez lire `{"ok":true,"storage":"supabase"}`.
@@ -75,8 +75,16 @@ Votre `.env` local pointe vers la même base Supabase. Les comptes de démo y so
 - pour travailler en local sur les vraies données, connectez-vous avec `ADMIN_EMAIL` / `ADMIN_PASSWORD`.
 
 ## En cas de problème
+
+Pour un échec d’envoi, ouvrez **Logs** sur le service Render et filtrez sur `[e-mail]`. Dans l’onglet **Réseau** du navigateur, la réponse de `POST /api/admin/forms` contient aussi `delivery.failureReason` si le formulaire a été créé et qu’au moins un envoi a échoué.
+
 | Symptôme | Cause probable |
 |---|---|
+| `not_configured` dans `delivery.failureReason` | Les noms des variables à corriger figurent dans `delivery.configurationIssues`. Si votre version ne renvoie pas ce champ, vérifiez les quatre variables `GMAIL_*` du tableau et l’URL complète `PUBLIC_APP_URL` (par exemple `https://fierelink-364a.onrender.com`). Appliquez les variables en redéployant le service. |
+| `gmail_oauth_failed_*_invalid_grant` | Jeton de rafraîchissement expiré, révoqué ou associé à un autre client OAuth. Relancez `npm run gmail:oauth -w @fierelink/api` avec le client configuré sur Render, puis remplacez `GMAIL_REFRESH_TOKEN`. Google fait expirer après 7 jours les jetons Gmail émis pour une application externe en mode Testing. [Expiration des jetons Google](https://developers.google.com/identity/protocols/oauth2#expiration) |
+| `gmail_oauth_failed_*_invalid_client` | Vérifiez que `GMAIL_CLIENT_ID` et `GMAIL_CLIENT_SECRET` correspondent au même client OAuth Google Cloud. |
+| `gmail_send_failed_403` | Vérifiez que Gmail API est activée dans le projet du client OAuth et que le compte expéditeur a autorisé le scope `gmail.send`. [Autorisations Gmail API](https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.messages/send#authorization-scopes) |
+| `GET /api/fairs/festa/plan` renvoie `404` avec `no_plan` | Aucun plan personnalisé de la Festa n’a été enregistré. L’application affiche le plan de départ. |
 | `/health` affiche `"storage":"memory"` | `SUPABASE_URL` ou `SUPABASE_SERVICE_ROLE_KEY` manquante dans Render → Environment |
 | Log Render « permission denied for table » | Les droits `grant … to service_role` de la migration n'ont pas été exécutés dans Supabase |
 | Log « SEED_DEMO=0 sans ADMIN_EMAIL / ADMIN_PASSWORD » | Il manque l'une des deux variables : aucun admin n'a été créé |
