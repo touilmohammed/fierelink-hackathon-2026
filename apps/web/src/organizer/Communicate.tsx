@@ -108,7 +108,7 @@ export function Communicate({ fairKey, fairName, program, lang, toast }: Props) 
       <p className="muted">{t.intro}</p>
       <div className="communicate-grid">
         <section className="panel-card" aria-labelledby="visual-settings">
-          <header className="panel-head"><h2 id="visual-settings">{t.nav}</h2></header>
+          <header className="panel-head"><h2 id="visual-settings">{t.settings}</h2></header>
           <Choice label={t.format} value={format}
             options={[{ value: "carre", text: t.square }, { value: "story", text: t.story }]}
             onChange={(v) => setFormat(v)} />

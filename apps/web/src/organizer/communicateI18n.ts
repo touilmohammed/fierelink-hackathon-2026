@@ -2,7 +2,7 @@
 import type { Lang } from "@fierelink/shared";
 
 const fr = {
-  nav: "Communiquer", navShort: "Visuels",
+  nav: "Communiquer", navShort: "Visuels", settings: "Réglages du visuel",
   intro: "Un visuel prêt à publier (réseaux sociaux, affichage) et sa légende, à partir du programme de la foire.",
   format: "Format", square: "Carré 1080 × 1080", story: "Story 1080 × 1920",
   lang: "Langue du visuel",
@@ -22,7 +22,7 @@ const fr = {
 type Dict = typeof fr;
 
 const en: Dict = {
-  nav: "Communicate", navShort: "Visuals",
+  nav: "Communicate", navShort: "Visuals", settings: "Visual settings",
   intro: "A ready-to-post visual (social media, posters) and its caption, built from the fair programme.",
   format: "Format", square: "Square 1080 × 1080", story: "Story 1080 × 1920",
   lang: "Visual language",
@@ -41,7 +41,7 @@ const en: Dict = {
 };
 
 const co: Dict = {
-  nav: "Cumunicà", navShort: "Visuali",
+  nav: "Cumunicà", navShort: "Visuali", settings: "Parametri di u visuale",
   intro: "Un visuale prontu à publicà (reti suciale, affissione) è a so legenda, da u prugramma di a fiera.",
   format: "Furmatu", square: "Quadratu 1080 × 1080", story: "Story 1080 × 1920",
   lang: "Lingua di u visuale",
@@ -60,7 +60,7 @@ const co: Dict = {
 };
 
 const it: Dict = {
-  nav: "Comunicare", navShort: "Visual",
+  nav: "Comunicare", navShort: "Visual", settings: "Impostazioni del visual",
   intro: "Un visual pronto da pubblicare (social, affissione) e la sua didascalia, dal programma della fiera.",
   format: "Formato", square: "Quadrato 1080 × 1080", story: "Story 1080 × 1920",
   lang: "Lingua del visual",
