@@ -127,6 +127,17 @@
   --frame: var(--border) solid var(--ink);
   --tab-mark: 4px;
   --shadow: 3px 3px 0 var(--ink);
+  /* Ombre décalée au survol d'un bouton (pointeur fin) : l'ombre glisse, le bouton ne se soulève pas. */
+  --shadow-hover: 2px 2px 0 var(--ink);
+  /* Mouvement : transform et opacity seulement, coupés par prefers-reduced-motion. */
+  --motion-fast: 120ms;
+  --motion-base: 200ms;
+  --motion-screen: 150ms;
+  --motion-spin: 600ms;
+  --motion-ease: cubic-bezier(0.2, 0.7, 0.3, 1);
+  --press-offset: 2px;
+  --hover-scale: 1.1;
+  --compass-size: 48px;
   --backdrop: rgb(35 28 20 / 45%);
   --focus-ring: 3px solid var(--focus);
   --focus-offset: 2px;
