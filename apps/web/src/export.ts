@@ -65,7 +65,11 @@ export function exportFileName(siteName: string): string {
 }
 
 export function downloadText(content: string, fileName: string, type = "text/csv;charset=utf-8"): void {
-  const url = URL.createObjectURL(new Blob([content], { type }));
+  downloadBlob(new Blob([content], { type }), fileName);
+}
+
+export function downloadBlob(content: Blob, fileName: string): void {
+  const url = URL.createObjectURL(content);
   const a = document.createElement("a");
   a.href = url;
   a.download = fileName;

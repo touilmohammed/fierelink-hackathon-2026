@@ -25,6 +25,7 @@ import { Organizer } from "./Organizer";
 import { PrintPlanning, PrintPoster } from "./parts";
 import { VolunteerPlanningView } from "./VolunteerPlanningView";
 import { Team } from "./Team";
+import { Statistics } from "./Statistics";
 
 interface Props {
   fair: DemoFair;
@@ -164,6 +165,11 @@ export function OrganizerApp({ fair, fairKey, data, store, siteId, onSite, acces
         )}
 
         {section === "artisans" && <Artisans lang={lang} toast={setToast} />}
+
+        {section === "statistics" && (
+          <Statistics key={fairKey} fair={fair} fairKey={fairKey} data={data} lang={lang} planning={planning}
+            roster={roster} refreshKey={refreshKey} onRefresh={refreshPlanning} toast={setToast} />
+        )}
 
         {planning.data && <PrintPlanning rows={planning.data.rows} lang={lang} />}
         <PrintPoster fairName={fair.name} fairStart={fair.startDate} fairEnd={fair.endDate} sites={fair.sites} program={data.program} lang={lang} />
