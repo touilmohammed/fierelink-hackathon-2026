@@ -1,5 +1,19 @@
-import { describe, expect, it, vi } from "vitest";
-import { buildFormInvitation, buildFormResponseUrl, createGmailEmailSender } from "./email";
+import { describe, expect, it } from "vitest";
+import { buildFormInvitation, buildFormResponseUrl, createGmailApiEmailSender } from "./email";
+
+function fakeFetch(responses: Response[]) {
+  const calls: Array<{ url: string; init?: RequestInit }> = [];
+  const fetch: typeof globalThis.fetch = async (input, init) => {
+    calls.push({ url: String(input), init });
+    const response = responses.shift();
+    if (!response) throw new Error("unexpected_fetch");
+    return response;
+  };
+  return { calls, fetch };
+}
+
+const jsonResponse = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
 
 describe("invitations par e-mail", () => {
   it("crée un lien vers le formulaire ciblé dans l'espace artisan", () => {
@@ -28,24 +42,62 @@ describe("invitations par e-mail", () => {
     });
   });
 
-  it("envoie par Gmail SMTP et signale les erreurs du fournisseur", async () => {
-    const sendMail = vi.fn(async (_message: { from: string; to: string; subject: string; text: string }) => undefined);
-    const sender = createGmailEmailSender({ user: "sender@gmail.com", appPassword: "abcd efgh", sendMail });
+  it("envoie via Gmail API avec OAuth et réutilise le jeton d'accès", async () => {
+    const { calls, fetch } = fakeFetch([
+      jsonResponse({ access_token: "access-token", expires_in: 3600 }),
+      jsonResponse({ id: "message-1" }),
+      jsonResponse({ id: "message-2" }),
+    ]);
+    const sender = createGmailApiEmailSender({
+      user: "sender@gmail.com",
+      clientId: "client-id",
+      clientSecret: "client-secret",
+      refreshToken: "refresh-token",
+      fetch,
+    });
     expect(sender.ready).toBe(true);
     await sender.send({ to: "lisa@example.com", subject: "Participation", text: "Répondre." });
-    expect(sendMail).toHaveBeenCalledWith({
-      from: "sender@gmail.com",
-      to: "lisa@example.com",
-      subject: "Participation",
-      text: "Répondre.",
-    });
+    await sender.send({ to: "lisa@example.com", subject: "Participation", text: "Répondre." });
 
-    const failed = createGmailEmailSender({
+    expect(calls.map((call) => call.url)).toEqual([
+      "https://oauth2.googleapis.com/token",
+      "https://gmail.googleapis.com/gmail/v1/users/me/messages/send",
+      "https://gmail.googleapis.com/gmail/v1/users/me/messages/send",
+    ]);
+    expect(new URLSearchParams(String(calls[0].init?.body)).get("refresh_token")).toBe("refresh-token");
+    expect(new Headers(calls[1].init?.headers).get("authorization")).toBe("Bearer access-token");
+    const request = JSON.parse(String(calls[1].init?.body)) as { raw: string };
+    const message = Buffer.from(request.raw, "base64url").toString("utf8");
+    expect(message).toContain("From: sender@gmail.com");
+    expect(message).toContain("To: lisa@example.com");
+  });
+
+  it("refuse un envoi sans configuration OAuth complète", async () => {
+    const sender = createGmailApiEmailSender({ user: "sender@gmail.com" });
+    expect(sender.ready).toBe(false);
+    await expect(sender.send({ to: "lisa@example.com", subject: "Participation", text: "Répondre." }))
+      .rejects.toThrow("email_not_configured");
+  });
+
+  it("signale les échecs du rafraîchissement OAuth et de Gmail API", async () => {
+    const oauthFailure = createGmailApiEmailSender({
       user: "sender@gmail.com",
-      appPassword: "app-password",
-      sendMail: async () => { throw new Error("smtp_rejected"); },
+      clientId: "client-id",
+      clientSecret: "client-secret",
+      refreshToken: "refresh-token",
+      fetch: fakeFetch([new Response("", { status: 400 })]).fetch,
     });
-    await expect(failed.send({ to: "lisa@example.com", subject: "Participation", text: "Répondre." }))
-      .rejects.toThrow("smtp_rejected");
+    await expect(oauthFailure.send({ to: "lisa@example.com", subject: "Participation", text: "Répondre." }))
+      .rejects.toThrow("gmail_oauth_failed_400");
+
+    const gmailFailure = createGmailApiEmailSender({
+      user: "sender@gmail.com",
+      clientId: "client-id",
+      clientSecret: "client-secret",
+      refreshToken: "refresh-token",
+      fetch: fakeFetch([jsonResponse({ access_token: "access-token", expires_in: 3600 }), new Response("", { status: 403 })]).fetch,
+    });
+    await expect(gmailFailure.send({ to: "lisa@example.com", subject: "Participation", text: "Répondre." }))
+      .rejects.toThrow("gmail_send_failed_403");
   });
 });
