@@ -83,26 +83,81 @@ export function buildFormInvitation(
   };
 }
 
-export function createGmailEmailSender(
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null;
+}
+
+export function createGmailApiEmailSender(
   config: {
     user?: string;
-    appPassword?: string;
-    sendMail?: (message: OutgoingEmail & { from: string }) => Promise<unknown>;
+    clientId?: string;
+    clientSecret?: string;
+    refreshToken?: string;
+    fetch?: typeof globalThis.fetch;
   } = {},
 ): EmailSender {
   const user = (config.user ?? process.env.GMAIL_USER)?.trim();
-  const appPassword = (config.appPassword ?? process.env.GMAIL_APP_PASSWORD)?.replace(/\s/g, "");
-  const ready = Boolean(user && appPassword);
-  const transporter = ready && !config.sendMail
-    ? createTransport({ host: "smtp.gmail.com", port: 465, secure: true, auth: { user, pass: appPassword } })
+  const clientId = config.clientId ?? process.env.GMAIL_CLIENT_ID;
+  const clientSecret = config.clientSecret ?? process.env.GMAIL_CLIENT_SECRET;
+  const refreshToken = config.refreshToken ?? process.env.GMAIL_REFRESH_TOKEN;
+  const fetcher = config.fetch ?? globalThis.fetch;
+  const credentials = user && clientId && clientSecret && refreshToken
+    ? { user, clientId, clientSecret, refreshToken }
     : undefined;
-  const sendMail = config.sendMail ?? (transporter ? (message) => transporter.sendMail(message) : undefined);
+  const ready = Boolean(credentials);
+  const composer = createTransport({ streamTransport: true, buffer: true, newline: "windows" });
+  let cachedToken: { value: string; expiresAt: number } | undefined;
+  let refreshInProgress: Promise<string> | undefined;
+
+  const getAccessToken = async (): Promise<string> => {
+    if (!credentials) throw new Error("email_not_configured");
+    if (cachedToken && cachedToken.expiresAt > Date.now() + 60_000) return cachedToken.value;
+    if (refreshInProgress) return refreshInProgress;
+
+    refreshInProgress = (async () => {
+      const response = await fetcher("https://oauth2.googleapis.com/token", {
+        method: "POST",
+        headers: { "content-type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams({
+          client_id: credentials.clientId,
+          client_secret: credentials.clientSecret,
+          refresh_token: credentials.refreshToken,
+          grant_type: "refresh_token",
+        }),
+      });
+      if (!response.ok) {
+        await response.arrayBuffer();
+        throw new Error(`gmail_oauth_failed_${response.status}`);
+      }
+
+      const payload: unknown = await response.json();
+      if (!isRecord(payload) || typeof payload.access_token !== "string"
+        || typeof payload.expires_in !== "number" || !Number.isFinite(payload.expires_in) || payload.expires_in <= 0) {
+        throw new Error("gmail_oauth_invalid_response");
+      }
+      cachedToken = { value: payload.access_token, expiresAt: Date.now() + payload.expires_in * 1000 };
+      return cachedToken.value;
+    })().finally(() => { refreshInProgress = undefined; });
+
+    return refreshInProgress;
+  };
 
   return {
     ready,
     async send(email) {
-      if (!user || !appPassword || !sendMail) throw new Error("email_not_configured");
-      await sendMail({ ...email, from: user });
+      if (!credentials) throw new Error("email_not_configured");
+
+      const composed = await composer.sendMail({ ...email, from: credentials.user });
+      if (!Buffer.isBuffer(composed.message)) throw new Error("gmail_message_composition_failed");
+      const raw = composed.message.toString("base64url");
+      const accessToken = await getAccessToken();
+      const response = await fetcher("https://gmail.googleapis.com/gmail/v1/users/me/messages/send", {
+        method: "POST",
+        headers: { authorization: `Bearer ${accessToken}`, "content-type": "application/json" },
+        body: JSON.stringify({ raw }),
+      });
+      await response.arrayBuffer();
+      if (!response.ok) throw new Error(`gmail_send_failed_${response.status}`);
     },
   };
 }

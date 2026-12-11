@@ -26,7 +26,7 @@ export interface AppOptions {
   auth?: AuthStore;
   /** Base Supabase (sinon lue dans SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY ; null = tout en mémoire). */
   db?: SupabaseClient | null;
-  /** Service d'e-mail (tests) ; par défaut Gmail SMTP via GMAIL_USER et GMAIL_APP_PASSWORD. */
+  /** Service d'e-mail (tests) ; par défaut Gmail API via les identifiants OAuth GMAIL_*. */
   emailSender?: EmailSender;
   /** URL publique de l'application pour les liens d'invitation ; par défaut localhost:5173 hors production. */
   publicAppUrl?: string;
