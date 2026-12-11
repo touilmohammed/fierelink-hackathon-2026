@@ -123,8 +123,8 @@
 }
 
 @media screen {
-  .brand img, .side-brand img, .pin-gate .pin-logo { padding: 5px; background: var(--brand-bg); border-radius: var(--radius); }
-  .pin-gate .pin-logo { padding: var(--space-3); }
+  /* Logo d'encre sur papier, sans carré sombre. */
+  .brand img, .side-brand img, .pin-gate .pin-logo { padding: 0; background: none; border-radius: 0; }
 }
 
 @media screen {

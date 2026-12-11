@@ -57,7 +57,7 @@ export function VolunteerJoinFlow({ fairId, onBackToFair, lang, onLang }: Props)
     <div className="app volunteer-layout">
       <header className="top">
         <div className="brand">
-          <img src="/emblem.png" alt="FiereLink" width={44} height={44} />
+          <img src="/emblem-ink.png" alt="FiereLink" width={44} height={44} />
           <div>
             <h1>{t.title}</h1>
             <p className="muted small">{fair.name} · {fairDates(fair.startDate, fair.endDate, lang)}</p>

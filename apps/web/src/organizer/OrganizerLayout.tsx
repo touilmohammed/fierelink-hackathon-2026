@@ -1,6 +1,6 @@
 import type { Lang } from "@fierelink/shared";
 import type { ReactNode } from "react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Icon } from "../components/Icon";
 import { AppearanceControls } from "../components/AppearanceControls";
 import { ORG } from "../i18n";
@@ -31,6 +31,10 @@ export function OrganizerLayout({ lang, onLang, section, onSection, fairName, si
   const d = UI[lang];
   const s = SHELL[lang];
   const [alertsOpen, setAlertsOpen] = useState(false);
+  // Barre d'onglets du bas (téléphone) : l'onglet actif reste visible même quand la barre défile.
+  useEffect(() => {
+    document.querySelector(".side-nav button.on")?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }, [section]);
   const labels = {
     dashboard: [s.navDashboard, s.navDashboardShort],
     fairs: [s.navFairs, s.navFairsShort],
@@ -61,7 +65,7 @@ export function OrganizerLayout({ lang, onLang, section, onSection, fairName, si
       }}>{d.skip}</a>
       <aside className="org-side">
         <div className="side-brand">
-          <div className="wordmark"><img src="/emblem.png" alt="" width={42} height={42} />FiereLink</div>
+          <div className="wordmark"><img src="/emblem-ink.png" alt="" width={42} height={42} />FiereLink</div>
           <span>{s.control}</span>
         </div>
         <nav className="side-nav" aria-label={s.control}>
