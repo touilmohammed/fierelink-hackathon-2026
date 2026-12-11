@@ -370,7 +370,7 @@ export function Organizer({ site, categories, zoneTypes = ZONE_TYPES, data, stor
                 <ul className="checks">
                   {checks.map((c) => (
                     <li key={c.id} className={c.level}>
-                      <span>{c.level === "warn" && <strong>{t.toCheck} · </strong>}{c.text}</span>
+                      <span>{c.level === "warn" && <><span className="stamp is-action">{t.toCheck}</span>{" "}</>}{c.text}</span>
                       {c.share && <button className="small-btn" onClick={shareJoinLink}>{t.share}</button>}
                       {c.action && (
                         <button className="small-btn" onClick={() => setFlow({ kind: "zone", step: "place", draft: { type: c.action } })}>
