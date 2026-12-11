@@ -1,12 +1,12 @@
 /**
  * Générateur de visuels de communication : POST /api/fairs/:key/visuals (organisateur uniquement).
  * Entrée : format (carre 1080×1080 | story 1080×1920), langue (fr | co | en | it), 1 à 3 temps forts.
- * Sortie : image PNG (data URI) et légende proposée (Claude, ou modèle fixe en repli).
+ * Sortie : image PNG (data URI) et légende proposée (Mistral, Claude en option, ou modèle fixe en repli).
  */
 import { Router, type Request, type RequestHandler } from "express";
 import { rateLimit } from "../../lib/security";
 import type { PlanRepo } from "../fairs/router";
-import { writeCaption, type CaptionDeps } from "./caption";
+import { captionDepsFromEnv, writeCaption, type CaptionDeps } from "./caption";
 import { isVisualFairKey, loadVisualFair, pickHighlights } from "./fair";
 import { renderVisual } from "./render";
 import { VisualRequestSchema } from "./schema";
@@ -57,7 +57,7 @@ export function visualsRouter(plans: PlanRepo, admin: RequestHandler, opts: Visu
 
     const [image, caption] = await Promise.all([
       renderVisual({ fair, highlights, lang: input.lang, format: input.format, target: input.target, url: link }),
-      writeCaption(fair, highlights, input.lang, opts.caption ?? { apiKey: process.env.ANTHROPIC_API_KEY }),
+      writeCaption(fair, highlights, input.lang, opts.caption ?? captionDepsFromEnv()),
     ]);
 
     res.setHeader("Cache-Control", "no-store");

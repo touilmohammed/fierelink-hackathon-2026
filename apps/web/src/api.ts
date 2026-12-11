@@ -146,8 +146,8 @@ export interface VisualResult {
   image: string;
   link: string;
   caption: string;
-  /** « repli » : la légende vient du modèle fixe (Claude indisponible). */
-  captionSource: "claude" | "repli";
+  /** « repli » : la légende vient du modèle fixe (aucune IA disponible). */
+  captionSource: "mistral" | "claude" | "repli";
   relecture_humaine_requise: boolean;
   highlights: string[];
   timings: { imageMs: number; totalMs: number };

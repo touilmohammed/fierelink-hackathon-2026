@@ -28,7 +28,9 @@ services:
         sync: false
       - key: SUPABASE_SERVICE_ROLE_KEY
         sync: false
-      # Légende des visuels par Claude (facultatif : sans clé, légende de repli).
+      # Légende des visuels : Mistral, puis Claude en option (facultatif : sans clé, légende de repli).
+      - key: MISTRAL_API_KEY
+        sync: false
       - key: ANTHROPIC_API_KEY
         sync: false
       - key: ADMIN_EMAIL

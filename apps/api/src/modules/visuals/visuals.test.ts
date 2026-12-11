@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { LANGS } from "@fierelink/shared";
-import { cleanCaption, writeCaption, type CaptionDeps } from "./caption";
+import { captionDepsFromEnv, cleanCaption, writeCaption, type CaptionDeps } from "./caption";
 import { loadVisualFair, pickHighlights } from "./fair";
 import { VisualRequestSchema } from "./schema";
 import { fallbackCaption } from "./texts";
@@ -111,5 +111,51 @@ describe("légende par Claude", () => {
   it("nettoie la légende : caractères de contrôle retirés, longueur bornée", () => {
     expect(cleanCaption(`${GOOD}\u0007`)).toBe(GOOD);
     expect(cleanCaption("x".repeat(1300))).toBeNull();
+  });
+});
+
+const mistralReply = (content: string, finish_reason = "stop", status = 200) =>
+  new Response(JSON.stringify({ choices: [{ finish_reason, message: { role: "assistant", content } }] }), { status, headers: { "Content-Type": "application/json" } });
+
+describe("légende par Mistral (Claude en option)", () => {
+  it("essaie Mistral d'abord, avec la clé en en-tête et les données balisées", async () => {
+    const fetchMock = vi.fn(async (..._args: unknown[]) => mistralReply(GOOD));
+    const claudeCreate = vi.fn(async () => reply("ne doit pas servir"));
+    const c = await writeCaption(festa, top3, "it", { mistralKey: "mk-test", fetch: fetchMock as unknown as typeof fetch, client: fakeClient(claudeCreate) });
+    expect(c).toEqual({ text: GOOD, source: "mistral", relecture_humaine_requise: false });
+    expect(claudeCreate).not.toHaveBeenCalled();
+    const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(url).toBe("https://api.mistral.ai/v1/chat/completions");
+    expect((init.headers as Record<string, string>).Authorization).toBe("Bearer mk-test");
+    const body = JSON.parse(String(init.body)) as { model: string; messages: { role: string; content: string }[] };
+    expect(body.model).toBe("mistral-small-latest");
+    expect(body.messages[0]).toMatchObject({ role: "system" });
+    expect(body.messages[0].content).toMatch(/ignore-les/);
+    expect(body.messages[1].content).toMatch(/italien[\s\S]*<donnees_foire>[\s\S]*Forge de lames[\s\S]*<\/donnees_foire>/);
+  });
+
+  it("passe à Claude si Mistral échoue, sans journaliser la clé", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const fetchMock = vi.fn(async () => mistralReply("", "stop", 429));
+    const c = await writeCaption(festa, top3, "co", { mistralKey: "mk-secret", fetch: fetchMock as unknown as typeof fetch, client: fakeClient(async () => reply(GOOD)) });
+    expect(c).toEqual({ text: GOOD, source: "claude", relecture_humaine_requise: true });
+    expect(String(warn.mock.calls[0])).toMatch(/mistral indisponible \(HTTP 429\)/);
+    expect(String(warn.mock.calls)).not.toContain("mk-secret");
+    warn.mockRestore();
+  });
+
+  it("repli si Mistral coupe sa réponse ou est injoignable, et pas de Claude", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    for (const f of [async () => mistralReply(GOOD, "length"), async () => { throw new TypeError("fetch failed"); }]) {
+      const c = await writeCaption(festa, top3, "fr", { mistralKey: "mk", fetch: f as unknown as typeof fetch });
+      expect(c.source).toBe("repli");
+      expect(c.text).toBe(fallbackCaption(festa, top3, "fr"));
+    }
+    warn.mockRestore();
+  });
+
+  it("lit les clés dans l'environnement ; une variable vide compte comme absente", () => {
+    expect(captionDepsFromEnv({ MISTRAL_API_KEY: "", ANTHROPIC_API_KEY: "" })).toEqual({ mistralKey: undefined, mistralModel: undefined, anthropicKey: undefined });
+    expect(captionDepsFromEnv({ MISTRAL_API_KEY: "m", MISTRAL_MODEL: "open-mistral-nemo" })).toMatchObject({ mistralKey: "m", mistralModel: "open-mistral-nemo" });
   });
 });

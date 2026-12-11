@@ -41,7 +41,7 @@ Sécurité : mots de passe hachés (scrypt salé) ; session dans un cookie `Http
 
 - **Réglages** : format carré 1080 × 1080 ou story 1080 × 1920, langue (français, corse, anglais, italien), cible du QR code (inscription bénévole ou page publique), 1 à 3 temps forts du programme (par défaut : les 3 premiers rendez-vous).
 - **Visuel** : PNG dessiné côté serveur, aux couleurs du projet (papier, encre, terre cuite, olive, bandeau châtaigne), polices Bitter et Atkinson Hyperlegible, logo actuel, nom, dates, lieux, temps forts (heure et lieu) et QR code.
-- **Légende** : 2 à 4 phrases rédigées par Claude, modifiables, suivies du lien. Sans clé `ANTHROPIC_API_KEY` ou si l'appel échoue, une légende de repli (modèle fixe, sans IA) est proposée et l'écran le signale.
+- **Légende** : 2 à 4 phrases rédigées par une IA, modifiables, suivies du lien. Fournisseurs essayés dans l'ordre : **Mistral** (`MISTRAL_API_KEY`, modèle `mistral-small-latest` ou `MISTRAL_MODEL`), puis **Claude** en option (`ANTHROPIC_API_KEY`). Sans clé, ou si tous échouent, une légende de repli (modèle fixe, sans IA) est proposée et l'écran le signale. La réponse indique la source (`captionSource` : `mistral`, `claude` ou `repli`).
 - **Actions** : « Télécharger l'image », « Copier la légende », « Partager » (feuille de partage du téléphone avec l'image ; sinon téléchargement).
 - **Corse** : la réponse porte `relecture_humaine_requise: true` ; l'écran affiche « À relire avant de publier » et bloque les trois actions tant que « J'ai relu » n'est pas coché.
 
@@ -50,16 +50,17 @@ Sécurité : mots de passe hachés (scrypt salé) ; session dans un cookie `Http
                                                               ├─ données : jeu de démo + programme enregistré (fair_plans)
                                                               ├─ image  : Satori (arbre d'éléments) → SVG → resvg → PNG
                                                               │           polices TTF et logo lus sur le disque, QR code local
-                                                              └─ légende : Claude (claude-opus-5-5, effort low)
-                                                                           └─ échec, refus ou pas de clé → modèle fixe
+                                                              └─ légende : Mistral (mistral-small-latest)
+                                                                           └─ sinon Claude en option (claude-opus-5-5, effort low)
+                                                                              └─ sinon modèle fixe (pas de clé, échec, refus)
 ◀── { image (PNG data URI), caption, captionSource, relecture_humaine_requise, link, timings }
 ```
 
 **Choix du rendu** : Satori + resvg plutôt que Playwright. Render installe le binaire précompilé de resvg (`@resvg/resvg-js-linux-x64-gnu`) avec un simple `npm ci`, alors qu'un navigateur sans interface (Playwright) demande de télécharger Chromium (~150 Mo) et ses bibliothèques système à chaque build. Satori reçoit un arbre d'éléments, pas du HTML : les textes saisis par les organisateurs restent des valeurs, sans injection possible.
 
-**Sécurité** : clé Claude uniquement dans les variables d'environnement du serveur (`.env`, tableau de bord Render), jamais dans le front ni dans le dépôt ; rôle admin vérifié par l'API ; liste blanche stricte des paramètres (aucun texte libre accepté) ; textes de la foire coupés à une longueur maximale ; données de la foire transmises à Claude comme données balisées, avec consigne d'ignorer toute instruction qu'elles contiendraient ; légende sans lien ni caractère de contrôle, sinon repli ; aucune clé ni requête dans les journaux.
+**Sécurité** : clés Mistral et Claude uniquement dans les variables d'environnement du serveur (`.env`, tableau de bord Render), jamais dans le front ni dans le dépôt ; rôle admin vérifié par l'API ; liste blanche stricte des paramètres (aucun texte libre accepté) ; textes de la foire coupés à une longueur maximale ; données de la foire transmises à l'IA comme données balisées, avec consigne d'ignorer toute instruction qu'elles contiendraient ; légende sans lien ni caractère de contrôle, sinon repli ; aucune clé ni requête dans les journaux.
 
-**Mesures** (poste de développement Windows, Node 24, légende de repli ; `npx tsx scripts/measure-visuals.ts` dans `apps/api`) : carré ≈ 60 ms par requête (image ≈ 55 ms, PNG ≈ 100 Ko), story ≈ 90 ms (image ≈ 80 ms, PNG ≈ 150 Ko) ; premier appel ≈ 160 ms (chargement des polices). La légende par Claude s'exécute en parallèle de l'image et ajoute le temps de l'appel réseau.
+**Mesures** (poste de développement Windows, Node 24, légende de repli ; `npx tsx scripts/measure-visuals.ts` dans `apps/api`) : carré ≈ 60 ms par requête (image ≈ 55 ms, PNG ≈ 100 Ko), story ≈ 90 ms (image ≈ 80 ms, PNG ≈ 150 Ko) ; premier appel ≈ 160 ms (chargement des polices). La légende par IA s'exécute en parallèle de l'image et ajoute le temps de l'appel réseau. Les données envoyées à l'IA sont publiques (nom, dates, lieux, programme), sans donnée personnelle ; vérifier les conditions d'utilisation de l'offre choisie (offre gratuite de Mistral notamment).
 
 Captures et exemples : [`docs/screenshots/generateur-visuels/`](docs/screenshots/generateur-visuels/) (`exemple-carre.png`, `exemple-story.png`, écran avant/après en 375 et 1280 px).
 

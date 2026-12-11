@@ -1,7 +1,8 @@
 /**
- * Légende proposée pour accompagner le visuel (réseaux sociaux), rédigée par Claude côté serveur.
- * La clé (ANTHROPIC_API_KEY) ne quitte jamais le serveur. Sans clé, en cas d'erreur, de refus ou de
- * réponse inutilisable : légende de repli à partir d'un modèle fixe, signalée à l'interface.
+ * Légende proposée pour accompagner le visuel (réseaux sociaux), rédigée par une IA côté serveur.
+ * Fournisseurs essayés dans l'ordre : Mistral (MISTRAL_API_KEY), puis Claude en option (ANTHROPIC_API_KEY).
+ * Les clés ne quittent jamais le serveur. Sans clé, ou si tous échouent (erreur, refus, réponse
+ * inutilisable) : légende de repli à partir d'un modèle fixe, signalée à l'interface.
  * Les données de la foire sont transmises comme données (balisées), jamais comme consignes.
  */
 import Anthropic from "@anthropic-ai/sdk";
@@ -11,11 +12,16 @@ import type { VisualEvent, VisualFair } from "./fair";
 import { MAX } from "./schema";
 import { fallbackCaption, slotPhrase } from "./texts";
 
-export const CAPTION_MODEL = "claude-opus-5-5";
+export const CLAUDE_MODEL = "claude-opus-5-5";
+export const MISTRAL_MODEL = "mistral-small-latest";
+const MISTRAL_URL = "https://api.mistral.ai/v1/chat/completions";
+const TIMEOUT_MS = 20_000;
+
+export type CaptionSource = "mistral" | "claude" | "repli";
 
 export interface Caption {
   text: string;
-  source: "claude" | "repli";
+  source: CaptionSource;
   /** Corse : relecture par une personne qui parle la langue avant publication. */
   relecture_humaine_requise: boolean;
 }
@@ -39,17 +45,85 @@ export function cleanCaption(raw: string): string | null {
 }
 
 export interface CaptionDeps {
-  /** Clé de l'API Claude ; absente : légende de repli directement. */
-  apiKey?: string;
-  /** Client injecté (tests). */
+  /** Clé de l'API Mistral (fournisseur par défaut). */
+  mistralKey?: string;
+  /** Modèle Mistral (par défaut mistral-small-latest). */
+  mistralModel?: string;
+  /** Clé de l'API Claude (fournisseur en option, essayé si Mistral manque ou échoue). */
+  anthropicKey?: string;
+  /** Client Claude injecté (tests). */
   client?: Pick<Anthropic, "beta">;
+  /** fetch injecté pour Mistral (tests). */
+  fetch?: typeof fetch;
+}
+
+/** Clés lues dans l'environnement du serveur (une variable vide compte comme absente). */
+export const captionDepsFromEnv = (env = process.env): CaptionDeps => ({
+  mistralKey: env.MISTRAL_API_KEY || undefined,
+  mistralModel: env.MISTRAL_MODEL || undefined,
+  anthropicKey: env.ANTHROPIC_API_KEY || undefined,
+});
+
+/** Réponse texte brute du fournisseur, ou null si elle n'est pas complète (refus, coupure). */
+type Provider = { name: Exclude<CaptionSource, "repli">; ask: (prompt: string) => Promise<string | null> };
+
+function mistral(key: string, model: string, f: typeof fetch): Provider {
+  return {
+    name: "mistral",
+    ask: async (prompt) => {
+      const res = await f(MISTRAL_URL, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({
+          model,
+          max_tokens: 400,
+          temperature: 0.6,
+          messages: [{ role: "system", content: SYSTEM }, { role: "user", content: prompt }],
+        }),
+        signal: AbortSignal.timeout(TIMEOUT_MS),
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const body = (await res.json()) as { choices?: { finish_reason?: string; message?: { content?: unknown } }[] };
+      const choice = body.choices?.[0];
+      return choice?.finish_reason === "stop" && typeof choice.message?.content === "string" ? choice.message.content : null;
+    },
+  };
+}
+
+function claude(client: Pick<Anthropic, "beta">): Provider {
+  return {
+    name: "claude",
+    ask: async (prompt) => {
+      const message = await client.beta.messages.create({
+        model: CLAUDE_MODEL,
+        max_tokens: 2000,
+        // Légende courte et simple : peu de réflexion suffit.
+        output_config: { effort: "low" },
+        // Si un filtre de sécurité refuse la demande, l'API la relance sur un autre modèle.
+        betas: ["server-side-fallback-2026-07-01"],
+        fallbacks: "default",
+        system: SYSTEM,
+        messages: [{ role: "user", content: prompt }],
+      });
+      if (message.stop_reason !== "end_turn") return null;
+      return message.content.flatMap((b) => (b.type === "text" ? [b.text] : [])).join("\n");
+    },
+  };
+}
+
+/** Raison d'un échec, sans jamais le message (qui pourrait contenir une clé ou la requête). */
+function failure(err: unknown): string {
+  if (err instanceof Anthropic.APIError) return `HTTP ${err.status ?? "?"}`;
+  if (err instanceof Error && /^HTTP \d{3}$/.test(err.message)) return err.message;
+  return err instanceof Error ? err.name : "inconnue";
 }
 
 export async function writeCaption(fair: VisualFair, highlights: VisualEvent[], lang: Lang, deps: CaptionDeps = {}): Promise<Caption> {
   const relecture_humaine_requise = lang === "co";
-  const fallback = (): Caption => ({ text: fallbackCaption(fair, highlights, lang), source: "repli", relecture_humaine_requise });
-  const client = deps.client ?? (deps.apiKey ? new Anthropic({ apiKey: deps.apiKey, timeout: 20_000, maxRetries: 1 }) : null);
-  if (!client) return fallback();
+  const providers: Provider[] = [];
+  if (deps.mistralKey) providers.push(mistral(deps.mistralKey, deps.mistralModel ?? MISTRAL_MODEL, deps.fetch ?? fetch));
+  const claudeClient = deps.client ?? (deps.anthropicKey ? new Anthropic({ apiKey: deps.anthropicKey, timeout: TIMEOUT_MS, maxRetries: 1 }) : null);
+  if (claudeClient) providers.push(claude(claudeClient));
 
   const data = {
     nom: fair.name,
@@ -57,28 +131,17 @@ export async function writeCaption(fair: VisualFair, highlights: VisualEvent[], 
     lieux: fair.sites,
     temps_forts: highlights.map((e) => ({ titre: e.title, quand: slotPhrase(e, lang), lieu: e.place })),
   };
-  try {
-    const message = await client.beta.messages.create({
-      model: CAPTION_MODEL,
-      max_tokens: 2000,
-      // Légende courte et simple : peu de réflexion suffit.
-      output_config: { effort: "low" },
-      // Si un filtre de sécurité refuse la demande, l'API la relance sur un autre modèle.
-      betas: ["server-side-fallback-2026-07-01"],
-      fallbacks: "default",
-      system: SYSTEM,
-      messages: [{
-        role: "user",
-        content: `Langue de la légende : ${LANG_NAME[lang]}.\n<donnees_foire>\n${JSON.stringify(data)}\n</donnees_foire>`,
-      }],
-    });
-    if (message.stop_reason !== "end_turn") return fallback();
-    const text = cleanCaption(message.content.flatMap((b) => (b.type === "text" ? [b.text] : [])).join("\n"));
-    return text ? { text, source: "claude", relecture_humaine_requise } : fallback();
-  } catch (err) {
-    // Jamais la clé ni la requête dans les journaux : seulement le type d'échec.
-    const reason = err instanceof Anthropic.APIError ? `HTTP ${err.status ?? "?"}` : err instanceof Error ? err.name : "inconnue";
-    console.warn(`[visuels] légende Claude indisponible (${reason}), légende de repli utilisée`);
-    return fallback();
+  const prompt = `Langue de la légende : ${LANG_NAME[lang]}.\n<donnees_foire>\n${JSON.stringify(data)}\n</donnees_foire>`;
+
+  for (const p of providers) {
+    try {
+      const raw = await p.ask(prompt);
+      const text = raw === null ? null : cleanCaption(raw);
+      if (text) return { text, source: p.name, relecture_humaine_requise };
+    } catch (err) {
+      // Jamais la clé ni la requête dans les journaux : seulement le type d'échec.
+      console.warn(`[visuels] légende ${p.name} indisponible (${failure(err)})`);
+    }
   }
+  return { text: fallbackCaption(fair, highlights, lang), source: "repli", relecture_humaine_requise };
 }
