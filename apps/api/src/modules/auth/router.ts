@@ -164,8 +164,17 @@ export function authRouter(store: AuthStore, opts: AuthRouterOptions = {}): Rout
     const responseUrl = buildFormResponseUrl(form.id, opts.publicAppUrl);
     const delivery: FormEmailDelivery = { sentRecipientIds: [], failedRecipientIds: [] };
     if (!emailSender.ready || !responseUrl) {
+      const configurationIssues = [...(emailSender.missingVariables ?? [])];
+      if (!emailSender.ready) {
+        console.warn("[e-mail] configuration Gmail OAuth incomplète", configurationIssues.join(", "));
+      }
+      if (!responseUrl) {
+        console.warn("[e-mail] URL d’invitation absente ou invalide (PUBLIC_APP_URL, RENDER_EXTERNAL_URL)");
+        configurationIssues.push("PUBLIC_APP_URL");
+      }
       delivery.failedRecipientIds = formWithRecipients.recipients.map((recipient) => recipient.id);
       delivery.failureReason = "not_configured";
+      if (configurationIssues.length) delivery.configurationIssues = configurationIssues;
     } else {
       for (let i = 0; i < formWithRecipients.recipients.length; i += 3) {
         const batch = formWithRecipients.recipients.slice(i, i + 3);
