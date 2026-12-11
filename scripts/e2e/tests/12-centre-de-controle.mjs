@@ -28,7 +28,6 @@ export default async function ({ base, newPage, clickText, shot }) {
       ["#organiser/foires", ".fairs .data-table"],
       ["#organiser/programme", "main .data-table"],
       ["#organiser/carte", ".org-map .map"],
-      ["#organiser/postes", ".planning-workspace .data-table"],
       ["#organiser/planning", ".planning-workspace .data-table"],
       ["#organiser/equipe", ".volunteer-roster"],
       ["#plan", ".visitor-map-canvas .map"],
@@ -61,6 +60,10 @@ export default async function ({ base, newPage, clickText, shot }) {
   }
 
   await page.setViewport({ width: 1440, height: 900 });
+  await page.evaluate(() => { location.hash = "#organiser/postes"; });
+  await page.waitForSelector(".planning-workspace .staff-meter");
+  assert.match(await page.$eval(".side-nav button[aria-current=page]", (el) => el.textContent), /Planning des bénévoles/);
+
   await page.evaluate(() => { location.hash = "#organiser/foires"; });
   await page.waitForSelector(".fairs .data-table");
   assert.equal(await page.$$eval(".fairs tbody tr", (items) => items.length), 1);
@@ -103,6 +106,9 @@ export default async function ({ base, newPage, clickText, shot }) {
   await page.waitForSelector(".alert-dialog[open]");
   assert.equal(new URL(page.url()).hash, "#organiser/planning", "la cloche ne doit pas changer de section");
   assert.ok(await page.$(".alert-level"), "la modale affiche la gravité des alertes");
+  assert.equal(await page.$$eval(".alert-entry", (entries) =>
+    entries.find((entry) => entry.textContent.includes("bénévoles à pourvoir"))
+      ?.querySelector(".alert-open")?.dataset.section), "#organiser/planning");
   const alertTarget = await page.$eval(".alert-open", (button) => button.dataset.section);
   await page.click(".alert-open");
   await page.waitForFunction((hash) => location.hash === hash, {}, alertTarget);

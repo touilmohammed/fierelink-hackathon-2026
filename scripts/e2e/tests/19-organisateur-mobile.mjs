@@ -1,7 +1,7 @@
 // Espace organisateur sur téléphone (390 × 844) : accès, connexion, menu et sections.
 import assert from "node:assert/strict";
 
-const SECTIONS = ["Tableau de bord", "Mes foires", "Programme", "Zones et stands", "Postes et besoins",
+const SECTIONS = ["Tableau de bord", "Mes foires", "Programme", "Zones et stands",
   "Planning des bénévoles", "Équipe", "Communiquer", "Artisans", "Statistiques"];
 
 /** En-tête d'une seule rangée, 56 px au plus : titre, « Alertes », langue (liste déroulante). */
@@ -122,7 +122,7 @@ export default async function ({ base, newPage, shot, wait }) {
 
   // 360 px : chaque écran, sans défilement horizontal, en-tête compact, fin de page atteignable.
   await page.setViewport({ width: 360, height: 740, isMobile: true, hasTouch: true });
-  for (const hash of ["", "/foires", "/programme", "/carte", "/postes", "/planning", "/equipe", "/communiquer", "/artisans", "/statistiques"]) {
+  for (const hash of ["", "/foires", "/programme", "/carte", "/planning", "/equipe", "/communiquer", "/artisans", "/statistiques"]) {
     await page.evaluate((h) => { location.hash = `#organiser${h}`; }, hash);
     await wait(600);
     assert.ok(await noHorizontalScroll(), `360 ${hash || "/"} : pas de défilement horizontal`);

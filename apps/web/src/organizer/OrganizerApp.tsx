@@ -148,8 +148,8 @@ export function OrganizerApp({ fair, fairKey, data, store, siteId, onSite, acces
           <ProgramWorkspace fair={fair} data={data} store={store} site={site} onSite={onSite} lang={lang} toast={setToast} />
         )}
 
-        {(section === "staffing" || section === "planning") && (
-          <VolunteerPlanningView mode={section} site={site} sites={fair.sites} lang={lang} planning={planning}
+        {section === "planning" && (
+          <VolunteerPlanningView site={site} sites={fair.sites} lang={lang} planning={planning}
             onSite={onSite} onRefresh={refreshPlanning} onPrint={() => printAs("printing-planning")} toast={setToast} />
         )}
 

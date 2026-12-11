@@ -19,8 +19,7 @@ L’audit du README, des sprints, des migrations, des fixtures, des contrats et 
 | Mes foires | `#organiser/foires` | Création et sélection d’une foire, fiche des sites et du programme, QR code, affiche et agenda |
 | Programme | `#organiser/programme` | Recherche et filtres par jour, site et catégorie, édition avec carte, description, déplacement et suppression confirmée |
 | Zones et stands | `#organiser/carte` | Liste consultable et recherche, placement, déplacement, gestion du plan importé et outils d’impression |
-| Postes et besoins | `#organiser/postes` | Besoins et places disponibles par site et créneau, filtre des postes incomplets et détails |
-| Planning des bénévoles | `#organiser/planning` | Créneaux, places pourvues dans les données de départ, places à pourvoir, actualisation, CSV et impression |
+| Planning des bénévoles | `#organiser/planning` | Besoins par site et créneau, progression, filtre des postes incomplets, détails, CSV et impression. L'ancien lien `#organiser/postes` ouvre aussi le planning. |
 | Équipe | `#organiser/equipe` | Registre protégé, disponibilités, téléphone, WhatsApp, QR d’invitation, messages multilingues et partage |
 | Communiquer | `#organiser/communiquer` | Visuel de la Festa avec QR code et légende modifiable |
 | Artisans | `#organiser/artisans` | Validation et suspension des comptes, création des formulaires et suivi des réponses |

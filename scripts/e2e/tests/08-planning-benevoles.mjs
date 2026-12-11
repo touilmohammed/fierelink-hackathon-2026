@@ -40,6 +40,11 @@ export default async function ({ base, newPage, clickText, shot, wait }) {
   await clickText(page, "Bénévoles (5/17)");
   await page.waitForSelector(".planning-row");
   assert.equal(await page.$$eval(".planning-row", (r) => r.length), 4, "4 postes à Vezzani");
+  assert.ok(await page.$$eval(".planning-row", (rows) => rows.every((row) => {
+    const meter = row.querySelector(".staff-meter");
+    const [filled, total] = row.querySelector(".planning-count").textContent.split("/").map(Number);
+    return meter && meter.value === filled && meter.max === total;
+  })), "une barre de progression par poste");
   const siteButtons = ".site-selector-option";
   const activeSite = ".site-selector input:checked";
   const shift = ".planning-row th button";
@@ -157,5 +162,5 @@ export default async function ({ base, newPage, clickText, shot, wait }) {
   await page.waitForFunction(() => [...document.querySelectorAll(".org-panel button")].some((b) => b.textContent.includes("Bénévoles (5/17)")));
   await clickText(page, "Équipe", ".side-nav button");
   await page.waitForFunction(() => /\(0\)/.test(document.querySelector(".volunteer-roster h2")?.textContent ?? ""));
-  return "inscription → liste des inscrits (Appeler / WhatsApp), sélecteur clavier/souris sur trois résolutions, filtres, actualisation, Excel, impression et remise à zéro";
+  return "inscription → registre, progression des postes, filtres par site et créneau, actualisation, Excel, impression et remise à zéro";
 }
