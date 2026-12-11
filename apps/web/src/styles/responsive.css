@@ -92,3 +92,91 @@ dialog.confirm-box p { font-weight: 400; }
   }
   .org-shell .nav-short { font-size: var(--size-small); line-height: 1.1; }
 }
+
+/* ---------- Accès organisateur sur téléphone et tablette ---------- */
+/* En-tête visiteur : lien texte discret vers la connexion organisateur, là où « Espace professionnel » est masqué. */
+.visitor-header .org-link { display: none; }
+@media (max-width: 1100px) {
+  .visitor-header .header-tools { display: flex; align-items: center; gap: var(--space-3); }
+  .visitor-header .org-link { display: inline-flex; align-items: center; min-height: var(--control); font-weight: 700; white-space: nowrap; }
+}
+@media (max-width: 420px) {
+  .visitor-header .org-link::after { content: none; }
+  .visitor-header .org-link { padding-inline-end: 0; }
+}
+
+/* Espace organisateur : sous 900 px, bouton « Menu » dans le bandeau de titre et menu plein écran (la barre latérale disparaît). */
+.org-menu-btn { display: none; }
+@media screen and (max-width: 899px) {
+  .org-shell { grid-template-rows: minmax(0, 1fr); }
+  .org-shell .org-side { display: none; }
+  .org-shell .org-top { align-items: center; }
+  .org-shell .org-top-title { flex: 1 1 0; min-width: 0; }
+  .org-menu-btn {
+    --control-bg: transparent;
+    --control-fg: var(--text);
+    --control-hover: var(--paper-deep);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    min-height: var(--control);
+    min-width: var(--control);
+    padding-inline: var(--space-3);
+    border: var(--frame);
+    border-radius: 0;
+    font-weight: 800;
+    letter-spacing: var(--stamp-tracking);
+    text-transform: uppercase;
+  }
+  /* L'ordre visuel : Menu, titre, puis actions sur la ligne suivante. */
+  .org-shell .org-top { display: flex; flex-wrap: wrap; }
+  .org-shell .org-top-title { flex-basis: auto; }
+  .org-shell .org-top-actions { flex-basis: 100%; justify-content: flex-start; }
+
+  /* Tiroir pleine hauteur à gauche : une bande de fond reste visible à droite pour fermer d'un tap. */
+  .fl-dialog.org-menu {
+    width: min(380px, calc(100vw - 56px));
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    margin: 0 auto 0 0;
+    border: 0;
+    border-right: var(--frame);
+    box-shadow: none;
+  }
+  .org-menu .fl-dialog-body { display: flex; flex-direction: column; min-height: 100%; padding: var(--space-4); padding-bottom: calc(var(--space-4) + env(safe-area-inset-bottom)); }
+  .org-menu h2 { padding-bottom: var(--space-2); border-bottom: 4px double var(--ink); }
+  .org-menu-nav { display: flex; flex-direction: column; }
+  .org-menu-nav h3 { margin: var(--space-4) 0 var(--space-1); color: var(--muted); }
+  .org-menu-nav button {
+    --control-bg: transparent;
+    --control-fg: var(--text);
+    --control-hover: var(--paper-deep);
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-height: var(--control);
+    padding: var(--space-2) var(--space-3);
+    border: 0;
+    border-bottom: var(--rule);
+    border-radius: 0;
+    font-weight: 600;
+    text-align: left;
+  }
+  .org-menu-nav button.on { --control-bg: var(--ink); --control-fg: var(--paper); --control-hover: var(--ink); font-weight: 800; }
+  .org-menu-nav .nav-icon { display: inline-flex; width: 1.25rem; justify-content: center; }
+  .org-menu-nav button { justify-content: flex-start; }
+  .org-menu-nav .nav-label { display: inline; }
+  .org-menu-nav .nav-short { display: none; }
+  .org-menu .fl-dialog-actions { margin-top: auto; padding-top: var(--space-4); }
+
+  /* 390 px : champs à 16 px minimum (pas de zoom automatique sur iPhone), cibles de 44 px, actions empilées. */
+  .org-shell .org-main button.link, .org-shell .org-main summary { min-height: 44px; }
+  .org-shell input:not([type="checkbox"]):not([type="radio"]), .org-shell select, .org-shell textarea { font-size: max(16px, 1em); }
+}
+@media screen and (max-width: 480px) {
+  .visual-actions { flex-direction: column; align-items: stretch; }
+  .visual-actions > button, .visual-actions .download-btn { width: 100%; min-height: var(--control); justify-content: center; }
+  .visual-preview.story, .visual-preview.carre { max-width: none; }
+}
