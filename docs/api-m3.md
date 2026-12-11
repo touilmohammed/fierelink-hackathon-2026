@@ -29,13 +29,15 @@ Le cahier des charges demande un outil paramétrable (taille, durée, thématiqu
   - `county-fair`.
 
   Un modèle fixe les catégories de stands (libellés fr, en et co, couleurs, icônes), les zones utiles et le rayon de recherche de l'offre locale.
-- **À la création d'une foire**, les catégories du modèle sont copiées dans `fair_categories`, où l'organisateur peut les modifier.
+- **À la création d'une foire**, l'application charge les catégories du modèle par défaut `foire-rurale-corse`. Le formulaire enregistre le nom, les dates, le lieu et la description dans le registre `app_fairs` lorsque Supabase est configuré. Le [README décrit les routes utilisées par l'application](../README.md#foires-et-plans-partagés-apifairs).
 
 ## Données de démo
 
 `supabase/seed/demo-festa-legnu.json` contient la Festa di u Legnu è di a Furesta sur deux sites (Vezzani et la forêt de Padula), avec 39 stands et 10 zones. Le jeu est anonymisé : on garde les types d'activité, les emplacements, les mètres linéaires, l'électricité, les barnums et les démonstrations, mais aucun nom d'exposant ni contact. Le test `seed.test.ts` vérifie sa cohérence et l'absence de données personnelles.
 
-## Routes prévues (après la table `fairs` du bloc A)
+## Routes envisagées dans la conception du module M3
+
+L'API actuelle partage le plan et le programme via `/api/fairs/:foire/plan`. Le tableau ci-dessous présente les routes détaillées envisagées pour le module.
 
 | Méthode | Route | Rôle |
 |---|---|---|
@@ -55,4 +57,4 @@ Le cahier des charges demande un outil paramétrable (taille, durée, thématiqu
 | Géocodage | 7 jours |
 | Météo | 1 h |
 
-Le cache est en mémoire pour l'instant. La table `api_cache` prendra le relais en production.
+L'API utilise un cache en mémoire et l'instantané de la Festa décrit plus haut.
