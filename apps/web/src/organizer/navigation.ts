@@ -8,6 +8,7 @@ export const ORGANIZER_SECTIONS = {
   team: "#organiser/equipe",
   communicate: "#organiser/communiquer",
   artisans: "#organiser/artisans",
+  statistics: "#organiser/statistiques",
 } as const;
 
 export type OrganizerSection = keyof typeof ORGANIZER_SECTIONS;

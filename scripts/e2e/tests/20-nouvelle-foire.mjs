@@ -2,7 +2,7 @@
 // sans erreur, vue visiteur vide, retour à la Festa. Contexte isolé : la foire choisie ne touche pas les autres scénarios.
 import assert from "node:assert/strict";
 
-const SECTIONS = ["", "/foires", "/programme", "/carte", "/postes", "/planning", "/equipe", "/communiquer", "/artisans"];
+const SECTIONS = ["", "/foires", "/programme", "/carte", "/postes", "/planning", "/equipe", "/communiquer", "/artisans", "/statistiques"];
 
 async function fill(page, sel, value) {
   await page.focus(sel);
@@ -121,5 +121,5 @@ export default async function ({ base, newPage, shot, wait }) {
     assert.ok(await phone.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${hash || "/"} : pas de défilement horizontal`);
   }
   await phone.browserContext().close();
-  return "formulaire (obligatoires, fin avant début), création → tableau de bord vide, 9 écrans sans erreur (bureau, 390 px), états vides, vue visiteur, retour à la Festa";
+  return "formulaire (obligatoires, fin avant début), tableau de bord vide, sections bureau et mobile, vue visiteur, retour à la Festa";
 }

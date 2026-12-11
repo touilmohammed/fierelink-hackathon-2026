@@ -12,6 +12,7 @@ Application web de gestion et de consultation pour les foires rurales, utilisabl
 - Dans **Mes foires → Nouvelle foire**, l'organisateur saisit un nom, des dates et un lieu, avec une description facultative. La foire s'ouvre sur un tableau de bord avec un site principal, un plan et un programme vides. **Mes foires** permet de rouvrir la Festa ou une foire créée.
 - Dans **Zones et stands** et **Programme**, il peut placer des stands et zones, superposer une photo du plan papier alignée sur trois coins, et situer les rendez-vous sur la carte.
 - Les sections **Postes et besoins**, **Planning des bénévoles** et **Équipe et communication** donnent accès aux besoins, au registre, au QR code d'inscription et aux messages modifiables. Les exports comprennent les listes de stands et le planning en CSV, des supports A4 à imprimer et le programme au format `.ics`.
+- **Statistiques**, après **Artisans**, présente le bilan par site et les besoins matériels. Le classeur Excel (`.xlsx`) regroupe la synthèse, le listing des stands par site, le programme, les bénévoles, l'annuaire et les réponses aux formulaires artisans. Il contient un onglet à compléter pour le suivi du livret et, sur demande, un exemple de sponsoring fictif dans un onglet distinct.
 
 Sur téléphone, toucher le logo **FiereLink** pour ouvrir le menu complet. La barre du bas donne accès au tableau de bord, aux bénévoles et à **Communiquer**. [Guide des écrans organisateur](docs/refonte-desktop.md)
 

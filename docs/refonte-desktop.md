@@ -24,6 +24,7 @@ L’audit du README, des sprints, des migrations, des fixtures, des contrats et 
 | Équipe | `#organiser/equipe` | Registre protégé, disponibilités, téléphone, WhatsApp, QR d’invitation, messages multilingues et partage |
 | Communiquer | `#organiser/communiquer` | Visuel de la Festa avec QR code et légende modifiable |
 | Artisans | `#organiser/artisans` | Validation et suspension des comptes, création des formulaires et suivi des réponses |
+| Statistiques | `#organiser/statistiques` | Bilan et filtre par site, besoins matériels et export Excel des listings et du suivi du livret |
 | Visiteur | `#plan`, `#programme`, `#meteo` | Onglets Plan, Programme et Infos. Le lien historique `#autour` ouvre le plan avec le filtre Autour. |
 | Bénévole | `/join/:fairId` | Inscription avec validation au champ, confirmation et restauration du récapitulatif local |
 
