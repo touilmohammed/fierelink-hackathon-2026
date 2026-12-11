@@ -4,6 +4,31 @@ import assert from "node:assert/strict";
 const SECTIONS = ["Tableau de bord", "Mes foires", "Programme", "Zones et stands", "Postes et besoins",
   "Planning des bénévoles", "Équipe", "Communiquer", "Artisans"];
 
+/** En-tête d'une seule rangée, 56 px au plus : titre, « Alertes », langue (liste déroulante). */
+async function checkHeader(page, label) {
+  const h = await page.evaluate(() => {
+    const top = document.querySelector(".org-top").getBoundingClientRect();
+    const inside = (sel) => { const r = document.querySelector(sel)?.getBoundingClientRect(); return !!r && r.height > 0 && r.top >= top.top - 1 && r.bottom <= top.bottom + 1; };
+    return { height: top.height, bell: inside(".org-top .bell"), lang: inside(".org-top .lang-select select"), title: inside(".org-top-title h1") };
+  });
+  assert.ok(h.height <= 56, `${label} : en-tête de ${h.height} px`);
+  assert.ok(h.bell && h.lang && h.title, `${label} : titre, Alertes et langue sur la même rangée`);
+}
+
+/** Le dernier élément de l'écran est atteignable : défilement au bout, il finit au-dessus de la barre d'onglets. */
+async function checkReachable(page, label) {
+  const r = await page.evaluate(() => {
+    const main = document.querySelector(".org-main");
+    const scrollers = [main, ...main.querySelectorAll("*")].filter((e) => /(auto|scroll)/.test(getComputedStyle(e).overflowY) && e.scrollHeight > e.clientHeight + 1);
+    for (const s of scrollers) s.scrollTop = s.scrollHeight;
+    const content = main.querySelector(":scope > :not(.org-top)");
+    const last = [...content.querySelectorAll("*")].filter((e) => e.offsetParent && e.getBoundingClientRect().height > 0 && !e.closest(".leaflet-container"))
+      .reduce((a, e) => (e.getBoundingClientRect().bottom > (a?.getBoundingClientRect().bottom ?? -1) ? e : a), null);
+    return { bottom: last?.getBoundingClientRect().bottom ?? 0, tabs: document.querySelector(".org-tabs").getBoundingClientRect().top };
+  });
+  assert.ok(r.bottom <= r.tabs + 1, `${label} : dernier élément atteignable (${Math.round(r.bottom)} / ${Math.round(r.tabs)})`);
+}
+
 export default async function ({ base, newPage, shot, wait }) {
   const page = await newPage({ login: false });
   await page.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true });
@@ -18,12 +43,30 @@ export default async function ({ base, newPage, shot, wait }) {
   await page.type("#pro-email", "admin@fierelink.demo");
   await page.type("#pro-password", "FiereLink2027");
   await page.click(".pro-form button[type=submit]");
-  await page.waitForSelector(".org-shell .org-menu-btn", { visible: true });
+  await page.waitForSelector(".org-shell .org-tabs button[aria-haspopup]", { visible: true });
   assert.equal(await page.$eval(".org-side", (e) => getComputedStyle(e).display), "none", "barre latérale remplacée par le menu sous 900 px");
   assert.ok(await noHorizontalScroll(), "tableau de bord sans défilement horizontal");
+  await checkHeader(page, "390");
+
+  // Barre d'onglets du bas : Tableau de bord, Bénévoles, Communiquer, Plus ; l'onglet actif est marqué.
+  assert.deepEqual(await page.$$eval(".org-tabs button", (b) => b.map((x) => x.textContent.trim())), ["Tableau de bord", "Bénévoles", "Communiquer", "Plus"]);
+  for (const [tab, title] of [["Bénévoles", "Équipe"], ["Communiquer", "Communiquer"], ["Tableau de bord", "Tableau de bord"]]) {
+    await page.evaluate((t) => [...document.querySelectorAll(".org-tabs button")].find((b) => b.textContent.trim() === t).click(), tab);
+    await wait(300);
+    assert.match(await page.$eval(".org-top-title h1", (e) => e.textContent), new RegExp(title), `onglet ${tab}`);
+    assert.equal(await page.$eval(".org-tabs button[aria-current=page]", (e) => e.textContent.trim()), tab, `onglet ${tab} marqué`);
+  }
+
+  // Fenêtre Alertes : ouverture, focus sur la boîte (pas d'anneau d'office sur « Fermer »), fermeture.
+  await page.click(".org-top .bell");
+  await page.waitForSelector(".alert-dialog[open]");
+  assert.ok(await page.evaluate(() => document.activeElement?.classList.contains("alert-dialog")), "focus sur la fenêtre Alertes");
+  await shot(page, "alertes");
+  await page.evaluate(() => [...document.querySelectorAll(".alert-dialog-header button")].find((b) => b.textContent.includes("Fermer")).click());
+  await page.waitForFunction(() => !document.querySelector(".alert-dialog"), { timeout: 2000 });
 
   // Menu : modal, 9 entrées, entrée active marquée, focus gardé, Échap ferme et rend le focus au bouton.
-  await page.focus(".org-menu-btn");
+  await page.focus(".org-tabs button[aria-haspopup]");
   await page.keyboard.press("Enter");
   await page.waitForSelector(".org-menu[open]");
   const menu = await page.evaluate(() => {
@@ -42,17 +85,17 @@ export default async function ({ base, newPage, shot, wait }) {
   assert.ok(await page.evaluate(() => document.querySelector(".org-menu").contains(document.activeElement)), "Tab reste dans le menu");
   await page.keyboard.press("Escape");
   await page.waitForFunction(() => !document.querySelector(".org-menu"), { timeout: 2000 });
-  assert.ok(await page.evaluate(() => document.activeElement?.classList.contains("org-menu-btn")), "focus rendu au bouton Menu");
+  assert.ok(await page.evaluate(() => document.activeElement?.matches(".org-tabs button[aria-haspopup]")), "focus rendu à l'onglet Plus");
 
   // Tap sur le fond (bande à droite du tiroir) : fermeture.
-  await page.click(".org-menu-btn");
+  await page.click(".org-tabs button[aria-haspopup]");
   await page.waitForSelector(".org-menu[open]");
   await page.mouse.click(380, 400);
   await page.waitForFunction(() => !document.querySelector(".org-menu"), { timeout: 2000 });
 
   // Chaque entrée : le menu se ferme, la section s'affiche, aucun défilement horizontal de la page.
   for (const label of SECTIONS) {
-    await page.click(".org-menu-btn");
+    await page.click(".org-tabs button[aria-haspopup]");
     await page.waitForSelector(".org-menu[open]");
     await page.evaluate((t) => [...document.querySelectorAll(".org-menu-nav button")].find((b) => b.textContent.includes(t)).click(), label);
     await page.waitForFunction(() => !document.querySelector(".org-menu"), { timeout: 2000 });
@@ -62,10 +105,23 @@ export default async function ({ base, newPage, shot, wait }) {
     const tiny = await page.evaluate(() => [...document.querySelectorAll(".org-main input:not([type=checkbox]):not([type=radio]), .org-main select, .org-main textarea")]
       .filter((e) => e.offsetParent && parseFloat(getComputedStyle(e).fontSize) < 16).length);
     assert.equal(tiny, 0, `${label} : champs à 16 px au moins`);
+    await checkHeader(page, label);
+    await checkReachable(page, label);
   }
 
+  // 360 px : chaque écran, sans défilement horizontal, en-tête compact, fin de page atteignable.
+  await page.setViewport({ width: 360, height: 740, isMobile: true, hasTouch: true });
+  for (const hash of ["", "/foires", "/programme", "/carte", "/postes", "/planning", "/equipe", "/communiquer", "/artisans"]) {
+    await page.evaluate((h) => { location.hash = `#organiser${h}`; }, hash);
+    await wait(600);
+    assert.ok(await noHorizontalScroll(), `360 ${hash || "/"} : pas de défilement horizontal`);
+    await checkHeader(page, `360 ${hash || "/"}`);
+    await checkReachable(page, `360 ${hash || "/"}`);
+  }
+  await page.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true });
+
   // Communiquer : génération, aperçu pleine largeur, légende modifiable, actions empilées, partage avec repli.
-  await page.click(".org-menu-btn");
+  await page.click(".org-tabs button[aria-haspopup]");
   await page.waitForSelector(".org-menu[open]");
   await page.evaluate(() => [...document.querySelectorAll(".org-menu-nav button")].find((b) => b.textContent.includes("Communiquer")).click());
   await page.waitForSelector(".communicate button.big-btn");

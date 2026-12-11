@@ -79,34 +79,109 @@ dialog.confirm-box p { font-weight: 400; }
   .visitor-header .org-link { padding-inline-end: 0; }
 }
 
-/* Espace organisateur : sous 900 px, bouton « Menu » dans le bandeau de titre et menu plein écran (la barre latérale disparaît). */
-.org-menu-btn { display: none; }
+/* Espace organisateur sous 900 px, sur le modèle de la vue visiteur : un en-tête compact d'une rangée,
+   la barre d'onglets en bas (« Plus » ouvre le menu complet), les mêmes marges. Rien ne change au-dessus. */
+.org-tabs, .org-lang-mobile { display: none; }
 @media screen and (max-width: 899px) {
-  .org-shell { grid-template-rows: minmax(0, 1fr); }
+  .org-shell { grid-template-rows: minmax(0, 1fr) auto; }
   .org-shell .org-side { display: none; }
-  .org-shell .org-top { align-items: center; }
-  .org-shell .org-top-title { flex: 1 1 0; min-width: 0; }
-  .org-menu-btn {
-    --control-bg: transparent;
-    --control-fg: var(--text);
-    --control-hover: var(--paper-deep);
-    display: inline-flex;
+
+  /* En-tête : titre à gauche, « Alertes » et langue à droite, 56 px. */
+  .org-shell .org-top {
+    flex-wrap: nowrap;
     align-items: center;
-    justify-content: center;
-    flex: none;
-    min-height: var(--control);
-    min-width: var(--control);
-    padding-inline: var(--space-3);
-    border: var(--frame);
+    gap: var(--space-3);
+    min-height: 0;
+    padding: 2px var(--space-4);
+    background: var(--surface);
+    border-bottom: var(--frame);
+  }
+  .org-shell .org-top-title { flex: 1 1 0; flex-basis: 0; min-width: 0; }
+  .org-shell .org-top-title h1 {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    font-size: 1.0625rem;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+    hyphens: auto;
+  }
+  .org-shell .org-top-actions { flex: none; flex-basis: auto; flex-wrap: nowrap; gap: var(--space-3); margin: 0; }
+  .org-shell .org-top-actions :is(.appearance-controls, .visitor-view, .profile-name, .session-lock) { display: none; }
+  .org-shell .org-lang-mobile { display: inline-flex; }
+  .org-shell .org-lang-mobile select { padding: 0 var(--space-2) 0 34px; }
+  .org-shell .org-lang-mobile .icon { left: 10px; }
+  .org-shell .bell { min-width: 0; gap: var(--space-2); padding: 0; }
+  .org-shell .bell .icon { display: none; }
+  .org-shell .bell .bell-label { display: inline; }
+
+  /* Barre d'onglets du bas : mêmes valeurs que .visitor-tabs sur téléphone (filet terracotta en haut de l'onglet actif). */
+  .org-tabs {
+    grid-row: 2;
+    grid-column: 1;
+    display: grid;
+    grid-template-columns: 1.25fr 1fr 1.25fr .7fr;
+    padding: 0 0 env(safe-area-inset-bottom);
+    border-top: var(--frame);
+    background: var(--surface);
+  }
+  .org-tabs button {
+    --control-bg: transparent;
+    --control-border: transparent;
+    --control-fg: var(--muted);
+    --control-hover: transparent;
+    --control-hover-border: transparent;
+    --control-active: transparent;
+    --control-active-fg: var(--text);
+    min-width: 0;
+    min-height: 56px;
+    padding: 0 2px;
+    border: 0;
     border-radius: 0;
-    font-weight: 800;
+    font-size: var(--size-small);
+    font-weight: 700;
+    line-height: 1.15;
+    text-align: center;
+  }
+  .org-tabs button span { max-width: 100%; hyphens: auto; }
+  .org-tabs button.on { --control-fg: var(--text); box-shadow: inset 0 var(--tab-mark) 0 var(--cyan); }
+
+  /* Marges : celles de la vue visiteur (16 px), sans double retrait ; fin de page dégagée. */
+  .org-shell .section-scroll { padding: var(--space-4) var(--space-4) var(--space-6); }
+  .org-shell .section-scroll .card { margin-inline: 0; }
+
+  /* Artisans : statut en tampon partout, actions sur une ligne, carte plus basse. */
+  .org-shell .artisan-row { gap: var(--space-2); margin-block: 0 var(--space-3); padding: var(--space-3) var(--space-4); }
+  .org-shell .artisan-row .slot-badge {
+    display: inline-block;
+    padding: 2px var(--space-2);
+    border: var(--border) solid currentColor;
+    color: var(--ok);
+    font: 700 var(--size-stamp)/1.3 var(--sans);
     letter-spacing: var(--stamp-tracking);
     text-transform: uppercase;
   }
-  /* L'ordre visuel : Menu, titre, puis actions sur la ligne suivante. */
-  .org-shell .org-top { display: flex; flex-wrap: wrap; }
-  .org-shell .org-top-title { flex-basis: auto; }
-  .org-shell .org-top-actions { flex-basis: 100%; justify-content: flex-start; }
+  .org-shell .artisan-row.suspended .score-badge { color: var(--error); }
+  .org-shell .artisan-row .match-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); }
+  .org-shell .artisan-row .row { display: flex; flex-wrap: nowrap; align-items: center; justify-content: flex-start; gap: var(--space-4); margin: 0; }
+  .org-shell .artisan-row .row > .big-btn { flex: none; width: auto; min-height: var(--control); margin: 0; }
+  .org-shell .artisan-row .row > .big-btn:not(.secondary) { padding-inline: var(--space-4); }
+
+  /* Équipe : une action par ligne, boutons de 44 px ; le partage du lien reste l'action principale. */
+  .org-shell .team .panel-card > .table-actions { display: flex; flex-direction: column; align-items: stretch; gap: var(--space-3); }
+  .org-shell .team .panel-card > .table-actions > button { width: 100%; min-height: var(--control); justify-content: center; }
+  .org-shell .team .panel-card > .table-actions > .small-btn.secondary { border: var(--rule); border-color: var(--ink); text-decoration: none; }
+
+  /* Onglets et sélecteurs de site : sur une ligne, chacun sa part, le texte passe à la ligne au besoin. */
+  .org-shell .tab-strip { flex-wrap: nowrap; gap: 0; }
+  .org-shell .tab-strip button { flex: 1 1 0; min-width: 0; white-space: normal; }
+  .org-shell .seg { display: flex; flex-wrap: nowrap; }
+  .org-shell .seg button { flex: 1 1 0; min-width: 0; white-space: normal; }
+
+  /* Alertes : « Fermer » comme les autres actions secondaires, cible de 44 px ; la boîte prend le focus sans cadre. */
+  .org-shell .alert-dialog:focus { outline: none; }
+  .org-shell .alert-dialog-header .text-link { min-height: 44px; }
 
   /* Tiroir pleine hauteur à gauche : une bande de fond reste visible à droite pour fermer d'un tap. */
   .fl-dialog.org-menu {
@@ -139,11 +214,12 @@ dialog.confirm-box p { font-weight: 400; }
     text-align: left;
   }
   .org-menu-nav button.on { --control-bg: var(--ink); --control-fg: var(--paper); --control-hover: var(--ink); font-weight: 800; }
-  .org-menu-nav .nav-icon { display: inline-flex; width: 1.25rem; justify-content: center; }
+  .org-menu-nav .nav-icon { display: none; }
   .org-menu-nav button { justify-content: flex-start; }
   .org-menu-nav .nav-label { display: inline; }
   .org-menu-nav .nav-short { display: none; }
-  .org-menu .fl-dialog-actions { margin-top: auto; padding-top: var(--space-4); }
+  .org-menu .fl-dialog-actions { flex-direction: column; align-items: flex-start; gap: var(--space-1); margin-top: auto; padding-top: var(--space-4); }
+  .org-menu .fl-dialog-actions > * { flex: none; }
 
   /* 390 px : champs à 16 px minimum (pas de zoom automatique sur iPhone), cibles de 44 px, actions empilées. */
   .org-shell .org-main button.link, .org-shell .org-main summary { min-height: 44px; }
