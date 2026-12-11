@@ -107,7 +107,6 @@
   .location-directory .tab-strip { margin-bottom: 0; }
   .program-edit-panel { margin-bottom: var(--space-4); }
   .check-input { display: flex; align-items: center; gap: var(--space-2); min-height: var(--control); }
-  .staff-meter { display: block; width: 70px; max-width: 100%; }
   .invitation { margin-bottom: var(--space-4); }
   .org-panel .tile { min-height: 46px; }
   .data-table .link { text-align: left; }

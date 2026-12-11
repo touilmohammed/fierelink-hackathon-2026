@@ -1,4 +1,4 @@
-// Générateur de visuels (écran « Communiquer ») : format, langue, temps forts, aperçu PNG, légende
+// Générateur de visuels : format, langue, temps forts, aperçu PNG et légende
 // modifiable ; en corse, Télécharger / Copier / Partager restent bloqués tant que « J'ai relu » n'est pas coché.
 import assert from "node:assert/strict";
 
@@ -19,7 +19,7 @@ export default async function ({ base, newPage, clickText, shot }) {
   await page.evaluateOnNewDocument(stubs);
   await page.goto(`${base}/#organiser/communiquer`, { waitUntil: "domcontentloaded" });
   await page.waitForSelector(".communicate .highlights-picker");
-  assert.equal(await page.$eval(".org-top-title h1", (h) => h.textContent), "Communiquer");
+  assert.equal(await page.$eval(".org-top-title h1", (h) => h.innerText), "Visuels de la foire");
 
   // Par défaut : les 3 premiers rendez-vous du programme, et pas un de plus.
   const checked = () => page.$$eval(".highlights-picker input:checked", (l) => l.length);

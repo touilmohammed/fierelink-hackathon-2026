@@ -40,16 +40,15 @@ export function OrganizerLayout({ lang, onLang, section, onSection, fairName, si
     fairs: [s.navFairs, s.navFairsShort],
     program: [d.program, d.shortProgram],
     map: [d.locations, s.navMapShort],
-    staffing: [d.staffing, d.shortStaffing],
     planning: [d.planning, d.shortPlanning],
     team: [d.team, s.navTeamShort],
     communicate: [COMM[lang].nav, COMM[lang].navShort],
     artisans: [PRO[lang].navArtisans, PRO[lang].navArtisans],
     statistics: [STATISTICS[lang].title, STATISTICS[lang].title],
   };
-  const tabSections: [OrganizerSection, string][] = [["dashboard", s.navDashboard], ["team", s.tabVolunteers], ["communicate", COMM[lang].nav]];
+  const tabSections: [OrganizerSection, string][] = [["dashboard", s.navDashboard], ["team", s.tabVolunteers], ["communicate", COMM[lang].navShort]];
   const pick = (key: OrganizerSection) => { setMenuOpen(false); onSection(key); };
-  const fairSections = ["program", "map", "staffing", "planning", "team", "communicate", "artisans", "statistics"] as const;
+  const fairSections = ["program", "map", "planning", "team", "communicate", "artisans", "statistics"] as const;
   function link(key: OrganizerSection, onPick: (key: OrganizerSection) => void = onSection) {
     return (
       <button key={key} type="button" className={section === key ? "on" : ""} aria-current={section === key ? "page" : undefined}

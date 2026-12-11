@@ -14,14 +14,13 @@ interface Props {
   site: FairSite;
   sites: FairSite[];
   planning: { data?: VolunteerPlanning; error?: unknown; loading: boolean };
-  mode: "staffing" | "planning";
   onSite: (siteId: string) => void;
   onRefresh: () => void;
   onPrint: () => void;
   toast: (message: string) => void;
 }
 
-export function VolunteerPlanningView({ lang, site, sites, planning, mode, onSite, onRefresh, onPrint, toast }: Props) {
+export function VolunteerPlanningView({ lang, site, sites, planning, onSite, onRefresh, onPrint, toast }: Props) {
   const d = UI[lang];
   const t = ORG[lang];
   const [missingOnly, setMissingOnly] = useState(false);
@@ -32,7 +31,6 @@ export function VolunteerPlanningView({ lang, site, sites, planning, mode, onSit
   const selected = visible.find((row) => row.shift.id === selectedId);
   const staff = planningTotals(rows);
 
-  const isSchedule = mode === "planning";
   const changeSite = (siteId: string) => {
     setSelectedId(null);
     onSite(siteId);
@@ -44,7 +42,7 @@ export function VolunteerPlanningView({ lang, site, sites, planning, mode, onSit
   );
 
   return (
-    <main className={`section-scroll team planning-workspace${isSchedule ? " planning-workspace--schedule" : ""}`}>
+    <main className="section-scroll team planning-workspace">
       {summary}
       {sites.length > 1 && <SiteSelector label={d.selectSite} sites={sites} value={site.id} onChange={changeSite} />}
       <div className="control-bar">
@@ -55,17 +53,15 @@ export function VolunteerPlanningView({ lang, site, sites, planning, mode, onSit
           </select>
         </label>
         <label className="check-input"><input type="checkbox" checked={missingOnly} onChange={(e) => setMissingOnly(e.target.checked)} />{t.toFill}</label>
-        {isSchedule ? (
-          <div className="planning-actions">
-            <button type="button" className="big-btn" onClick={onRefresh}>{t.refresh}</button>
-            <button type="button" className="big-btn secondary" disabled={!planning.data} onClick={() => {
-              if (!planning.data) return;
-              downloadText(planningCsv(planning.data.rows, lang), "planning-benevoles.csv");
-              toast(t.exported);
-            }}>{t.exportPlanning}</button>
-            <button type="button" className="big-btn secondary" disabled={!planning.data} onClick={onPrint}>{t.printPlanning}</button>
-          </div>
-        ) : <button type="button" className="big-btn" onClick={onRefresh}>{t.refresh}</button>}
+        <div className="planning-actions">
+          <button type="button" className="big-btn" onClick={onRefresh}>{t.refresh}</button>
+          <button type="button" className="big-btn secondary" disabled={!planning.data} onClick={() => {
+            if (!planning.data) return;
+            downloadText(planningCsv(planning.data.rows, lang), "planning-benevoles.csv");
+            toast(t.exported);
+          }}>{t.exportPlanning}</button>
+          <button type="button" className="big-btn secondary" disabled={!planning.data} onClick={onPrint}>{t.printPlanning}</button>
+        </div>
       </div>
       {planning.loading && <p role="status">{STRINGS[lang].loading}</p>}
       {Boolean(planning.error) && <p className="error" role="alert">
@@ -73,7 +69,7 @@ export function VolunteerPlanningView({ lang, site, sites, planning, mode, onSit
       </p>}
       {planning.data && <>
         {!visible.length ? <p className="muted" role="status">{rows.length ? d.noResults : t.noShifts}</p> : (
-          <DataTable label={mode === "staffing" ? d.staffing : d.planning}
+          <DataTable label={d.planning}
             columns={[t.printSlot, t.printPost, d.zone, d.needed, d.assigned, t.toFill, d.status]}>
             {visible.map((row) => (
               <tr className={`planning-row${row.missing ? " missing" : ""}`} data-shift={row.shift.id} key={row.shift.id}>
@@ -86,11 +82,11 @@ export function VolunteerPlanningView({ lang, site, sites, planning, mode, onSit
                 <td>{row.shift.spotsTotal}</td>
                 <td>
                   <strong className="planning-count">{row.filled}/{row.shift.spotsTotal}</strong>
-                  {mode === "staffing" && <progress className="staff-meter" value={row.filled} max={row.shift.spotsTotal} aria-label={t.spotsFilled} />}
-                  {mode === "planning" && <div className="names">
+                  <progress className="staff-meter" value={row.filled} max={row.shift.spotsTotal} aria-label={t.spotsFilled} />
+                  <div className="names">
                     {row.volunteers.map((volunteer, index) => <span className="name-chip" key={index}>{volunteer.firstName}</span>)}
                     {row.offApp > 0 && <span className="muted small">+{row.offApp} {t.offApp}</span>}
-                  </div>}
+                  </div>
                 </td>
                 <td>{row.missing}</td>
                 <td className={row.missing === 0 ? "planning-complete" : undefined}>{row.missing > 0 ? t.toFill : d.complete}</td>

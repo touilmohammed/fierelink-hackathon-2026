@@ -11,10 +11,10 @@ Application web de gestion et de consultation pour les foires rurales, utilisabl
 - Le **tableau de bord** affiche les stands, les rendez-vous, les inscrits, les places de bénévoles pourvues et les alertes du site sélectionné.
 - Dans **Mes foires → Nouvelle foire**, l'organisateur saisit un nom, des dates et un lieu, avec une description facultative. La foire s'ouvre sur un tableau de bord avec un site principal, un plan et un programme vides. **Mes foires** permet de rouvrir la Festa ou une foire créée.
 - Dans **Zones et stands** et **Programme**, il peut placer des stands et zones, superposer une photo du plan papier alignée sur trois coins, et situer les rendez-vous sur la carte.
-- Les sections **Postes et besoins**, **Planning des bénévoles** et **Équipe et communication** donnent accès aux besoins, au registre, au QR code d'inscription et aux messages modifiables. Les exports comprennent les listes de stands et le planning en CSV, des supports A4 à imprimer et le programme au format `.ics`.
+- Le **Planning des bénévoles** affiche les places prévues, pourvues et à pourvoir par site et par créneau, avec des barres de progression et un filtre pour les postes incomplets. **Équipe et communication** regroupe le registre, le QR code d'inscription et les messages modifiables. Les exports comprennent les listes de stands et le planning en CSV, des supports A4 à imprimer et le programme au format `.ics`.
 - **Statistiques**, après **Artisans**, présente le bilan par site et les besoins matériels. Le classeur Excel (`.xlsx`) regroupe la synthèse, le listing des stands par site, le programme, les bénévoles, l'annuaire et les réponses aux formulaires artisans. Il contient un onglet à compléter pour le suivi du livret et, sur demande, un exemple de sponsoring fictif dans un onglet distinct.
 
-Sur téléphone, toucher le logo **FiereLink** pour ouvrir le menu complet. La barre du bas donne accès au tableau de bord, aux bénévoles et à **Communiquer**. [Guide des écrans organisateur](docs/refonte-desktop.md)
+Sur téléphone, toucher le logo **FiereLink** pour ouvrir le menu complet. La barre du bas donne accès au tableau de bord, aux bénévoles et aux **Visuels**. [Guide des écrans organisateur](docs/refonte-desktop.md)
 
 La foire ouverte est mémorisée dans le navigateur. Sur un nouvel appareil, l'accueil ouvre la Festa. Pour une foire créée, le lien d'inscription bénévole s'ouvre lorsque cette foire a déjà été sélectionnée sur l'appareil.
 
@@ -49,7 +49,7 @@ L'API hache les mots de passe avec scrypt et un sel aléatoire. La session utili
 
 ### 4. Générateur de visuels
 
-L'écran organisateur **Communiquer** (`/#organiser/communiquer`) génère un visuel et une légende pour la Festa di u Legnu.
+L'écran organisateur **Visuels de la foire** (`/#organiser/communiquer`) génère un visuel et une légende pour la Festa di u Legnu.
 
 - **Réglages** : format carré 1080 × 1080 ou story 1080 × 1920, langue (français, corse, anglais, italien), cible du QR code (inscription bénévole ou page publique), 1 à 3 temps forts du programme (par défaut : les 3 premiers rendez-vous).
 - **Visuel** : PNG dessiné côté serveur, aux couleurs du projet (papier, encre, terre cuite, olive, bandeau châtaigne), polices Bitter et Atkinson Hyperlegible, logo actuel, nom, dates, lieux, temps forts (heure et lieu) et QR code.
@@ -58,7 +58,7 @@ L'écran organisateur **Communiquer** (`/#organiser/communiquer`) génère un vi
 - **Corse** : la réponse porte `relecture_humaine_requise: true` ; l'écran affiche « À relire avant de publier » et bloque les trois actions tant que « J'ai relu » n'est pas coché.
 
 ```
-Écran « Communiquer »  ──POST /api/fairs/festa/visuals──▶  API (admin, 10/min par compte, Zod strict)
+Écran « Visuels de la foire »  ──POST /api/fairs/festa/visuals──▶  API (admin, 10/min par compte, Zod strict)
                                                               ├─ données : jeu de démo + programme enregistré (fair_plans)
                                                               ├─ image  : Satori (arbre d'éléments) → SVG → resvg → PNG
                                                               │           polices TTF et logo lus sur le disque, QR code local

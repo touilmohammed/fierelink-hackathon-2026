@@ -1,8 +1,8 @@
 // Espace organisateur sur téléphone (390 × 844) : accès, connexion, menu et sections.
 import assert from "node:assert/strict";
 
-const SECTIONS = ["Tableau de bord", "Mes foires", "Programme", "Zones et stands", "Postes et besoins",
-  "Planning des bénévoles", "Équipe", "Communiquer", "Artisans", "Statistiques"];
+const SECTIONS = ["Tableau de bord", "Mes foires", "Programme", "Zones et stands",
+  "Planning des bénévoles", "Équipe", "Visuels de la foire", "Artisans", "Statistiques"];
 
 /** En-tête d'une seule rangée, 56 px au plus : titre, « Alertes », langue (liste déroulante). */
 async function checkHeader(page, label) {
@@ -55,14 +55,14 @@ export default async function ({ base, newPage, shot, wait }) {
   assert.equal(await page.$(".org-menu-btn"), null, "plus de bouton « MENU » séparé");
 
   // Barre d'onglets du bas : trois onglets (pas de « Plus » côté organisateur), même largeur, l'onglet actif est marqué.
-  assert.deepEqual(await page.$$eval(".org-tabs button", (b) => b.map((x) => x.textContent.trim())), ["Tableau de bord", "Bénévoles", "Communiquer"]);
+  assert.deepEqual(await page.$$eval(".org-tabs button", (b) => b.map((x) => x.textContent.trim())), ["Tableau de bord", "Bénévoles", "Visuels"]);
   const widths = await page.$$eval(".org-tabs button", (b) => b.map((x) => Math.round(x.getBoundingClientRect().width)));
   assert.ok(Math.max(...widths) - Math.min(...widths) <= 1 && widths.reduce((a, w) => a + w, 0) >= 388, `onglets répartis (${widths})`);
   assert.notEqual(await page.$eval(".org-tabs button.on", (b) => getComputedStyle(b).boxShadow), "none", "filet de l'onglet actif");
-  for (const [tab, title] of [["Bénévoles", "Équipe"], ["Communiquer", "Communiquer"], ["Tableau de bord", "Tableau de bord"]]) {
+  for (const [tab, title] of [["Bénévoles", "Équipe"], ["Visuels", "Visuels"], ["Tableau de bord", "Tableau de bord"]]) {
     await page.evaluate((t) => [...document.querySelectorAll(".org-tabs button")].find((b) => b.textContent.trim() === t).click(), tab);
     await wait(300);
-    assert.match(await page.$eval(".org-top-title h1", (e) => e.textContent), new RegExp(title), `onglet ${tab}`);
+    assert.match(await page.$eval(".org-top-title h1", (e) => e.innerText), new RegExp(title), `onglet ${tab}`);
     assert.equal(await page.$eval(".org-tabs button[aria-current=page]", (e) => e.textContent.trim()), tab, `onglet ${tab} marqué`);
   }
 
@@ -122,7 +122,7 @@ export default async function ({ base, newPage, shot, wait }) {
 
   // 360 px : chaque écran, sans défilement horizontal, en-tête compact, fin de page atteignable.
   await page.setViewport({ width: 360, height: 740, isMobile: true, hasTouch: true });
-  for (const hash of ["", "/foires", "/programme", "/carte", "/postes", "/planning", "/equipe", "/communiquer", "/artisans", "/statistiques"]) {
+  for (const hash of ["", "/foires", "/programme", "/carte", "/planning", "/equipe", "/communiquer", "/artisans", "/statistiques"]) {
     await page.evaluate((h) => { location.hash = `#organiser${h}`; }, hash);
     await wait(600);
     assert.ok(await noHorizontalScroll(), `360 ${hash || "/"} : pas de défilement horizontal`);
@@ -131,10 +131,10 @@ export default async function ({ base, newPage, shot, wait }) {
   }
   await page.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true });
 
-  // Communiquer : génération, aperçu pleine largeur, légende modifiable, actions empilées, partage avec repli.
+  // Visuels de la foire : génération, aperçu, légende modifiable, actions et partage.
   await page.click(".org-menu-logo");
   await page.waitForSelector(".org-menu[open]");
-  await page.evaluate(() => [...document.querySelectorAll(".org-menu-nav button")].find((b) => b.textContent.includes("Communiquer")).click());
+  await page.evaluate(() => [...document.querySelectorAll(".org-menu-nav button")].find((b) => b.textContent.includes("Visuels de la foire")).click());
   await page.waitForSelector(".communicate button.big-btn");
   await page.click(".communicate button.big-btn");
   await page.waitForSelector(".visual-result img.visual-preview", { timeout: 30000 });
@@ -156,7 +156,7 @@ export default async function ({ base, newPage, shot, wait }) {
   await page.keyboard.press("Backspace");
   await page.type(".visual-result textarea", "Légende modifiée");
   assert.equal(await page.$eval(".visual-result textarea", (e) => e.value), "Légende modifiée", "légende modifiable");
-  assert.ok(await noHorizontalScroll(), "Communiquer : pas de défilement horizontal");
+  assert.ok(await noHorizontalScroll(), "Visuels : pas de défilement horizontal");
   await shot(page, "communiquer");
 
   // Partager : feuille du téléphone avec le fichier image quand elle existe…
@@ -181,5 +181,5 @@ export default async function ({ base, newPage, shot, wait }) {
   await page.waitForFunction(() => window.__downloaded, { timeout: 2000 });
   assert.match(await page.evaluate(() => window.__downloaded), /\.png$/, "repli : téléchargement de l'image");
   await page.close();
-  return "390 × 844 : lien visiteur → connexion, menu (modal, Tab, Échap, fond), sections sans défilement horizontal, Communiquer (aperçu, légende, actions empilées, partage et repli)";
+  return "390 × 844 : lien visiteur → connexion, menu (modal, Tab, Échap, fond), sections sans défilement horizontal, visuels (aperçu, légende, actions et partage)";
 }
