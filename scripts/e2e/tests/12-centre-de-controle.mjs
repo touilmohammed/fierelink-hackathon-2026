@@ -126,8 +126,11 @@ export default async function ({ base, newPage, clickText, shot }) {
   const phone = await newPage();
   await phone.goto(`${base}/#organiser`, { waitUntil: "domcontentloaded" });
   await phone.waitForSelector(".hero");
-  assert.ok(await phone.$eval(".org-side", (el) => Math.abs(el.getBoundingClientRect().bottom - innerHeight) < 2));
-  await clickText(phone, "Zones et stands", ".side-nav button");
+  // Sur téléphone, la barre latérale laisse la place au bouton « Menu » du bandeau de titre.
+  assert.equal(await phone.$eval(".org-side", (el) => getComputedStyle(el).display), "none");
+  await phone.click(".org-menu-btn");
+  await phone.waitForSelector(".org-menu[open]");
+  await clickText(phone, "Zones et stands", ".org-menu-nav button");
   await phone.waitForSelector(".org-panel");
   await clickText(phone, "Communiquer", ".org-panel button");
   await phone.waitForSelector(".team textarea.message");
