@@ -194,8 +194,8 @@
 
 /* Sélecteur de langue en texte : « FR · CO · EN · IT » séparés par des filets, sans cadre ;
    langue active en gras, soulignée de 4 px ; chaque code garde 48 px de haut. */
-:is(.volunteer-layout) .langs { gap: 0; }
-:is(.volunteer-layout) .langs button {
+:is(.volunteer-layout, .org-shell) .langs { gap: 0; }
+:is(.volunteer-layout, .org-shell) .langs button {
   --control-bg: transparent;
   --control-border: transparent;
   --control-fg: var(--muted);
@@ -210,6 +210,6 @@
   border-radius: 0;
   font-weight: 500;
 }
-:is(.volunteer-layout) .langs button + button { border-left: var(--rule); }
-:is(.volunteer-layout) .langs button:hover { --control-fg: var(--text); }
-:is(.volunteer-layout) .langs button.on { --control-fg: var(--text); font-weight: 800; box-shadow: inset 0 calc(-1 * var(--tab-mark)) 0 var(--cyan); }
+:is(.volunteer-layout, .org-shell) .langs button + button { border-left: var(--rule); }
+:is(.volunteer-layout, .org-shell) .langs button:hover { --control-fg: var(--text); }
+:is(.volunteer-layout, .org-shell) .langs button.on { --control-fg: var(--text); font-weight: 800; box-shadow: inset 0 calc(-1 * var(--tab-mark)) 0 var(--cyan); }

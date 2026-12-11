@@ -80,17 +80,19 @@ export function OrganizerLayout({ lang, onLang, section, onSection, fairName, si
             {section !== "dashboard" && <p className="muted small">{fairName}</p>}
           </div>
           <div className="org-top-actions">
+            {/* « Alertes » en lien texte, le nombre dans une étiquette carrée (icône seule sur téléphone). */}
             <button type="button" className="bell" onClick={() => setAlertsOpen(true)}
               aria-label={`${s.alerts} (${warnings})`} title={s.alerts}>
               <Icon name="bell" />
-              {warnings > 0 && <span className="bell-count">{warnings}</span>}
+              <span className="bell-label">{s.alerts}</span>
+              <span className={`bell-count${warnings > 0 ? "" : " is-zero"}`}>{warnings}</span>
             </button>
             <AppearanceControls lang={lang} onLang={onLang} />
-            <button type="button" className="org-toggle" onClick={onVisitorView} aria-label={ORG[lang].visitorView}>
+            <button type="button" className="org-toggle text-link visitor-view" onClick={onVisitorView} aria-label={ORG[lang].visitorView}>
               <Icon name="eye" /> <span className="toggle-label">{ORG[lang].visitorView}</span>
             </button>
             <span className="profile-name">{accountName}</span>
-            <button type="button" className="org-toggle session-lock" onClick={onSignOut} title={PRO[lang].logout}>{PRO[lang].logout}</button>
+            <button type="button" className="org-toggle text-link no-arrow session-lock" onClick={onSignOut} title={PRO[lang].logout}>{PRO[lang].logout}</button>
           </div>
         </header>
         {children}

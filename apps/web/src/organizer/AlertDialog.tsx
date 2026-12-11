@@ -12,7 +12,8 @@ interface Props {
   onOpenSection: (section: OrganizerSection) => void;
 }
 
-function alertSection(alert: CheckItem): OrganizerSection {
+/** Section où traiter une alerte (aussi utilisée par le tableau de bord). */
+export function alertSection(alert: CheckItem): OrganizerSection {
   if (alert.share) return "team";
   if (alert.id === "events") return "program";
   return "map";
@@ -39,7 +40,7 @@ export function AlertDialog({ alerts, siteName, lang, onClose, onOpenSection }: 
           <h2 id="alert-dialog-title">{s.alerts}</h2>
           <p className="muted small">{siteName}</p>
         </div>
-        <button type="button" className="small-btn secondary" onClick={onClose} autoFocus>{s.closeAlerts}</button>
+        <button type="button" className="text-link no-arrow" onClick={onClose} autoFocus>{s.closeAlerts}</button>
       </header>
       {activeAlerts.length === 0 ? <p className="alert-dialog-empty" role="status">{s.noActiveAlerts}</p> : (
         <ul className="alert-list">
@@ -47,11 +48,11 @@ export function AlertDialog({ alerts, siteName, lang, onClose, onOpenSection }: 
             const section = alertSection(alert);
             return (
               <li key={alert.id} className={`alert-entry ${alert.level}`}>
-                <span className={`alert-level ${alert.level}`}>
+                <span className={`alert-level stamp ${alert.level === "warn" ? "is-action" : "is-info"} ${alert.level}`}>
                   {alert.level === "warn" ? s.severityWarning : s.severityInfo}
                 </span>
                 <p>{alert.text}</p>
-                <button type="button" className="small-btn secondary alert-open" data-section={ORGANIZER_SECTIONS[section]}
+                <button type="button" className="text-link alert-open" data-section={ORGANIZER_SECTIONS[section]}
                   onClick={() => onOpenSection(section)}>{s.openAlert}</button>
               </li>
             );
