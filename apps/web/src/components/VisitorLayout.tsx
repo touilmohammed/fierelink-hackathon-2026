@@ -13,6 +13,7 @@ import { PRO } from "../pro/i18n";
 import { UI } from "../uiI18n";
 import { cssToken, motionToken, prefersReducedMotion, useSpin } from "../motion";
 import { Compass } from "./Compass";
+import { RouteDecoration } from "./RouteDecoration";
 import { Icon, type IconName } from "./Icon";
 import { MOTION_TEXT } from "./motionI18n";
 
@@ -80,6 +81,8 @@ export function VisitorLayout({ lang, onLang, fair, tab, onTab, onJoin, hasSaved
         {indicator.style && <span className="tab-indicator" aria-hidden="true" style={indicator.style} />}
       </nav>
       {!online && <div className="offline" role="status">{t.offline}</div>}
+      {/* Tracé d'exploration, monté une seule fois : marges des écrans publics, jamais sur la carte. */}
+      <RouteDecoration active={tab !== "plan"} />
       <main ref={mainRef} id="visitor-content" tabIndex={-1} className="content">
         {tab !== "plan" && tab !== "more" && (
           <div className="visitor-band">

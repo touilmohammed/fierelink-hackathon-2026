@@ -138,6 +138,12 @@
   --press-offset: 2px;
   --hover-scale: 1.1;
   --compass-size: 48px;
+  /* Tracé d'exploration (RouteDecoration) et fiche stand. */
+  --content-max: 960px;
+  --route-cycle: 24s;
+  --route-min-gutter: 72px;
+  --route-opacity: 0.55;
+  --rise-offset: 8px;
   --backdrop: rgb(35 28 20 / 45%);
   --focus-ring: 3px solid var(--focus);
   --focus-offset: 2px;
