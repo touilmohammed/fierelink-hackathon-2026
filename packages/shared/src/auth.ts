@@ -113,4 +113,6 @@ export interface FormEmailDelivery {
   sentRecipientIds: string[];
   failedRecipientIds: string[];
   failureReason?: "not_configured" | "provider_error";
+  /** Noms des variables à renseigner ou à corriger pour l’envoi. */
+  configurationIssues?: string[];
 }

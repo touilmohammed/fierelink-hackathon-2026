@@ -9,6 +9,7 @@ export interface OutgoingEmail {
 
 export interface EmailSender {
   ready: boolean;
+  missingVariables?: string[];
   send(email: OutgoingEmail): Promise<void>;
 }
 
@@ -43,22 +44,30 @@ const COPY: Record<Lang, { greeting: string; intro: string; form: string; respon
   },
 };
 
-/** PUBLIC_APP_URL, sinon l'adresse publique fournie automatiquement par Render (RENDER_EXTERNAL_URL). */
-export function buildFormResponseUrl(formId: string, configuredUrl = process.env.PUBLIC_APP_URL || process.env.RENDER_EXTERNAL_URL): string | undefined {
-  const base = configuredUrl?.trim() || (process.env.NODE_ENV === "production" ? "" : "http://localhost:5173");
-  if (!base) return undefined;
+function isLocalHostname(hostname: string): boolean {
+  const host = hostname.replace(/\.$/, "");
+  return host === "localhost" || host.endsWith(".localhost") || /^127(?:\.\d+){3}$/.test(host)
+    || host === "0.0.0.0" || host === "[::1]" || host === "[::]";
+}
 
-  try {
-    const url = new URL(base);
-    if (!["http:", "https:"].includes(url.protocol) || url.username || url.password) return undefined;
+/** En production, une URL locale ne peut pas servir de lien d'invitation. */
+export function buildFormResponseUrl(formId: string, configuredUrl = process.env.PUBLIC_APP_URL): string | undefined {
+  const renderUrl = process.env.RENDER_EXTERNAL_URL?.trim();
+  const allowLocalUrl = !renderUrl && process.env.NODE_ENV !== "production";
+  const appUrl = configuredUrl?.trim() || (allowLocalUrl ? "http://localhost:5173" : undefined);
+
+  for (const base of [appUrl, renderUrl]) {
+    if (!base) continue;
+    const url = URL.parse(base);
+    if (!url || !["http:", "https:"].includes(url.protocol) || url.username || url.password) continue;
+    if (!allowLocalUrl && isLocalHostname(url.hostname)) continue;
     url.pathname = "/";
     url.search = "";
     url.searchParams.set("form", formId);
     url.hash = "pro";
     return url.href;
-  } catch {
-    return undefined;
   }
+  return undefined;
 }
 
 export function buildFormInvitation(
@@ -97,14 +106,19 @@ export function createGmailApiEmailSender(
   } = {},
 ): EmailSender {
   const user = (config.user ?? process.env.GMAIL_USER)?.trim();
-  const clientId = config.clientId ?? process.env.GMAIL_CLIENT_ID;
-  const clientSecret = config.clientSecret ?? process.env.GMAIL_CLIENT_SECRET;
-  const refreshToken = config.refreshToken ?? process.env.GMAIL_REFRESH_TOKEN;
+  const clientId = (config.clientId ?? process.env.GMAIL_CLIENT_ID)?.trim();
+  const clientSecret = (config.clientSecret ?? process.env.GMAIL_CLIENT_SECRET)?.trim();
+  const refreshToken = (config.refreshToken ?? process.env.GMAIL_REFRESH_TOKEN)?.trim();
   const fetcher = config.fetch ?? globalThis.fetch;
   const credentials = user && clientId && clientSecret && refreshToken
     ? { user, clientId, clientSecret, refreshToken }
     : undefined;
-  const ready = Boolean(credentials);
+  const missingVariables = Object.entries({
+    GMAIL_USER: user,
+    GMAIL_CLIENT_ID: clientId,
+    GMAIL_CLIENT_SECRET: clientSecret,
+    GMAIL_REFRESH_TOKEN: refreshToken,
+  }).filter(([, value]) => !value).map(([name]) => name);
   const composer = createTransport({ streamTransport: true, buffer: true, newline: "windows" });
   let cachedToken: { value: string; expiresAt: number } | undefined;
   let refreshInProgress: Promise<string> | undefined;
@@ -126,8 +140,11 @@ export function createGmailApiEmailSender(
         }),
       });
       if (!response.ok) {
-        await response.arrayBuffer();
-        throw new Error(`gmail_oauth_failed_${response.status}`);
+        const payload: unknown = await response.json().catch(() => undefined);
+        const code = isRecord(payload) ? payload.error : undefined;
+        const detail = code === "invalid_grant" || code === "invalid_client" || code === "unauthorized_client"
+          ? `_${code}` : "";
+        throw new Error(`gmail_oauth_failed_${response.status}${detail}`);
       }
 
       const payload: unknown = await response.json();
@@ -143,7 +160,8 @@ export function createGmailApiEmailSender(
   };
 
   return {
-    ready,
+    ready: Boolean(credentials),
+    missingVariables,
     async send(email) {
       if (!credentials) throw new Error("email_not_configured");
 

@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { buildFormInvitation, buildFormResponseUrl, createGmailApiEmailSender } from "./email";
 
 function fakeFetch(responses: Response[]) {
@@ -16,15 +16,33 @@ const jsonResponse = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
 
 describe("invitations par e-mail", () => {
+  afterEach(() => vi.unstubAllEnvs());
+
   it("crée un lien vers le formulaire ciblé dans l'espace artisan", () => {
+    vi.stubEnv("RENDER_EXTERNAL_URL", undefined);
     expect(buildFormResponseUrl("form-123", "https://fierelink.example")).toBe("https://fierelink.example/?form=form-123#pro");
     expect(buildFormResponseUrl("form-123", "javascript:alert(1)")).toBeUndefined();
-    const before = { pub: process.env.PUBLIC_APP_URL, render: process.env.RENDER_EXTERNAL_URL };
-    delete process.env.PUBLIC_APP_URL;
-    process.env.RENDER_EXTERNAL_URL = "https://fierelink-demo.onrender.com";
+  });
+
+  it.each(["http://localhost:5173", "http://127.0.0.1:5173", "http://[::1]:5173", "   ", "invalide"])("utilise l'URL Render quand PUBLIC_APP_URL vaut %j", (configuredUrl) => {
+    vi.stubEnv("PUBLIC_APP_URL", configuredUrl);
+    vi.stubEnv("RENDER_EXTERNAL_URL", "https://fierelink-demo.onrender.com");
     expect(buildFormResponseUrl("form-123")).toBe("https://fierelink-demo.onrender.com/?form=form-123#pro");
-    if (before.pub === undefined) delete process.env.PUBLIC_APP_URL; else process.env.PUBLIC_APP_URL = before.pub;
-    if (before.render === undefined) delete process.env.RENDER_EXTERNAL_URL; else process.env.RENDER_EXTERNAL_URL = before.render;
+  });
+
+  it("utilise le domaine public personnalisé s'il est configuré sur Render", () => {
+    vi.stubEnv("PUBLIC_APP_URL", "https://fierelink.example");
+    vi.stubEnv("RENDER_EXTERNAL_URL", "https://fierelink-demo.onrender.com");
+    expect(buildFormResponseUrl("form-123")).toBe("https://fierelink.example/?form=form-123#pro");
+  });
+
+  it("permet localhost en développement et exige une URL publique en production", () => {
+    vi.stubEnv("PUBLIC_APP_URL", undefined);
+    vi.stubEnv("RENDER_EXTERNAL_URL", undefined);
+    vi.stubEnv("NODE_ENV", "development");
+    expect(buildFormResponseUrl("form-123")).toBe("http://localhost:5173/?form=form-123#pro");
+    vi.stubEnv("NODE_ENV", "production");
+    expect(buildFormResponseUrl("form-123", "http://localhost:5173")).toBeUndefined();
   });
 
   it("compose une invitation adressée à un artisan", () => {
@@ -50,9 +68,9 @@ describe("invitations par e-mail", () => {
     ]);
     const sender = createGmailApiEmailSender({
       user: "sender@gmail.com",
-      clientId: "client-id",
-      clientSecret: "client-secret",
-      refreshToken: "refresh-token",
+      clientId: " client-id ",
+      clientSecret: "client-secret\n",
+      refreshToken: " refresh-token ",
       fetch,
     });
     expect(sender.ready).toBe(true);
@@ -64,7 +82,10 @@ describe("invitations par e-mail", () => {
       "https://gmail.googleapis.com/gmail/v1/users/me/messages/send",
       "https://gmail.googleapis.com/gmail/v1/users/me/messages/send",
     ]);
-    expect(new URLSearchParams(String(calls[0].init?.body)).get("refresh_token")).toBe("refresh-token");
+    const oauthBody = new URLSearchParams(String(calls[0].init?.body));
+    expect(oauthBody.get("client_id")).toBe("client-id");
+    expect(oauthBody.get("client_secret")).toBe("client-secret");
+    expect(oauthBody.get("refresh_token")).toBe("refresh-token");
     expect(new Headers(calls[1].init?.headers).get("authorization")).toBe("Bearer access-token");
     const request = JSON.parse(String(calls[1].init?.body)) as { raw: string };
     const message = Buffer.from(request.raw, "base64url").toString("utf8");
@@ -73,8 +94,9 @@ describe("invitations par e-mail", () => {
   });
 
   it("refuse un envoi sans configuration OAuth complète", async () => {
-    const sender = createGmailApiEmailSender({ user: "sender@gmail.com" });
+    const sender = createGmailApiEmailSender({ user: "sender@gmail.com", clientId: "client-id", clientSecret: "client-secret", refreshToken: "   " });
     expect(sender.ready).toBe(false);
+    expect(sender.missingVariables).toEqual(["GMAIL_REFRESH_TOKEN"]);
     await expect(sender.send({ to: "lisa@example.com", subject: "Participation", text: "Répondre." }))
       .rejects.toThrow("email_not_configured");
   });
@@ -85,10 +107,10 @@ describe("invitations par e-mail", () => {
       clientId: "client-id",
       clientSecret: "client-secret",
       refreshToken: "refresh-token",
-      fetch: fakeFetch([new Response("", { status: 400 })]).fetch,
+      fetch: fakeFetch([jsonResponse({ error: "invalid_grant", error_description: "détail confidentiel" }, 400)]).fetch,
     });
     await expect(oauthFailure.send({ to: "lisa@example.com", subject: "Participation", text: "Répondre." }))
-      .rejects.toThrow("gmail_oauth_failed_400");
+      .rejects.toThrow(/^gmail_oauth_failed_400_invalid_grant$/);
 
     const gmailFailure = createGmailApiEmailSender({
       user: "sender@gmail.com",
